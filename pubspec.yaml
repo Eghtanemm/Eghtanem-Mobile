@@ -47,6 +47,7 @@ flutter:
 
   assets:
     - assets/
+    - assets/images/
     - assets/cards_photos/
     - assets/quran_metadata/
     - assets/logo/
@@ -65,7 +66,15 @@ flutter:
           weight: 400
         - asset: assets/fonts/Almarai-Light.ttf
           weight: 300
+          
     - family: hafs
       fonts:
         - asset: assets/fonts/HafsSmart_08.ttf
           weight: 400
+    - family: Uthmanic
+      fonts:
+        - asset: assets/fonts/Uthmanic.otf
+    - family: thuluth
+      fonts:
+        - asset: assets/fonts/thuluth-decorated.ttf
+        
