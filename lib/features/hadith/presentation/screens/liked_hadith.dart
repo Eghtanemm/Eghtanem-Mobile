@@ -1,59 +1,25 @@
-import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
+import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_cubit.dart';
+import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../data/models/hadith_model.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../cubit/hadith_cubit.dart';
+import 'package:flutter_svg/svg.dart';
 
 class LikedHadiths extends StatefulWidget {
-  final Set<int> likedHadiths;
-  final Future<List<Hadith>> allHadiths;
-
-  const LikedHadiths({
-    super.key,
-    required this.likedHadiths,
-    required this.allHadiths, // ✅ Fix: Ensure this parameter exists
-  });
+  const LikedHadiths({super.key});
 
   @override
-  LikedHadithsState createState() => LikedHadithsState();
+  State<LikedHadiths> createState() => _LikedHadithsState();
 }
 
-class LikedHadithsState extends State<LikedHadiths> {
-  late Set<int> likedHadiths;
-  late Future<List<Hadith>> allHadiths;
-
+class _LikedHadithsState extends State<LikedHadiths> {
   @override
   void initState() {
     super.initState();
-    allHadiths = context.read<HadithCubit>().loadAllHadiths();
-    _loadLikedHadiths();
-  }
-
-  Future<void> _loadLikedHadiths() async {
-    final prefs = await SharedPreferences.getInstance();
-    final liked = prefs.getStringList('likedHadiths');
-    setState(() {
-      likedHadiths = liked?.map(int.parse).toSet() ?? {};
-    });
-  }
-
-  void _toggleLike(int hadithNumber) async {
-    setState(() {
-      if (likedHadiths.contains(hadithNumber)) {
-        likedHadiths.remove(hadithNumber);
-      } else {
-        likedHadiths.add(hadithNumber);
-      }
-    });
-
-    final prefs = await SharedPreferences.getInstance();
-    prefs.setStringList(
-        'likedHadiths', likedHadiths.map((e) => e.toString()).toList());
+    context.read<HadithCubit>().loadAllHadithsForLikedScreen();
   }
 
   @override
@@ -70,85 +36,114 @@ class LikedHadithsState extends State<LikedHadiths> {
         foregroundColor: AppColors.primary1,
         title: Text("الأحاديث المفضلة", style: AppTextStyles.headingsH1),
         leading: const SizedBox(width: 0.0),
-        actions: [
-         Constants.backButton(context)
-        ],
+        actions: [  Row(
+            children: [
+              IconButton(
+                icon: SvgPicture.asset("assets/icons/BackButton.svg"),
+                onPressed: () {
+                  context.read<HadithCubit>().showChapters();
+                  Navigator.pop(context);
+                },
+              ),
+              SizedBox(width: 35.w),
+            ],
+          )],
       ),
-      body: FutureBuilder<List<Hadith>>(
-        future: allHadiths,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(
-              child: Text('Error: ${snapshot.error}',
-                  style: AppTextStyles.headingsH3),
-            );
-          }
+      body: _buildContent(),
+    );
+  }
 
-          final hadiths = snapshot.data
-                  ?.where((h) => likedHadiths.contains(h.number))
-                  .toList() ??
-              [];
+  Widget _buildContent() {
+    return BlocBuilder<HadithCubit, HadithState>(
+      builder: (context, state) {
+        if (state is HadithLoading) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
 
-          if (hadiths.isEmpty) {
+        if (state is HadithError) {
+          return Center(
+            child: Text(
+              state.message,
+              style: AppTextStyles.headingsH2,
+            ),
+          );
+        }
+
+        if (state is HadithsLoaded) {
+          final likedHadiths = state.hadiths
+              .where((h) => state.likedHadiths.contains(h.id))
+              .toList();
+
+          if (likedHadiths.isEmpty) {
             return Center(
-              child:
-                  Text('لا يوجد أحاديث مفضلة', style: AppTextStyles.headingsH2),
+              child: Text(
+                'لا يوجد أحاديث مفضلة',
+                style: AppTextStyles.headingsH2,
+              ),
             );
           }
 
           return ListView.builder(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 130.h),
-            itemCount: hadiths.length,
+            itemCount: likedHadiths.length,
             itemBuilder: (context, index) {
-              final hadith = hadiths[index];
-              return Card(
-                color: const Color(0XFF171715),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                margin: EdgeInsets.symmetric(vertical: 8.h),
-                child: Padding(
-                  padding: EdgeInsets.all(16.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              likedHadiths.contains(hadith.number)
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              color: likedHadiths.contains(hadith.number)
-                                  ? Colors.red
-                                  : Colors.grey,
-                            ),
-                            onPressed: () => _toggleLike(hadith.number),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 10.h),
-                      Text(
-                        hadith.hadith,
-                        textDirection: TextDirection.rtl,
-                        style: AppTextStyles.headingsH4.copyWith(height: 1.8),
-                      ),
-                      SizedBox(height: 10.h),
-                      Text(
-                        hadith.description,
-                        textDirection: TextDirection.rtl,
-                        style: AppTextStyles.headingsH5.copyWith(height: 1.8),
-                      ),
-                    ],
-                  ),
-                ),
+              final hadith = likedHadiths[index];
+              return _buildHadithCard(
+                hadith,
+                state.likedHadiths.contains(hadith.id),
               );
             },
           );
-        },
+        }
+
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
+    );
+  }
+
+  Widget _buildHadithCard(Hadith hadith, bool isLiked) {
+    return Card(
+      color: const Color(0XFF171715),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      child: Padding(
+        padding: EdgeInsets.all(16.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: Icon(
+                    isLiked ? Icons.favorite : Icons.favorite_border,
+                    color: isLiked ? Colors.red : Colors.grey,
+                  
+                  ),
+                  onPressed: () => context.read<HadithCubit>().toggleLike(hadith.id),
+                ),
+              ],
+            ),
+            SizedBox(height: 10.h),
+            Text(
+              hadith.arabic,
+              textDirection: TextDirection.rtl,
+              style: AppTextStyles.headingsH4.copyWith(height: 1.8),
+            ),
+            SizedBox(height: 10.h),
+            Text(
+              hadith.english.text,
+              textDirection: TextDirection.rtl,
+              style: AppTextStyles.headingsH5.copyWith(height: 1.8),
+            ),
+          ],
+        ),
       ),
     );
   }

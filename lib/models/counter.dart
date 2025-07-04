@@ -1,157 +1,175 @@
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/features/dhikr/data/models/azkar_json.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../core/theme/app_colors.dart';
-import '../core/theme/app_text_styles.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/features/dhikr/data/models/azkar_json.dart';
 
 class AzkarCounter extends StatefulWidget {
-  final Category category; // Accept the entire category with its dhikr
+  final Category category;
   const AzkarCounter({super.key, required this.category});
 
   @override
-  AzkarCounterState createState() => AzkarCounterState();
+  State<AzkarCounter> createState() => _AzkarCounterState();
 }
 
-class AzkarCounterState extends State<AzkarCounter> {
-  late PageController _pageController; // Declare a PageController
-  int _currentPage = 0; // Track the current page
+class _AzkarCounterState extends State<AzkarCounter> {
+  late PageController _pageController;
+  int currentIndex = 0;
+  List<int> _tapCounts = [];
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(); // Initialize the PageController
+    _pageController = PageController();
+    _tapCounts = List<int>.filled(widget.category.array.length, 0);
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose(); // Dispose the PageController when not needed
-    super.dispose();
-  }
-
-  String getArabicCount(int count) {
-    switch (count) {
-      case 1:
-        return 'مرة واحدة';
-      case 2:
-        return 'مرتين';
-      case 3:
-        return 'ثلاث مرات';
-      case 4:
-        return 'أربع مرات';
-      case 7:
-        return 'سبع مرات';
-      case 10:
-        return 'عشرة مرات';
-      case 33:
-        return 'مره 33';
-      case 34:
-        return 'مره 34';
-      case 100:
-        return 'مائة مرة';
-
-      default:
-        return '$count مرات';
+  void _incrementCounter() {
+    final required = widget.category.array[currentIndex].count;
+    setState(() => _tapCounts[currentIndex]++);
+    if (_tapCounts[currentIndex] >= required && required > 1) {
+      if (currentIndex + 1 < widget.category.array.length) {
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
+      } else {
+        Navigator.pop(context);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final total = widget.category.array.length;
+    final currentCount = widget.category.array[currentIndex].count;
+
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 253, 250, 246),
+      extendBody: true,
+      backgroundColor: AppColors.primary1,
       appBar: AppBar(
-        backgroundColor: AppColors.primary1,
         scrolledUnderElevation: 0.0,
-        toolbarHeight: 61.h,
+        toolbarHeight: 100.h,
         centerTitle: true,
-        shadowColor: AppColors.primary1,
-        foregroundColor: AppColors.primary1,
-        title: Text(
-          widget.category.category, // Display category name in AppBar
-          style: const TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
-        ),
-        leading: const SizedBox(width: 0.0),
+        backgroundColor: AppColors.primary1,
+        title: Text(widget.category.category, style: AppTextStyles.headingsH2),
         actions: [
-          Row(
-            children: [Constants.backButton(context)],
-          ),
+          Row(children: [Constants.backButton(context)]),
         ],
       ),
       body: Stack(
         children: [
           PageView.builder(
-            controller: _pageController, // Attach the PageController
-            reverse: true, // Set this to true for right-to-left swiping
-            itemCount: widget.category.array.length,
-            onPageChanged: (int page) {
-              setState(() {
-                _currentPage = page; // Update the current page index
-              });
-            },
+            controller: _pageController,
+            itemCount: total,
+            reverse: true,
+            onPageChanged: (i) => setState(() => currentIndex = i),
             itemBuilder: (context, index) {
-              final dhikr = widget.category.array[index];
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    SizedBox(height: 30.h),
-                    Text(
-                      dhikr.text, // Display the dhikr text
-                      textDirection: TextDirection.rtl,
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
+              final item = widget.category.array[index];
+              return Padding(
+                padding: EdgeInsets.only(bottom: 130.h, top: 16.h, left: 16.w, right: 16.w),
+                child: SingleChildScrollView(
+                  child: Container(
+                    padding: EdgeInsets.all(20.h),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF171715),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    const SizedBox(
-                        height:
-                            100), // Add padding to leave space for the floating button
-                  ],
+                    child: Text(
+                      item.text,
+                      textDirection: TextDirection.rtl,
+                      style: AppTextStyles.headingsH4.copyWith(height: 1.8, color: Colors.white),
+                    ),
+                  ),
                 ),
               );
             },
           ),
-          // Positioned for Arabic count in the bottom-right
           Positioned(
-            bottom: 90.h, // Adjust as needed to leave space for FAB
-            right: 20.w,
+            bottom: 90.h,
+            left: 30.h,
             child: Text(
-              getArabicCount(widget.category.array[_currentPage]
-                  .count), // Show updated count in Arabic
-              style: AppTextStyles.headingsH4,
+              '${currentIndex + 1} / $total',
+              style: AppTextStyles.headingsH4.copyWith(fontSize: 13.sp, color: Colors.white70),
             ),
           ),
-          // Positioned FAB at the bottom-center
           Positioned(
-            bottom: 20.h,
-            left: 20.w,
-            right: 20.w,
-            child: FloatingActionButton.extended(
-              onPressed: () {
-                final currentPage = _pageController.page?.toInt() ?? 0;
-
-                // Logic for 'التالي' button, you can move to the next page programmatically
-                if (currentPage + 1 < widget.category.array.length) {
-                  // If there are more pages
-                  _pageController.animateToPage(
-                    currentPage + 1,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeIn,
-                  );
-                } else {
-                  Navigator.pop(context); // Finish after last page
-                }
-              },
-              label: Text(
-                'التالي',
-                style: TextStyle(fontSize: 18.sp, color: Colors.white),
+            bottom: 24.h,
+            left: 16.w,
+            right: 16.w,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2C2C2C),
+                borderRadius: BorderRadius.circular(40),
               ),
-              backgroundColor: AppColors.primary1,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10.r),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Reset button (only if count > 1)
+                  if (currentCount > 1)
+                    CircleAvatar(
+                      backgroundColor: Colors.grey[800],
+                      child: IconButton(
+                        icon: const Icon(Icons.restart_alt, color: Colors.white),
+                        onPressed: () {
+                          setState(() {
+                            _tapCounts[currentIndex] = 0;
+                          });
+                        },
+                      ),
+                    )
+                  else
+                     SizedBox(width: 48.w), 
+                  if (currentCount > 1)
+                    CircleAvatar(
+                      radius: 17.r,
+                      backgroundColor: _tapCounts[currentIndex] >= currentCount
+                          ? Colors.green.shade900
+                          : Colors.grey[800],
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            height: 40.h,
+                            width: 40.h,
+                            child: CircularProgressIndicator(
+                              value: _tapCounts[currentIndex] / currentCount,
+                              backgroundColor: Colors.grey[700],
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                _tapCounts[currentIndex] >= currentCount
+                                    ? Colors.green.shade700
+                                    : Colors.lightBlue,
+                              ),
+                              strokeWidth: 3,
+                            ),
+                          ),
+                          IconButton(
+                            icon: Text(
+                              '${_tapCounts[currentIndex]}',
+                              style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                            ),
+                            onPressed: _tapCounts[currentIndex] >= currentCount
+                                ? null
+                                : _incrementCounter,
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                     SizedBox(width: 48.w), 
+
+                  CircleAvatar(
+                    backgroundColor: Colors.grey[800],
+                    child: IconButton(
+                      icon: const Icon(Icons.share, color: Colors.white),
+                      onPressed: () =>
+                          Share.share(widget.category.array[currentIndex].text),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

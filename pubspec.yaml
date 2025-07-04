@@ -36,6 +36,7 @@ dependencies:
   shimmer: ^3.0.0
   video_player: ^2.9.2
   visibility_detector: ^0.4.0+2
+  share_plus: ^11.0.0
 
 dev_dependencies:
   flutter_lints: ^5.0.0

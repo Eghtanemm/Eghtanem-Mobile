@@ -1,22 +1,45 @@
 class Hadith {
-  final int number;
-  final String hadith;
-  final String description;
-  final String searchTerm;
+  final int id;
+  final int idInBook;
+  final int chapterId;
+  final int bookId;
+  final String arabic;
+  final English english;
 
   Hadith({
-    required this.number,
-    required this.hadith,
-    required this.description,
-    required this.searchTerm,
+    required this.id,
+    required this.idInBook,
+    required this.chapterId,
+    required this.bookId,
+    required this.arabic,
+    required this.english,
   });
 
   factory Hadith.fromJson(Map<String, dynamic> json) {
     return Hadith(
-      number: json['number'],
-      hadith: json['hadith'],
-      description: json['description'],
-      searchTerm: json['searchTerm'],
+      id: json['id'],
+      idInBook: json['idInBook'],
+      chapterId: json['chapterId'],
+      bookId: json['bookId'],
+      arabic: json['arabic'],
+      english: English.fromJson(json['english']),
+    );
+  }
+}
+
+class English {
+  final String narrator;
+  final String text;
+
+  English({
+    required this.narrator,
+    required this.text,
+  });
+
+  factory English.fromJson(Map<String, dynamic> json) {
+    return English(
+      narrator: json['narrator'],
+      text: json['text'],
     );
   }
 }

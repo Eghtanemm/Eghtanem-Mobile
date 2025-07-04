@@ -4,14 +4,17 @@ import 'package:flutter_svg/svg.dart';
 
 class Constants {
   static Widget backButton(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          icon: SvgPicture.asset("assets/icons/BackButton.svg"),
-          onPressed: () => Navigator.pop(context),
-        ),
-        SizedBox(width: 35.w),
-      ],
+    return Padding(
+      padding:  EdgeInsets.only(right: 35.w),
+      child: Row(
+        children: [
+          IconButton(
+            icon: SvgPicture.asset("assets/icons/BackButton.svg"),
+            onPressed: () => Navigator.pop(context),
+          ),
+       
+        ],
+      ),
     );
   }
 

@@ -1,15 +1,15 @@
-// Hadith.dart
-import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_cubit.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
-
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/features/hadith/data/models/chapter_model.dart';
+import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_cubit.dart';
+import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
 import 'liked_hadith.dart';
+import 'hadith_list_screen.dart';
 
 class Hadith extends StatelessWidget {
   const Hadith({super.key});
@@ -17,7 +17,7 @@ class Hadith extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => HadithCubit(),
+      create: (context) => HadithCubit()..loadChaptersAndHadiths(),
       child: const _HadithView(),
     );
   }
@@ -28,24 +28,17 @@ class _HadithView extends StatelessWidget {
 
   void _navigateToLikedHadiths(BuildContext context) {
     final cubit = context.read<HadithCubit>();
-    if (cubit.state is HadithLoaded) {
-      final state = cubit.state as HadithLoaded;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => BlocProvider.value(
-            value: cubit, // ✅ Provide the existing HadithCubit
-            child: LikedHadiths(
-              likedHadiths: state.likedHadiths,
-              allHadiths: cubit.loadAllHadiths(), // ✅ Correctly fetch hadiths
-            ),
-          ),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: cubit,
+          child: const LikedHadiths(),
         ),
-      );
-    }
+      ),
+    );
   }
 
-//  Navigator.of(context).push(createRoute(pageBuilder()));
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,40 +61,98 @@ class _HadithView extends StatelessWidget {
           Row(children: [Constants.backButton(context)]),
         ],
       ),
-      body: BlocBuilder<HadithCubit, HadithState>(
+      body: BlocConsumer<HadithCubit, HadithState>(
+        listener: (context, state) {
+          if (state is HadithError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
         builder: (context, state) {
           if (state is HadithLoading) {
             return _buildShimmerLoading();
           }
-          if (state is HadithError) {
-            return Center(
-              child: Text(
-                'Error: ${state.message}',
-                style: AppTextStyles.errorStyle,
-              ),
+          if (state is ChaptersLoaded) {
+            return _buildChaptersList(context, state.chapters);
+          }
+          if (state is HadithsLoaded) {
+            return Column(
+              children: [
+                _buildBackButton(context),
+                Expanded(child: _buildHadithList(state)),
+              ],
             );
           }
-          if (state is HadithLoaded) {
-            return _buildHadithList(context, state);
-          }
-          return const SizedBox();
+          return const Center(child: CircularProgressIndicator());
         },
+      ),
+    );
+  }
+
+  Widget _buildBackButton(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.all(16.w),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.read<HadithCubit>().showChapters(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChaptersList(BuildContext context, List<Chapter> chapters) {
+    return ListView.builder(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
+      itemCount: chapters.length,
+      itemBuilder: (context, index) {
+        final chapter = chapters[index];
+        return Card(
+          color: AppColors.primary2,
+          margin: EdgeInsets.symmetric(vertical: 8.h),
+          child: ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            title: Text(
+              textDirection: TextDirection.rtl,
+              chapter.arabic,
+              style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
+            ),
+            trailing: Icon(Icons.arrow_forward_ios, color: Colors.white),
+            onTap: () => _navigateToHadithList(context, chapter),
+          ),
+        );
+      },
+    );
+  }
+
+  void _navigateToHadithList(BuildContext context, Chapter chapter) {
+    final cubit = context.read<HadithCubit>();
+    cubit.loadHadithsForChapter(chapter.id);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: cubit,
+          child: HadithListScreen(chapter: chapter),
+        ),
       ),
     );
   }
 
   Widget _buildShimmerLoading() {
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 130.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
       itemCount: 10,
       itemBuilder: (_, __) => Shimmer.fromColors(
         baseColor: Colors.grey[800]!,
         highlightColor: Colors.grey[700]!,
         child: Card(
-          color: const Color(0XFF171715),
+          color: AppColors.primary2,
           margin: EdgeInsets.symmetric(vertical: 8.h),
           child: Container(
-            height: 150.h,
+            height: 80.h,
             padding: EdgeInsets.all(16.h),
           ),
         ),
@@ -109,13 +160,13 @@ class _HadithView extends StatelessWidget {
     );
   }
 
-  Widget _buildHadithList(BuildContext context, HadithLoaded state) {
+  Widget _buildHadithList(HadithsLoaded state) {
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 130.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       itemCount: state.hadiths.length,
       itemBuilder: (context, index) {
         final hadith = state.hadiths[index];
-        final isLiked = state.likedHadiths.contains(hadith.number);
+        final isLiked = state.likedHadiths.contains(hadith.id);
         return Card(
           color: const Color(0XFF171715),
           shape: RoundedRectangleBorder(
@@ -135,21 +186,16 @@ class _HadithView extends StatelessWidget {
                         isLiked ? Icons.favorite : Icons.favorite_border,
                         color: isLiked ? Colors.red : Colors.grey,
                       ),
-                      onPressed: () =>
-                          context.read<HadithCubit>().toggleLike(hadith.number),
+                      onPressed: () => context.read<HadithCubit>().toggleLike(hadith.id),
                     ),
                   ],
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                    textDirection: TextDirection.rtl,
-                    hadith.hadith,
-                    style: AppTextStyles.headingsH4.copyWith(height: 1.8)),
-                SizedBox(height: 10.h),
-                Text(
-                    textDirection: TextDirection.rtl,
-                    hadith.description,
-                    style: AppTextStyles.headingsH5.copyWith(height: 1.8)),
+                  hadith.arabic,
+                  textDirection: TextDirection.rtl,
+                  style: AppTextStyles.headingsH4.copyWith(height: 1.8),
+                ),
               ],
             ),
           ),
