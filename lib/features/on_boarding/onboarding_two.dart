@@ -83,7 +83,7 @@ class SecondPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 38.h),
                 ],
               ),
             ),

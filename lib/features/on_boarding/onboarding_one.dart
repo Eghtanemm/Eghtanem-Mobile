@@ -140,7 +140,7 @@ class FirstPageState extends State<FirstPage> {
                         child: Text('إستمرار', style: AppTextStyles.headingsH3),
                       ),
                     ),
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 60.h),
                   ],
                 ),
               ],

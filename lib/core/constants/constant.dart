@@ -3,20 +3,24 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class Constants {
-  static Widget backButton(BuildContext context) {
-    return Padding(
-      padding:  EdgeInsets.only(right: 35.w),
-      child: Row(
-        children: [
-          IconButton(
-            icon: SvgPicture.asset("assets/icons/BackButton.svg"),
-            onPressed: () => Navigator.pop(context),
+  static Widget backButton(BuildContext context, {Color? iconColor}) {
+  return Padding(
+    padding: EdgeInsets.only(right: 35.w),
+    child: Row(
+      children: [
+        IconButton(
+          icon: SvgPicture.asset(
+            "assets/icons/BackButton.svg",
+            theme: iconColor != null 
+                ? SvgTheme(currentColor: iconColor)
+                : null,
           ),
-       
-        ],
-      ),
-    );
-  }
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+}
 
   static const List<String> suraNames = [
     "الفاتحة",

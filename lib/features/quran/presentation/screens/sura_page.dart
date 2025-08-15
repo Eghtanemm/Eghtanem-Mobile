@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/utilities/string_utils.dart';
 import 'package:egtanem_application/features/quran/data/models/surah_model.dart';
@@ -41,13 +40,13 @@ class SurahPageState extends State<SurahPage> {
         scrolledUnderElevation: 0.0,
         toolbarHeight: 55.h,
         centerTitle: true,
-        backgroundColor: AppColors.primary1,
+        backgroundColor: const Color(0xFFF6F0DD),
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
         leading: IconButton(
           icon: Icon(
             _showPageStyle ? Icons.list : Icons.book,
-            color: Colors.white,
+            color: Colors.black,
           ),
           onPressed: () {
             setState(() {
@@ -59,86 +58,110 @@ class SurahPageState extends State<SurahPage> {
           widget.surah.name.ar,
           style: TextStyle(
             fontSize: 30.sp,
-            fontFamily: 'hafs',
+            fontFamily: 'Uthmanic',
             color: AppColors.primary0,
           ),
         ),
-        actions: [Constants.backButton(context)],
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 20.w),
+            child: Container(
+              width: 30.w,
+              height: 30.w,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10.w),
+              ),
+              child: IconButton(
+                icon: Icon(Icons.chevron_right, color: Colors.black, size: 24),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+          ),
+        ],
       ),
-      body: _buildContent(),
+      body: _buildContentWithBackground(),
     );
   }
 
-  Widget _buildContent() {
-    return _showPageStyle ? _buildPageView() : _buildVerseList();
+  Widget _buildContentWithBackground() {
+    if (!_showPageStyle) {
+      // List style without background
+      return Padding(
+        padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 60.h),
+        child: _buildVerseList(),
+      );
+    }
+
+    return PageView.builder(
+      reverse: true,
+      itemCount: _pages.length,
+      itemBuilder: (context, pageIndex) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/islamic_bg.jpeg',
+                fit: BoxFit.fill,
+              ),
+            ),
+            _buildPageForIndex(pageIndex),
+          ],
+        );
+      },
+    );
   }
 
-  Widget _buildPageView() {
-    return Container(
-      color: const Color(0xFFF8F3E9),
-      child: PageView.builder(
-        reverse: true,
-        itemCount: _pages.length,
-        itemBuilder: (context, pageIndex) {
-          final pageNumber = _pages.keys.elementAt(pageIndex);
-          final verses = _pages[pageNumber]!;
+  Widget _buildPageForIndex(int pageIndex) {
+    final pageNumber = _pages.keys.elementAt(pageIndex);
+    final verses = _pages[pageNumber]!;
 
-          if (pageIndex == 0) {
-            return SingleChildScrollView(
-              child: Column(
+    return Padding(
+      padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 30.h),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            if (pageIndex == 0) ...[
+              Stack(
+                alignment: Alignment.center,
                 children: [
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Image.asset(
-                        'assets/images/sura_bar.png',
-                        height: 50.h,
-                        width: double.infinity,
-                        fit: BoxFit.fitWidth,
-                      ),
-                      Text(
-                        'سورة ${widget.surah.name.ar}',
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontFamily: 'thuluth',
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
+                  Image.asset(
+                    'assets/images/sura_bar.png',
+                    height: 50.h,
+                    width: double.infinity,
+                    fit: BoxFit.fitWidth,
                   ),
-                  if (widget.surah.name.ar != 'الفاتحة' && widget.surah.name.ar != 'التوبة')
-                    Image.asset(
-                      'assets/images/basmallah.png',
-                      height: 25.h,
-                      fit: BoxFit.contain,
-                    ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
-                    child: RichText(
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.justify,
-                      text: TextSpan(
-                        children: _buildPageTextSpans(verses),
-                      ),
+                  Text(
+                    'سورة ${widget.surah.name.ar}',
+                    style: TextStyle(
+                      fontSize: 22.sp,
+                      fontFamily: 'thuluth',
+                      color: Colors.black,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-            );
-          }
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
-            child: RichText(
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.justify,
-              text: TextSpan(
-                children: _buildPageTextSpans(verses),
+              if (widget.surah.name.ar != 'الفاتحة' &&
+                  widget.surah.name.ar != 'التوبة')
+                Image.asset(
+                  'assets/images/basmallah.png',
+                  height: 25.h,
+                  fit: BoxFit.contain,
+                ),
+            ],
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
+              child: RichText(
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.justify,
+                text: TextSpan(
+                  children: _buildPageTextSpans(verses),
+                ),
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -150,7 +173,7 @@ class SurahPageState extends State<SurahPage> {
         TextSpan(
           text: '${verse.text.ar} ',
           style: TextStyle(
-            fontSize: 27.sp,
+            fontSize: 18.sp,
             fontFamily: 'Uthmanic',
             fontWeight: FontWeight.w400,
             color: Colors.black,
@@ -160,7 +183,7 @@ class SurahPageState extends State<SurahPage> {
         TextSpan(
           text: ' ﴿${convertToArabicNumeral(verse.number)}﴾ ',
           style: TextStyle(
-            fontSize: 13.sp,
+            fontSize: 8.sp,
             color: AppColors.primary0,
           ),
         ),
@@ -170,44 +193,44 @@ class SurahPageState extends State<SurahPage> {
   }
 
   Widget _buildVerseList() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-      child: ListView.separated(
-        physics: BouncingScrollPhysics(),
-        itemCount: widget.surah.verses.length,
-        separatorBuilder: (context, index) => SizedBox(height: 24.h),
-        itemBuilder: (context, index) {
-          final verse = widget.surah.verses[index];
-          return Stack(
-            children: [
-              Positioned(
-                right: 0,
-                child: Container(
-                  width: 40.w,
-                  height: 40.w,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary0.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    convertToArabicNumeral(verse.number),
-                    style: TextStyle(
-                      fontSize: 22.sp,
-                      color: AppColors.primary0,
-                    ),
+    return ListView.separated(
+      physics: const BouncingScrollPhysics(),
+      itemCount: widget.surah.verses.length,
+      separatorBuilder: (context, index) => SizedBox(height: 24.h),
+      itemBuilder: (context, index) {
+        final verse = widget.surah.verses[index];
+        return Stack(
+          children: [
+            Positioned(
+              right: 0,
+              child: Container(
+                width: 40.w,
+                height: 40.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary0.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  convertToArabicNumeral(verse.number),
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    color: AppColors.primary0,
                   ),
                 ),
               ),
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: Padding(
-                  padding: EdgeInsets.only(top: 8.h, right: 50.w),
+            ),
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: Padding(
+                padding: EdgeInsets.only(top: 8.h, right: 50.w),
+                child: Align(
+                  alignment: Alignment.topRight,
                   child: Text(
                     verse.text.ar,
                     textAlign: TextAlign.right,
                     style: TextStyle(
-                      fontSize: 28.sp,
+                      fontSize: 18.sp,
                       fontFamily: 'hafs',
                       color: Colors.black,
                       height: 1.8,
@@ -215,10 +238,10 @@ class SurahPageState extends State<SurahPage> {
                   ),
                 ),
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

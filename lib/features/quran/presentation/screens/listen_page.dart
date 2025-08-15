@@ -60,12 +60,18 @@ class TelawahState extends State<Telawah> {
           await _audioPlayer.stop();
         }
         final url = '${widget.serverUrl}${surahNumber.padLeft(3, '0')}.mp3';
-        await _audioPlayer.play(UrlSource(url));
+      await _audioPlayer.play(UrlSource(url)).timeout(
+  const Duration(seconds: 15),
+  onTimeout: () {
+    throw TimeoutException('Connection timed out while trying to load audio.');
+  },
+);
+
 
         if (mounted) {
           setState(() {
             _currentSurah = surahNumber;
-            _errorMessage = null; // Clear any previous errors
+            _errorMessage = null; 
           });
         }
       }
@@ -456,7 +462,7 @@ class TelawahState extends State<Telawah> {
           // Media control bar
           if (_isPlaying && _currentSurah != null)
             Positioned(
-              bottom: 0,
+              bottom: 10,
               left: 0,
               right: 0,
               child: buildMediaControlBar(),
