@@ -36,6 +36,7 @@ class SurahPageState extends State<SurahPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F0DD),
       appBar: AppBar(
         scrolledUnderElevation: 0.0,
         toolbarHeight: 55.h,
@@ -72,9 +73,10 @@ class SurahPageState extends State<SurahPage> {
                 color: Colors.black.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(10.w),
               ),
-              child: IconButton(
-                icon: Icon(Icons.chevron_right, color: Colors.black, size: 24),
-                onPressed: () => Navigator.pop(context),
+              child: GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child:
+                    Icon(Icons.chevron_right, color: Colors.black, size: 21.sp),
               ),
             ),
           ),
@@ -88,84 +90,57 @@ class SurahPageState extends State<SurahPage> {
     if (!_showPageStyle) {
       // List style without background
       return Padding(
-        padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 60.h),
+        padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 0.h),
         child: _buildVerseList(),
       );
     }
 
+    // Page style with background
     return PageView.builder(
       reverse: true,
       itemCount: _pages.length,
       itemBuilder: (context, pageIndex) {
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/islamic_bg.jpeg',
-                fit: BoxFit.fill,
-              ),
-            ),
-            _buildPageForIndex(pageIndex),
-          ],
-        );
+        if (pageIndex == 0) {
+          return Column(
+            children: [
+              _suraFirstPage(),
+            ],
+          );
+        }
+        return _buildPageForIndex(pageIndex);
       },
     );
   }
+Widget _buildPageForIndex(int pageIndex) {
+  final pageNumber = _pages.keys.elementAt(pageIndex);
+  final verses = _pages[pageNumber]!;
 
-  Widget _buildPageForIndex(int pageIndex) {
-    final pageNumber = _pages.keys.elementAt(pageIndex);
-    final verses = _pages[pageNumber]!;
-
-    return Padding(
-      padding: EdgeInsets.only(left: 20.w, right: 20.w, top: 30.h),
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            if (pageIndex == 0) ...[
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/sura_bar.png',
-                    height: 50.h,
-                    width: double.infinity,
-                    fit: BoxFit.fitWidth,
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.only(bottom: 14.h, right: 24.w, left: 24.w),
+                child: RichText(
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.justify,
+                  text: TextSpan(
+                    children: _buildPageTextSpans(verses),
                   ),
-                  Text(
-                    'سورة ${widget.surah.name.ar}',
-                    style: TextStyle(
-                      fontSize: 22.sp,
-                      fontFamily: 'thuluth',
-                      color: Colors.black,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              if (widget.surah.name.ar != 'الفاتحة' &&
-                  widget.surah.name.ar != 'التوبة')
-                Image.asset(
-                  'assets/images/basmallah.png',
-                  height: 25.h,
-                  fit: BoxFit.contain,
                 ),
+              ),
             ],
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 14.h),
-              child: RichText(
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.justify,
-                text: TextSpan(
-                  children: _buildPageTextSpans(verses),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-
+      );
+    },
+  );
+}
   List<TextSpan> _buildPageTextSpans(List<Verse> verses) {
     List<TextSpan> spans = [];
     for (var verse in verses) {
@@ -173,11 +148,12 @@ class SurahPageState extends State<SurahPage> {
         TextSpan(
           text: '${verse.text.ar} ',
           style: TextStyle(
-            fontSize: 18.sp,
+            fontSize: 21.sp,
             fontFamily: 'Uthmanic',
             fontWeight: FontWeight.w400,
             color: Colors.black,
             height: 1.5,
+            
           ),
         ),
         TextSpan(
@@ -190,6 +166,62 @@ class SurahPageState extends State<SurahPage> {
       ]);
     }
     return spans;
+  }
+
+  Widget _suraFirstPage() {
+    final pageNumber = _pages.keys.elementAt(0);
+    final verses = _pages[pageNumber]!;
+    return Container(
+      decoration: BoxDecoration(),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: 14.h, top: 6.h),
+        child: Column(
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/sura_bar.png',
+                  height: 50.h,
+                  width: double.infinity,
+                  fit: BoxFit.fitWidth,
+                ),
+                Text(
+                  'سورة ${widget.surah.name.ar}',
+                  style: TextStyle(
+                    fontSize: 22.sp,
+                    fontFamily: 'thuluth',
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            if (widget.surah.name.ar != 'الفاتحة' &&
+                widget.surah.name.ar != 'التوبة')
+              Image.asset(
+                'assets/images/basmallah.png',
+                height: 25.h,
+                fit: BoxFit.contain,
+              ),
+            Padding(
+              padding: EdgeInsets.only(
+                  top: 0.h, bottom: 10.h, right: 14.w, left: 14.w),
+              child: RichText(
+                textDirection: TextDirection.rtl,
+                textAlign: widget.surah.name.ar == 'الفاتحة' ||
+                        widget.surah.name.ar == 'البقرة'
+                    ? TextAlign.center
+                    : TextAlign.justify,
+                text: TextSpan(
+                  children: _buildPageTextSpans(verses),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildVerseList() {

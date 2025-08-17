@@ -184,11 +184,12 @@ class LoginPageState extends State<LoginPage> {
       child: TextFormField(
         controller: _emailController,
         keyboardType: TextInputType.emailAddress,
-        textDirection: TextDirection.rtl,
+        textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
         style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل بريدك الإلكتروني',
+          hintTextDirection: TextDirection.rtl,
           hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
@@ -218,11 +219,12 @@ class LoginPageState extends State<LoginPage> {
       child: TextFormField(
         controller: _passwordController,
         obscureText: _obscurePassword,
-        textDirection: TextDirection.rtl,
+        textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
         style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل كلمة المرور',
+          hintTextDirection: TextDirection.rtl,
           hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),

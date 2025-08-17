@@ -22,18 +22,8 @@ Future<void> main() async {
   await setupDependencies();
 
  
-  runApp(const MyApp());
 
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.dumpErrorToConsole(details);
-   
-  };
 
-  runZonedGuarded(
-    () => runApp(const MyApp()),
-    (error, stackTrace) {
-    },
-  );
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -43,6 +33,7 @@ Future<void> main() async {
   );
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const MyApp());
 }
 
 

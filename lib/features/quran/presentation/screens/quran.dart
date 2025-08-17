@@ -193,7 +193,9 @@ Widget _buildSurahList(List<surah_data.Surah> surahs) {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SurahPage(surah: surah),
+                  builder: (context) => SurahPage( 
+                    surah: surah,
+                  ),
                 ),
               );
             },
