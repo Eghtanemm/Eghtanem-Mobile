@@ -1,4 +1,3 @@
-
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/features/auth/presentation/cubit/registration_state.dart';
 import 'package:egtanem_application/features/auth/presentation/cubit/registration_cubit.dart';
@@ -88,7 +87,6 @@ class RegistrationPageState extends State<RegistrationPage> {
       if (state is RegistrationError) {
         _showError(state.message);
       }
-      
     }, builder: (context, state) {
       _isLoading = state is RegistrationLoading;
       return Scaffold(
@@ -137,8 +135,8 @@ class RegistrationPageState extends State<RegistrationPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.black.withValues(alpha:0.5),
-              Colors.black.withValues(alpha:0.8),
+              Colors.black.withValues(alpha: 0.5),
+              Colors.black.withValues(alpha: 0.8),
             ],
           ),
         ),
@@ -229,7 +227,7 @@ class RegistrationPageState extends State<RegistrationPage> {
           borderSide: const BorderSide(color: Colors.white),
         ),
         filled: true,
-        fillColor: Colors.black.withValues(alpha:0.3),
+        fillColor: Colors.black.withValues(alpha: 0.3),
         suffixIcon: IconButton(
           icon: Icon(
             _obscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -252,12 +250,13 @@ class RegistrationPageState extends State<RegistrationPage> {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      textDirection: TextDirection.rtl,
+      textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       autofillHints: autofillHints,
       style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: hintText,
+        hintTextDirection: TextDirection.rtl,
         hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
@@ -268,12 +267,11 @@ class RegistrationPageState extends State<RegistrationPage> {
           borderSide: const BorderSide(color: Colors.white),
         ),
         filled: true,
-        fillColor: Colors.black.withValues(alpha:0.3),
+        fillColor: Colors.black.withValues(alpha: 0.3),
       ),
       validator: validator,
     );
   }
-
 
   Widget _buildSubmitButton() {
     return SizedBox(
@@ -332,7 +330,9 @@ class Validators {
     final nameRegex = RegExp(
       r"^([a-zA-Z]{2,}\s[a-zA-Z]{1,}'?-?[a-zA-Z]{2,}\s?([a-zA-Z]{1,})?)",
     );
-    return nameRegex.hasMatch(value) ? null : 'اسم غير صحيح (الإنجليزية فقط)';
+    return nameRegex.hasMatch(value)
+        ? null
+        : 'space required اسم غير صحيح (الإنجليزية فقط)';
   }
 
   static String? validateEmail(String? value) {

@@ -1,3 +1,6 @@
+import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
+
 import '../../features/auth/presentation/cubit/login_cuibit.dart';
 import '../../features/auth/presentation/screens/login_page.dart';
 import '../../injection.dart';
@@ -64,6 +67,7 @@ class SecondPage extends StatelessWidget {
                     height: 50.h,
                     child: ElevatedButton(
                       onPressed: () {
+                        SharedPrefHelper.setData(Constants.onboarding, true);
                         Navigator.push(
                           context,
                           createRoute(

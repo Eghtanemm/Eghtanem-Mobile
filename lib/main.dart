@@ -1,13 +1,14 @@
 import 'dart:async';
 
+import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
 import 'package:egtanem_application/widgets/custom_page_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-
 
 import 'features/auth/presentation/cubit/login_cuibit.dart';
 import 'features/auth/presentation/screens/login_page.dart';
@@ -17,23 +18,15 @@ import 'features/on_boarding/onboarding_two.dart';
 import 'features/video/presentation/cubit/video_cubit.dart';
 import 'injection.dart';
 
+bool isLoggedIn = false;
+bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupDependencies();
 
- 
-  runApp(const MyApp());
-
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.dumpErrorToConsole(details);
-   
-  };
-
-  runZonedGuarded(
-    () => runApp(const MyApp()),
-    (error, stackTrace) {
-    },
-  );
+  isLoggedIn = await SecureStorage.getToken() != null;
+  isOnBoardingCompleted =
+      await SharedPrefHelper.getBool(Constants.onboarding) ?? false;
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -43,13 +36,13 @@ Future<void> main() async {
   );
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const MyApp());
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-   @override
+  @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(360, 690),
@@ -58,7 +51,11 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          initialRoute: "/page_one",
+          initialRoute: isLoggedIn
+              ? "/page_4"
+              : isOnBoardingCompleted
+                  ? "/page_three"
+                  : "/page_one",
           onGenerateRoute: (settings) {
             switch (settings.name) {
               case "/page_one":
