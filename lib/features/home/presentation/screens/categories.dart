@@ -1,4 +1,6 @@
+import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,7 +17,6 @@ import '../../../quran/presentation/screens/quran.dart';
 
 class CategoriesPage extends StatelessWidget {
   const CategoriesPage({super.key});
-  
 
   @override
   Widget build(BuildContext context) {
@@ -45,12 +46,25 @@ class CategoriesPage extends StatelessWidget {
             pageBuilder: () => const Hadith(),
           ),
           CustomCard(
-            imagePath: 'assets/cards_photos/المصحف.webp',
-            cardName: 'قرآن كريم',
-            pageBuilder: () => const QuranSubCat(
-              title: 'قرآن كريم',
-            ),
-          ),
+              imagePath: 'assets/cards_photos/المصحف.webp',
+              cardName: 'قرآن كريم',
+              onTap: () async {
+                var sura = await SharedPrefHelper.getString(Constants.sura);
+                var page = await SharedPrefHelper.getInt(Constants.page);
+
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => QuranSubCat(
+                        title: 'قرآن كريم',
+                        sura: sura,
+                        page: page,
+                      ),
+                    ),
+                  );
+                });
+              }),
           CustomCard(
             imagePath: 'assets/cards_photos/السيره النبويه.webp',
             cardName: 'السيرة النبوية',

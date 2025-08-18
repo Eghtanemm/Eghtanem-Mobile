@@ -12,7 +12,6 @@ import '../../../../core/theme/app_text_styles.dart';
 
 import '../cubit/dhikr_cubit.dart';
 
-
 class SupplicationsRemembrances extends StatelessWidget {
   const SupplicationsRemembrances({super.key});
 
@@ -24,6 +23,7 @@ class SupplicationsRemembrances extends StatelessWidget {
     );
   }
 }
+
 class _SupplicationsView extends StatelessWidget {
   const _SupplicationsView();
 
@@ -42,9 +42,7 @@ class _SupplicationsView extends StatelessWidget {
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
-            children: [
-              Constants.backButton(context)
-            ],
+            children: [Constants.backButton(context)],
           ),
         ],
       ),
@@ -67,7 +65,7 @@ class _SupplicationsView extends StatelessWidget {
 
   Widget _buildShimmerLoading() {
     return ListView.builder(
-      padding: EdgeInsets.only(top: 8.h), 
+      padding: EdgeInsets.only(top: 8.h),
       itemCount: 15,
       itemBuilder: (_, index) => Shimmer.fromColors(
         baseColor: Colors.grey[800]!,
@@ -86,7 +84,7 @@ class _SupplicationsView extends StatelessWidget {
 
   Widget _buildCategoryList(List<Category> categories) {
     return ListView.builder(
-      padding: EdgeInsets.only(top: 8.h), 
+      padding: EdgeInsets.only(top: 8.h),
       itemCount: categories.length,
       itemBuilder: (context, index) {
         final category = categories[index];
@@ -94,7 +92,8 @@ class _SupplicationsView extends StatelessWidget {
           color: AppColors.primary2,
           margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
           child: ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
             title: Text(
               textDirection: TextDirection.rtl,
               category.category,
@@ -108,56 +107,54 @@ class _SupplicationsView extends StatelessWidget {
     );
   }
 }
-  Widget _buildShimmerLoading() {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
-      itemCount: 15,
-      itemBuilder: (_, index) => Shimmer.fromColors(
+
+Widget _buildShimmerLoading() {
+  return ListView.builder(
+    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
+    itemCount: 15,
+    itemBuilder: (_, index) => Shimmer.fromColors(
         baseColor: Colors.grey[800]!,
         highlightColor: Colors.grey[700]!,
         child: Card(
           color: AppColors.primary2,
           margin: EdgeInsets.symmetric(vertical: 8.h),
           child: ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-            
-           
-           
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
           ),
-        )
-      ),
-    );
-  }
+        )),
+  );
+}
 
-  Widget _buildCategoryList(List<Category> categories) {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
-      itemCount: categories.length,
-      itemBuilder: (context, index) {
-        final category = categories[index];
-        return Card(
-          color: AppColors.primary2,
-          margin: EdgeInsets.symmetric(vertical: 8.h),
-          child: ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-            title: Text(
-              textDirection: TextDirection.rtl,
-              category.category,
-              style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
-            ),
-            trailing: Icon(Icons.arrow_forward_ios, color: Colors.white),
-            onTap: () => _navigateToAzkarCounter(context, category),
+Widget _buildCategoryList(List<Category> categories) {
+  return ListView.builder(
+    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 47.h),
+    itemCount: categories.length,
+    itemBuilder: (context, index) {
+      final category = categories[index];
+      return Card(
+        color: AppColors.primary2,
+        margin: EdgeInsets.symmetric(vertical: 8.h),
+        child: ListTile(
+          contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          title: Text(
+            textDirection: TextDirection.rtl,
+            category.category,
+            style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
           ),
-        );
-      },
-    );
-  }
+          trailing: Icon(Icons.arrow_forward_ios, color: Colors.white),
+          onTap: () => _navigateToAzkarCounter(context, category),
+        ),
+      );
+    },
+  );
+}
 
-  void _navigateToAzkarCounter(BuildContext context, Category category) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AzkarCounter(category: category),
-      ),
-    );
-  }
+void _navigateToAzkarCounter(BuildContext context, Category category) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AzkarCounter(category: category),
+    ),
+  );
+}

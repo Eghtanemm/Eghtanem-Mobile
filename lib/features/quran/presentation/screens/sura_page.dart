@@ -1,4 +1,6 @@
+import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:egtanem_application/core/utilities/string_utils.dart';
 import 'package:egtanem_application/features/quran/data/models/surah_model.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SurahPage extends StatefulWidget {
   final Surah surah;
-
-  const SurahPage({super.key, required this.surah});
+  final int Page;
+  const SurahPage({super.key, required this.surah, this.Page = 0});
 
   @override
   SurahPageState createState() => SurahPageState();
@@ -35,6 +37,10 @@ class SurahPageState extends State<SurahPage> {
 
   @override
   Widget build(BuildContext context) {
+    SharedPrefHelper.setData(
+      Constants.sura,
+      widget.surah.name.ar,
+    );
     return Scaffold(
       backgroundColor: const Color(0xFFF6F0DD),
       appBar: AppBar(
@@ -97,6 +103,7 @@ class SurahPageState extends State<SurahPage> {
 
     // Page style with background
     return PageView.builder(
+      controller: PageController(initialPage: widget.Page),
       reverse: true,
       itemCount: _pages.length,
       itemBuilder: (context, pageIndex) {
@@ -111,36 +118,39 @@ class SurahPageState extends State<SurahPage> {
       },
     );
   }
-Widget _buildPageForIndex(int pageIndex) {
-  final pageNumber = _pages.keys.elementAt(pageIndex);
-  final verses = _pages[pageNumber]!;
 
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      return SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: constraints.maxHeight,
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.only(bottom: 14.h, right: 24.w, left: 24.w),
-                child: RichText(
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.justify,
-                  text: TextSpan(
-                    children: _buildPageTextSpans(verses),
+  Widget _buildPageForIndex(int pageIndex) {
+    final pageNumber = _pages.keys.elementAt(pageIndex);
+    final verses = _pages[pageNumber]!;
+    SharedPrefHelper.setData(Constants.page, pageIndex);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight,
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding:
+                      EdgeInsets.only(bottom: 14.h, right: 24.w, left: 24.w),
+                  child: RichText(
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.justify,
+                    text: TextSpan(
+                      children: _buildPageTextSpans(verses),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
+
   List<TextSpan> _buildPageTextSpans(List<Verse> verses) {
     List<TextSpan> spans = [];
     for (var verse in verses) {
@@ -153,7 +163,6 @@ Widget _buildPageForIndex(int pageIndex) {
             fontWeight: FontWeight.w400,
             color: Colors.black,
             height: 1.5,
-            
           ),
         ),
         TextSpan(

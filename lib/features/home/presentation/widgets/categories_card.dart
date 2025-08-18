@@ -11,13 +11,13 @@ final imageAssets = ImageAssetCache(basePath: '');
 class CustomCard extends StatelessWidget {
   final String imagePath;
   final String cardName;
-  final Widget Function() pageBuilder;
-
+  final Widget Function()? pageBuilder;
+final void Function()? onTap;
   const CustomCard({
     super.key,
     required this.imagePath,
     required this.cardName,
-    required this.pageBuilder,
+     this.pageBuilder, this.onTap,
   });
 
   Future<ui.Image> _loadImage(String path) async {
@@ -35,8 +35,8 @@ class CustomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       splashColor: Colors.transparent,
-      onTap: () {
-        Navigator.of(context).push(createRoute(pageBuilder()));
+      onTap:onTap?? () {
+        Navigator.of(context).push(createRoute(pageBuilder!()));
       },
       child: Card(
         elevation: 0.0,

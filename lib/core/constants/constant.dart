@@ -21,7 +21,9 @@ class Constants {
     ),
   );
 }
-
+static const String onboarding = "onBoardingCompleted";
+static const String sura = "suraTag";
+static const String page = "pageTag";
   static const List<String> suraNames = [
     "الفاتحة",
     "البقرة",
