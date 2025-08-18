@@ -1,0 +1,2 @@
+-keep class xyz.** { *; }
+-keep class com.ryanheise.audioplayers.** { *; }

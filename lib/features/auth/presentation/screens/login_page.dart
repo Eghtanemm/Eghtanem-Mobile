@@ -86,83 +86,85 @@ class LoginPageState extends State<LoginPage> {
     _logger.d('Building LoginPage UI');
     return Scaffold(
       backgroundColor: AppColors.primary1,
-      body: BlocConsumer<LoginCubit, LoginState>(
-        listener: (context, state) {
-          _logger.d('Login state changed: ${state.runtimeType}');
-          if (state is LoginLoading) {
-            _logger.i('Login process started');
-            setState(() => _isLoading = true);
-          } else if (state is LoginSuccess) {
-            _logger.i('Login successful');
-            setState(() => _isLoading = false);
-            _navigateToMainScreen();
-          } else if (state is LoginError) {
-            _logger.e('Login failed: ${state.message}');
-            setState(() => _isLoading = false);
-            _showError(state.message);
-          }
-        },
-        builder: (context, state) {
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/onboarding/onboarding_login.webp',
-                  fit: BoxFit.cover,
-                ),
-              ),
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.center,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        const Color.fromARGB(160, 0, 0, 0),
-                        Colors.black.withValues(alpha: 1),
-                      ],
-                    ),
+      body: SafeArea(
+        child: BlocConsumer<LoginCubit, LoginState>(
+          listener: (context, state) {
+            _logger.d('Login state changed: ${state.runtimeType}');
+            if (state is LoginLoading) {
+              _logger.i('Login process started');
+              setState(() => _isLoading = true);
+            } else if (state is LoginSuccess) {
+              _logger.i('Login successful');
+              setState(() => _isLoading = false);
+              _navigateToMainScreen();
+            } else if (state is LoginError) {
+              _logger.e('Login failed: ${state.message}');
+              setState(() => _isLoading = false);
+              _showError(state.message);
+            }
+          },
+          builder: (context, state) {
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/onboarding/onboarding_login.webp',
+                    fit: BoxFit.cover,
                   ),
                 ),
-              ),
-              SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Opacity(
-                            opacity: 0.5,
-                            child: Image.asset(
-                              'assets/logo/logo.webp',
-                              width: 0.65.sw,
-                              colorBlendMode: BlendMode.plus,
-                            ),
-                          ),
-                          Text(
-                            "إغتنم",
-                            style: AppTextStyles.headingsH1,
-                          ),
-                          SizedBox(height: 30.h),
-                          _buildEmailField(),
-                          SizedBox(height: 16.h),
-                          _buildPasswordField(),
-                          SizedBox(height: 32.h),
-                          _buildLoginButton(),
-                          SizedBox(height: 16.h),
-                          _buildRegisterButton(),
-                          SizedBox(height: 90.h),
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.center,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color.fromARGB(160, 0, 0, 0),
+                          Colors.black.withValues(alpha: 1),
                         ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+                SafeArea(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Opacity(
+                              opacity: 0.5,
+                              child: Image.asset(
+                                'assets/logo/logo.webp',
+                                width: 0.65.sw,
+                                colorBlendMode: BlendMode.plus,
+                              ),
+                            ),
+                            Text(
+                              "إغتنم",
+                              style: AppTextStyles.headingsH1,
+                            ),
+                            SizedBox(height: 30.h),
+                            _buildEmailField(),
+                            SizedBox(height: 16.h),
+                            _buildPasswordField(),
+                            SizedBox(height: 32.h),
+                            _buildLoginButton(),
+                            SizedBox(height: 16.h),
+                            _buildRegisterButton(),
+                            SizedBox(height: 90.h),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
