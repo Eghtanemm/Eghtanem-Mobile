@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 import 'features/auth/presentation/cubit/login_cuibit.dart';
 import 'features/auth/presentation/screens/login_page.dart';
@@ -22,6 +23,12 @@ bool isLoggedIn = false;
 bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+    await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.egtanem.quran.channel.audio',
+    androidNotificationChannelName: 'Quran Playback',
+    androidNotificationOngoing: true,
+  );
+
   await setupDependencies();
 
   isLoggedIn = await SecureStorage.getToken() != null;

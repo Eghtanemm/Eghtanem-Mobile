@@ -1,13 +1,14 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 class Telawah extends StatefulWidget {
   final String title;
@@ -26,87 +27,117 @@ class Telawah extends StatefulWidget {
 }
 
 class TelawahState extends State<Telawah> {
-  // Add loading state
-  bool _isLoading = false;
-
-  // Add error state
-  String? _errorMessage;
-
-  // Method to handle loading state
-  Future<void> _setLoading(bool loading) async {
-    if (mounted) {
-      setState(() {
-        _isLoading = loading;
-      });
-    }
-  }
-
-  // Enhanced play/pause method with loading state
-  Future<void> _playPauseSurah(String surahNumber) async {
-    if (_isLoading) return; // Prevent multiple simultaneous requests
-
-    await _setLoading(true);
-    final scaffoldMessenger = ScaffoldMessenger.of(context);
-
-    try {
-      if (_currentSurah == surahNumber) {
-        if (_isPlaying) {
-          await _audioPlayer.pause();
-        } else {
-          await _audioPlayer.resume();
-        }
-      } else {
-        if (_isPlaying) {
-          await _audioPlayer.stop();
-        }
-        final url = '${widget.serverUrl}${surahNumber.padLeft(3, '0')}.mp3';
-      await _audioPlayer.play(UrlSource(url)).timeout(
-  const Duration(seconds: 15),
-  onTimeout: () {
-    throw TimeoutException('Connection timed out while trying to load audio.');
-  },
-);
-
-
-        if (mounted) {
-          setState(() {
-            _currentSurah = surahNumber;
-            _errorMessage = null; 
-          });
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = 'Failed to play Surah $surahNumber: $e';
-        });
-        scaffoldMessenger.showSnackBar(
-          SnackBar(
-            content: Text(_errorMessage!),
-            backgroundColor: Colors.red,
-            action: SnackBarAction(
-              label: 'Retry',
-              textColor: Colors.white,
-              onPressed: () => _playPauseSurah(surahNumber),
-            ),
-          ),
-        );
-      }
-    } finally {
-      await _setLoading(false);
-    }
-  }
-
   final AudioPlayer _audioPlayer = AudioPlayer();
   String? _currentSurah;
   bool _isPlaying = false;
 
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
-  StreamSubscription<Duration>? _durationSubscription;
-  StreamSubscription<Duration>? _positionSubscription;
-  StreamSubscription<PlayerState>? _playerStateSubscription;
-  StreamSubscription<void>? _playerCompleteSubscription;
+
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _audioPlayer.durationStream.listen((d) {
+      if (d != null && mounted) setState(() => _duration = d);
+    });
+
+    _audioPlayer.positionStream.listen((p) {
+      if (mounted) setState(() => _position = p);
+    });
+
+    _audioPlayer.playerStateStream.listen((state) {
+      if (mounted) {
+        setState(() {
+          _isPlaying = state.playing;
+        });
+        if (state.processingState == ProcessingState.completed) {
+          _playNextSurah();
+        }
+      }
+    });
+  }
+
+  Future<void> _playPauseSurah(String surahNumber) async {
+    log("Request to play/pause Surah: $surahNumber - Current Surah: $_currentSurah - Is Playing: $_isPlaying - Is Loading: $_isLoading");
+    if (_isLoading) return;
+
+    try {
+      final url = '${widget.serverUrl}${surahNumber.padLeft(3, '0')}.mp3';
+      if (_currentSurah == surahNumber) {
+        if (_isPlaying) {
+          await _audioPlayer.pause();
+          setState(() {
+            _isPlaying = false;
+          });
+        } else {
+          await _audioPlayer.play();
+          setState(() {
+            _isPlaying = true;
+          });
+        }
+        setState(() {
+          _isLoading = false;
+          _currentSurah = surahNumber;
+        });
+      } else {
+        setState(() => _isLoading = true);
+        log("Playing Surah $surahNumber from URL: $url");
+        await _audioPlayer.setAudioSource(
+          AudioSource.uri(
+            Uri.parse(url),
+            tag: MediaItem(
+              id: surahNumber,
+              album: widget.title,
+              title: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
+              artUri: Uri.parse(
+                  "https://res.cloudinary.com/dzdzz2trg/image/upload/v1755727264/logo_f5kznh.png"),
+             
+            ),
+          ),
+        );
+
+        setState(() => _isLoading = false);
+        setState(() {
+          _currentSurah = surahNumber;
+          _isPlaying = true;
+        });
+        await _audioPlayer.play();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("فشل تشغيل السورة $surahNumber")),
+      );
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _playNextSurah() {
+    if (_currentSurah == null) return;
+    final idx = widget.surahs.indexOf("Surah $_currentSurah");
+    if (idx >= 0 && idx < widget.surahs.length - 1) {
+      final nextSurah = widget.surahs[idx + 1].split(" ")[1];
+      _playPauseSurah(nextSurah);
+    }
+  }
+
+  void _playPreviousSurah() {
+    if (_currentSurah == null) return;
+    final idx = widget.surahs.indexOf("Surah $_currentSurah");
+    if (idx > 0) {
+      final prevSurah = widget.surahs[idx - 1].split(" ")[1];
+      _playPauseSurah(prevSurah);
+    }
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
 
   static const List<String> suraNames = [
     "الفاتحة",
@@ -225,85 +256,6 @@ class TelawahState extends State<Telawah> {
     "الناس"
   ];
 
-  @override
-  void initState() {
-    super.initState();
-
-    // Listen for duration changes
-    _durationSubscription = _audioPlayer.onDurationChanged.listen((Duration d) {
-      if (mounted) {
-        setState(() {
-          _duration = d;
-        });
-      }
-    });
-
-    // Listen for position changes
-    _positionSubscription = _audioPlayer.onPositionChanged.listen((Duration p) {
-      if (mounted) {
-        setState(() {
-          _position = p;
-        });
-      }
-    });
-
-    // Listen for state changes
-    _playerStateSubscription =
-        _audioPlayer.onPlayerStateChanged.listen((PlayerState state) {
-      if (mounted) {
-        setState(() {
-          _isPlaying = state == PlayerState.playing;
-        });
-      }
-    });
-
-    // Listen for completion of playback
-    _playerCompleteSubscription = _audioPlayer.onPlayerComplete.listen((event) {
-      if (mounted) {
-        setState(() {
-          _position = Duration.zero;
-        });
-        _playNextSurah();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _durationSubscription?.cancel();
-    _positionSubscription?.cancel();
-    _playerStateSubscription?.cancel();
-    _playerCompleteSubscription?.cancel();
-    _audioPlayer.dispose();
-    super.dispose();
-  }
-
-  // Function to format duration into mm:ss
-  String formatDuration(Duration duration) {
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-    final minutes = twoDigits(duration.inMinutes.remainder(60));
-    final seconds = twoDigits(duration.inSeconds.remainder(60));
-    return '$minutes:$seconds';
-  }
-
-  // Function to play the next Surah
-  void _playNextSurah() {
-    final currentIndex = widget.surahs.indexOf('Surah $_currentSurah');
-    if (currentIndex >= 0 && currentIndex < widget.surahs.length - 1) {
-      final nextSurahNumber = widget.surahs[currentIndex + 1].split(' ')[1];
-      _playPauseSurah(nextSurahNumber);
-    }
-  }
-
-  // Function to play the previous Surah
-  void _playPreviousSurah() {
-    final currentIndex = widget.surahs.indexOf('Surah $_currentSurah');
-    if (currentIndex > 0) {
-      final prevSurahNumber = widget.surahs[currentIndex - 1].split(' ')[1];
-      _playPauseSurah(prevSurahNumber);
-    }
-  }
-
   // Build the media control bar
   Widget buildMediaControlBar() {
     final surahIndex = int.tryParse(_currentSurah ?? '') ?? 1;
@@ -335,6 +287,9 @@ class TelawahState extends State<Telawah> {
                 onPressed: () {
                   if (_currentSurah != null) {
                     _playPauseSurah(_currentSurah!);
+                  } else {
+                    _playPauseSurah(
+                        '1'); // Default to first Surah if none is playing
                   }
                 },
               ),
@@ -358,7 +313,7 @@ class TelawahState extends State<Telawah> {
                     final position = Duration(seconds: value.toInt());
                     await _audioPlayer.seek(position);
                     if (!_isPlaying) {
-                      await _audioPlayer.resume();
+                      await _audioPlayer.play();
                     }
                   },
                 ),
@@ -372,6 +327,13 @@ class TelawahState extends State<Telawah> {
         ],
       ),
     );
+  }
+
+  String formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    return '$minutes:$seconds';
   }
 
   Widget _buildTrailingIcon(String surahNumber) {
@@ -409,65 +371,65 @@ class TelawahState extends State<Telawah> {
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
-            children: [
-              Constants.backButton(context)
-            ],
+            children: [Constants.backButton(context)],
           ),
         ],
       ),
-      body: Stack(
-        children: [
-          // Main content (ListView)
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: ListView.builder(
-              itemCount: widget.surahs.length,
-              padding: EdgeInsets.only(
-                bottom: _isPlaying
-                    ? 80.0
-                    : 0.0, // Add padding if media control bar is visible
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Main content (ListView)
+            Directionality(
+              textDirection: TextDirection.rtl,
+              child: ListView.builder(
+                itemCount: widget.surahs.length,
+                padding: EdgeInsets.only(
+                  bottom: _isPlaying
+                      ? 80.0
+                      : 0.0, // Add padding if media control bar is visible
+                ),
+                itemBuilder: (context, index) {
+                  final surahNumber = widget.surahs[index].split(' ')[1];
+                  final surahIndex = int.tryParse(surahNumber) ?? 1;
+
+                  // Ensure the surahIndex is within bounds
+                  final surahName =
+                      surahIndex > 0 && surahIndex <= suraNames.length
+                          ? suraNames[surahIndex - 1]
+                          : "Surah $surahNumber";
+
+                  return Padding(
+                    padding: EdgeInsets.only(
+                        left: 0.03.sw,
+                        right: 0.03.sw,
+                        top: 0.01.sh,
+                        bottom: 0.028.sh),
+                    child: ListTile(
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                      ),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 0.055.sw),
+                      tileColor: const Color(0XFF171715),
+                      title: Text(surahName, style: AppTextStyles.headingsH4),
+                      trailing: _buildTrailingIcon(surahNumber),
+                      onTap: () {
+                        _playPauseSurah(surahNumber);
+                      },
+                    ),
+                  );
+                },
               ),
-              itemBuilder: (context, index) {
-                final surahNumber = widget.surahs[index].split(' ')[1];
-                final surahIndex = int.tryParse(surahNumber) ?? 1;
-
-                // Ensure the surahIndex is within bounds
-                final surahName =
-                    surahIndex > 0 && surahIndex <= suraNames.length
-                        ? suraNames[surahIndex - 1]
-                        : "Surah $surahNumber";
-
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: 0.03.sw, vertical: 0.01.sh),
-                  child: ListTile(
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 0.055.sw),
-                    tileColor: const Color(0XFF171715),
-                    title: Text(
-                      surahName,
-                      style: AppTextStyles.headingsH4
-                    ),
-                    trailing: _buildTrailingIcon(surahNumber),
-                    onTap: () {
-                      _playPauseSurah(surahNumber);
-                    },
-                  ),
-                );
-              },
             ),
-          ),
-          // Media control bar
-          if (_isPlaying && _currentSurah != null)
+            // Media control bar
             Positioned(
-              bottom: 10,
+              bottom: 0,
               left: 0,
               right: 0,
               child: buildMediaControlBar(),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
