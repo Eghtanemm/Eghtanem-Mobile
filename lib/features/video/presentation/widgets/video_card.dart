@@ -106,25 +106,28 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
     );
   }
 
-  // In VideoPlayerCard build method
-  Widget _buildVideoContent() {
-    return Container(
-      color: Colors.black,
-      child: Center(
-        child: AspectRatio(
-          aspectRatio: 9 / 16,
-          child: _isInitialized
-              ? VideoPlayer(_videoController!)
-              : const Center(
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
+ Widget _buildVideoContent() {
+  return Container(
+    color: Colors.black,
+    width: double.infinity,   
+    height: double.infinity, 
+    child: _isInitialized
+        ? FittedBox(
+            fit: BoxFit.contain, 
+            child: SizedBox(
+              width: _videoController!.value.size.width,
+              height: _videoController!.value.size.height,
+              child: VideoPlayer(_videoController!),
+            ),
+          )
+        : const Center(
+            child: CircularProgressIndicator(
+              color: Colors.white,
+              strokeWidth: 2,
+            ),
+          ),
+  );
+}
 }
 
 class _SpeedIndicator extends StatelessWidget {

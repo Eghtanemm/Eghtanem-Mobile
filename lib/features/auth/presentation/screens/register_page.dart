@@ -78,29 +78,31 @@ class RegistrationPageState extends State<RegistrationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<RegistrationCubit, RegistrationState>(
-        listener: (context, state) {
-      if (state is RegistrationSuccess) {
-        _showSuccessMessage();
-        _navigateAfterDelay();
-      }
-      if (state is RegistrationError) {
-        _showError(state.message);
-      }
-    }, builder: (context, state) {
-      _isLoading = state is RegistrationLoading;
-      return Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: _buildAppBar(),
-        body: Stack(
-          children: [
-            _buildBackgroundImage(),
-            _buildGradientOverlay(),
-            _buildRegistrationForm(),
-          ],
-        ),
-      );
-    });
+    return SafeArea(
+      child: BlocConsumer<RegistrationCubit, RegistrationState>(
+          listener: (context, state) {
+        if (state is RegistrationSuccess) {
+          _showSuccessMessage();
+          _navigateAfterDelay();
+        }
+        if (state is RegistrationError) {
+          _showError(state.message);
+        }
+      }, builder: (context, state) {
+        _isLoading = state is RegistrationLoading;
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: _buildAppBar(),
+          body: Stack(
+            children: [
+              _buildBackgroundImage(),
+              _buildGradientOverlay(),
+              _buildRegistrationForm(),
+            ],
+          ),
+        );
+      }),
+    );
   }
 
   PreferredSizeWidget _buildAppBar() {
