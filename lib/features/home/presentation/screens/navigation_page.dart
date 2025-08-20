@@ -14,16 +14,18 @@ class AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary1,
-      body: SafeArea(
-        child: BlocBuilder<NavigationCubit, AppTab>(
-          builder: (context, activeTab) {
-            return _getActiveScreen(activeTab);
-          },
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: AppColors.primary1,
+        body: SafeArea(
+          child: BlocBuilder<NavigationCubit, AppTab>(
+            builder: (context, activeTab) {
+              return _getActiveScreen(activeTab);
+            },
+          ),
         ),
+        bottomNavigationBar: _buildBottomNavBar(context),
       ),
-      bottomNavigationBar: _buildBottomNavBar(context),
     );
   }
 
