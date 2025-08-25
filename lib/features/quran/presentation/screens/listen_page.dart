@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class Telawah extends StatefulWidget {
   final String title;
@@ -39,6 +40,7 @@ class TelawahState extends State<Telawah> {
   @override
   void initState() {
     super.initState();
+    _requestNotificationPermission();
 
     _audioPlayer.durationStream.listen((d) {
       if (d != null && mounted) setState(() => _duration = d);
@@ -60,12 +62,22 @@ class TelawahState extends State<Telawah> {
     });
   }
 
+  Future<void> _requestNotificationPermission() async {
+    final status = await Permission.notification.status;
+    if (status.isDenied) {
+      await Permission.notification.request();
+    }
+    log('Notification permission: $status');
+  }
+
   Future<void> _playPauseSurah(String surahNumber) async {
     log("Request to play/pause Surah: $surahNumber - Current Surah: $_currentSurah - Is Playing: $_isPlaying - Is Loading: $_isLoading");
     if (_isLoading) return;
 
     try {
       final url = '${widget.serverUrl}${surahNumber.padLeft(3, '0')}.mp3';
+      
+      // If same surah, just pause/resume
       if (_currentSurah == surahNumber) {
         if (_isPlaying) {
           await _audioPlayer.pause();
@@ -78,40 +90,90 @@ class TelawahState extends State<Telawah> {
             _isPlaying = true;
           });
         }
-        setState(() {
-          _isLoading = false;
-          _currentSurah = surahNumber;
-        });
-      } else {
-        setState(() => _isLoading = true);
-        log("Playing Surah $surahNumber from URL: $url");
+        return; // Exit early for same surah
+      }
+
+      // Different surah - need to load new audio
+      setState(() => _isLoading = true);
+      log("Playing Surah $surahNumber from URL: $url");
+      
+      try {
+        // CRITICAL FIX 1: Stop current audio before loading new one
+        if (_audioPlayer.playing) {
+          await _audioPlayer.stop();
+          log("Stopped previous audio");
+        }
+
+        // CRITICAL FIX 2: Use unique ID for each MediaItem
+        final mediaItem = MediaItem(
+          id: 'surah_$surahNumber',
+          album: widget.title,
+          title: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
+          artist: widget.title,
+          duration: Duration(minutes: 10), // Add estimated duration
+          artUri: Uri.parse(
+              "https://res.cloudinary.com/dzdzz2trg/image/upload/v1755727264/logo_f5kznh.png"),
+          displayTitle: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
+          displaySubtitle: widget.title,
+        );
+        
+        log('Creating MediaItem: ${mediaItem.title}');
+        
         await _audioPlayer.setAudioSource(
           AudioSource.uri(
             Uri.parse(url),
-            tag: MediaItem(
-              id: surahNumber,
-              album: widget.title,
-              title: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
-              artUri: Uri.parse(
-                  "https://res.cloudinary.com/dzdzz2trg/image/upload/v1755727264/logo_f5kznh.png"),
-             
-            ),
+            tag: mediaItem,
           ),
         );
-
-        setState(() => _isLoading = false);
+        
+        log('✓ Audio source set successfully');
+        
+        // Update state after successful load
         setState(() {
           _currentSurah = surahNumber;
+          _isLoading = false;
+        });
+        
+        // Start playing
+        await _audioPlayer.play();
+        
+        setState(() {
           _isPlaying = true;
         });
-        await _audioPlayer.play();
+        
+        // Debug: Check if MediaItem is set
+        final currentItem = _audioPlayer.sequenceState.currentSource?.tag as MediaItem?;
+        log('MediaItem set: ${currentItem?.title}');
+        log('MediaItem ID: ${currentItem?.id}');
+        
+        log('✓ Audio started playing');
+        log('Current position: ${_audioPlayer.position}');
+        log('Duration: ${_audioPlayer.duration}');
+        
+      } catch (e) {
+        log('✗ Audio error: $e');
+        setState(() {
+          _isLoading = false;
+        });
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("فشل تشغيل السورة $surahNumber: $e")),
+          );
+        }
       }
+      
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("فشل تشغيل السورة $surahNumber")),
-      );
+      log('✗ General error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("فشل تشغيل السورة $surahNumber")),
+        );
+      }
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -258,6 +320,11 @@ class TelawahState extends State<Telawah> {
 
   // Build the media control bar
   Widget buildMediaControlBar() {
+    // CRITICAL FIX 3: Only show media control bar when actually playing
+    if (!_isPlaying && _currentSurah == null) {
+      return const SizedBox.shrink();
+    }
+
     final surahIndex = int.tryParse(_currentSurah ?? '') ?? 1;
     final surahName = surahIndex > 0 && surahIndex <= suraNames.length
         ? suraNames[surahIndex - 1]
@@ -288,8 +355,7 @@ class TelawahState extends State<Telawah> {
                   if (_currentSurah != null) {
                     _playPauseSurah(_currentSurah!);
                   } else {
-                    _playPauseSurah(
-                        '1'); // Default to first Surah if none is playing
+                    _playPauseSurah('1'); // Default to first Surah if none is playing
                   }
                 },
               ),
@@ -384,7 +450,7 @@ class TelawahState extends State<Telawah> {
               child: ListView.builder(
                 itemCount: widget.surahs.length,
                 padding: EdgeInsets.only(
-                  bottom: _isPlaying
+                  bottom: (_isPlaying || _currentSurah != null)
                       ? 80.0
                       : 0.0, // Add padding if media control bar is visible
                 ),

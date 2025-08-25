@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
@@ -23,11 +24,19 @@ bool isLoggedIn = false;
 bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-    await JustAudioBackground.init(
-    androidNotificationChannelId: 'com.egtanem.quran.channel.audio',
-    androidNotificationChannelName: 'Quran Playback',
-    androidNotificationOngoing: true,
-  );
+    try {
+ await JustAudioBackground.init(
+  androidNotificationChannelId: 'audio_playback',
+  androidNotificationChannelName: 'القـرآن الكريم', 
+  //androidNotificationOngoing: false, 
+  androidShowNotificationBadge: true,
+  androidNotificationClickStartsActivity: true,
+  androidNotificationIcon: 'drawable/ic_stat_music_note', 
+);
+ log('✓ JustAudioBackground initialized successfully');
+  } catch (e) {
+    log('✗ JustAudioBackground initialization failed: $e');
+  }
 
   await setupDependencies();
 

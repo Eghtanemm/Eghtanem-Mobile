@@ -9,8 +9,8 @@ environment:
   sdk: ">=3.3.4 <4.0.0"
 
 dependencies:
+  permission_handler: ^12.0.1
   asset_cache: ^2.1.0
-  audioplayers: ^6.1.1
   bloc: ^9.0.0
   build_runner: ^2.4.14
   dio: ^5.8.0+1

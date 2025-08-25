@@ -24,9 +24,3 @@
 ########### AndroidX Media ###########
 -keep class androidx.media.** { *; }
 -dontwarn androidx.media.**
-
-########### Services & Components ###########
--keep class * extends android.app.Service
--keep class * extends android.app.BroadcastReceiver
--keep class * extends android.content.ContentProvider
--keep class * extends android.app.Activity
