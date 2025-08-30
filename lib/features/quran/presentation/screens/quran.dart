@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/features/quran/data/models/surah_model.dart'
-    as surah_data;
 import 'package:egtanem_application/features/quran/data/models/qra2at_model.dart';
 import 'package:egtanem_application/features/quran/presentation/widgets/surah_container.dart';
 
@@ -20,16 +18,6 @@ class QuranSubCat extends StatelessWidget {
   final int? page;
   const QuranSubCat({super.key, required this.title,  this.sura,  this.page});
 
-  Future<List<surah_data.Surah>> fetchSurahs() async {
-    try {
-      final String response =
-          await rootBundle.loadString('assets/quran_metadata/quran.json');
-      final data = json.decode(response) as List;
-      return data.map((json) => surah_data.Surah.fromJson(json)).toList();
-    } catch (e) {
-      throw Exception('Failed to load surahs: $e');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +55,7 @@ class QuranSubCat extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            buildReadingTab(context, sura, page),
+            SurahContainer(sura: sura, page: page,),
             buildListeningTab(),
           ],
         ),
@@ -75,34 +63,7 @@ class QuranSubCat extends StatelessWidget {
     );
   }
 
-  Widget buildReadingTab(BuildContext context, String? sura, int? page) {
-    return FutureBuilder<List<surah_data.Surah>>(
-      future: fetchSurahs(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return _buildShimmerLoading();
-        } else if (snapshot.hasError) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.error_outline, color: Colors.white, size: 40.sp),
-                SizedBox(height: 16.h),
-                Text(
-                  'حدث خطأ و سيتم حله في اسرع وقت',
-                  style: AppTextStyles.headingsH3,
-                ),
-              ],
-            ),
-          );
-        } else {
-          return SurahContainer(surahs: snapshot.data!,
-            sura: sura,
-            page: page,
-          );
-        }
-      },
-    );
+  
   }
 
   Widget buildListeningTab() {
@@ -200,4 +161,4 @@ class QuranSubCat extends StatelessWidget {
       ),
     );
   }
-}
+
