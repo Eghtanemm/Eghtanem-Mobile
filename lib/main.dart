@@ -11,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-
 import 'features/auth/presentation/cubit/login_cuibit.dart';
 import 'features/auth/presentation/screens/login_page.dart';
 import 'features/home/presentation/navigation_cubit/navigation_cubit.dart';
