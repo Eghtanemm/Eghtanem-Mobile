@@ -57,7 +57,9 @@ class CommentBottomSheet extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 10.h),
-              buildCommentInputField()
+              buildCommentInputField(),
+              SizedBox(height: 25.h),
+
             ]),
           ),
         ),
