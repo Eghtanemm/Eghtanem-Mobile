@@ -14,8 +14,8 @@
 -dontwarn com.ryanheise.just_audio.**
 
 ########### Just Audio Background / Audio Service ###########
--keep class com.ryanheise.audioservice.** { *; }
--dontwarn com.ryanheise.audioservice.**
+-keep class com.ryanheise.audio_service.** { *; }
+-dontwarn com.ryanheise.audio_service.**
 
 ########### ExoPlayer (used by Just Audio) ###########
 -keep class com.google.android.exoplayer2.** { *; }

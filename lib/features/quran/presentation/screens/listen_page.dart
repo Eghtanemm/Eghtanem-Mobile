@@ -135,6 +135,7 @@ class TelawahState extends State<Telawah> {
         });
         
         // Start playing
+        await _audioPlayer.load(); 
         await _audioPlayer.play();
         
         setState(() {
