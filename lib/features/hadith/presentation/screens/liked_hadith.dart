@@ -1,8 +1,8 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_cubit.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
+import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
+import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,7 +36,8 @@ class _LikedHadithsState extends State<LikedHadiths> {
         foregroundColor: AppColors.primary1,
         title: Text("الأحاديث المفضلة", style: AppTextStyles.headingsH1),
         leading: const SizedBox(width: 0.0),
-        actions: [  Row(
+        actions: [
+          Row(
             children: [
               IconButton(
                 icon: SvgPicture.asset("assets/icons/BackButton.svg"),
@@ -47,7 +48,8 @@ class _LikedHadithsState extends State<LikedHadiths> {
               ),
               SizedBox(width: 35.w),
             ],
-          )],
+          )
+        ],
       ),
       body: _buildContent(),
     );
@@ -71,9 +73,9 @@ class _LikedHadithsState extends State<LikedHadiths> {
           );
         }
 
-        if (state is HadithsLoaded) {
-          final likedHadiths = state.hadiths
-              .where((h) => state.likedHadiths.contains(h.id))
+        if (state is HadithLoaded) {
+          final likedHadiths = state.hadithList
+              .where((h) => state.likedHadithList.contains(h.id))
               .toList();
 
           if (likedHadiths.isEmpty) {
@@ -92,7 +94,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
               final hadith = likedHadiths[index];
               return _buildHadithCard(
                 hadith,
-                state.likedHadiths.contains(hadith.id),
+                state.likedHadithList.contains(hadith.id),
               );
             },
           );
@@ -105,7 +107,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
     );
   }
 
-  Widget _buildHadithCard(Hadith hadith, bool isLiked) {
+  Widget _buildHadithCard(HadithModel hadith, bool isLiked) {
     return Card(
       color: const Color(0XFF171715),
       shape: RoundedRectangleBorder(
@@ -124,9 +126,9 @@ class _LikedHadithsState extends State<LikedHadiths> {
                   icon: Icon(
                     isLiked ? Icons.favorite : Icons.favorite_border,
                     color: isLiked ? Colors.red : Colors.grey,
-                  
                   ),
-                  onPressed: () => context.read<HadithCubit>().toggleLike(hadith.id),
+                  onPressed: () =>
+                      context.read<HadithCubit>().toggleLike(hadith.id),
                 ),
               ],
             ),
