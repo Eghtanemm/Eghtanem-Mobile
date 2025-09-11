@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../data/repositories/quran_repo.dart';
 import '../screens/listen_page.dart';
-import '../../../../widgets/custom_page_transition.dart';
+import '../../../../core/widgets/custom_page_transition.dart';
 
 
 class ReciterSurahs extends StatefulWidget {

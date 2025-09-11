@@ -2,16 +2,13 @@ import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:flutter/material.dart';
-
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/categories_card.dart';
-
-import '../../../dhikr/presentation/screens/duah_zikr_page.dart';
+import '../../../azkar/presentation/screens/azkar_page.dart';
 import '../../../categories/prophets_stories.dart';
-
 import '../../../tafseer/data/tafseer.dart';
-import '../../../hadith/presentation/screens/hadith.dart';
+import '../../../hadith/presentation/screens/hadith_page.dart';
 import '../../../categories/prophetic_biography.dart';
 import '../../../quran/presentation/screens/quran.dart';
 
@@ -31,7 +28,7 @@ class CategoriesPage extends StatelessWidget {
         ),
         centerTitle: true,
         elevation: 0,
-        automaticallyImplyLeading: false, // Remove back arrow
+        automaticallyImplyLeading: false,
       ),
       body: GridView(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -43,7 +40,7 @@ class CategoriesPage extends StatelessWidget {
           CustomCard(
             imagePath: 'assets/cards_photos/احاديث.webp',
             cardName: 'أحاديث',
-            pageBuilder: () => const Hadith(),
+            pageBuilder: () => const HadithPage(),
           ),
           CustomCard(
               imagePath: 'assets/cards_photos/المصحف.webp',
@@ -83,7 +80,7 @@ class CategoriesPage extends StatelessWidget {
           CustomCard(
             imagePath: 'assets/cards_photos/الأدعية والأذكار.webp',
             cardName: 'الأدعية والأذكار',
-            pageBuilder: () => const SupplicationsRemembrances(),
+            pageBuilder: () => const AzkarPage(),
           ),
         ],
       ),

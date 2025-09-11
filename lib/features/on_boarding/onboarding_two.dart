@@ -1,10 +1,10 @@
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 
-import '../../features/auth/presentation/cubit/login_cuibit.dart';
-import '../../features/auth/presentation/screens/login_page.dart';
+import '../auth/presentation/cubit/login_cubit.dart';
+import '../auth/presentation/screens/login_page.dart';
 import '../../injection.dart';
-import '../../widgets/custom_page_transition.dart';
+import '../../core/widgets/custom_page_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';

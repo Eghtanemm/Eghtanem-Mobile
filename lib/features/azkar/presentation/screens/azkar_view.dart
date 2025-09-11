@@ -1,20 +1,20 @@
-import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/features/dhikr/data/models/azkar_json.dart';
+import 'package:egtanem_application/features/azkar/data/models/azkar_json.dart';
 
-class AzkarCounter extends StatefulWidget {
+class AzkarView extends StatefulWidget {
   final Category category;
-  const AzkarCounter({super.key, required this.category});
+  const AzkarView({super.key, required this.category});
 
   @override
-  State<AzkarCounter> createState() => _AzkarCounterState();
+  State<AzkarView> createState() => _AzkarViewState();
 }
 
-class _AzkarCounterState extends State<AzkarCounter> {
+class _AzkarViewState extends State<AzkarView> {
   late PageController _pageController;
   int currentIndex = 0;
   List<int> _tapCounts = [];
@@ -56,7 +56,7 @@ class _AzkarCounterState extends State<AzkarCounter> {
         backgroundColor: AppColors.primary1,
         title: Text(widget.category.category, style: AppTextStyles.headingsH2),
         actions: [
-          Row(children: [Constants.backButton(context)]),
+          CustomBackButton(),
         ],
       ),
       body: Stack(
@@ -69,7 +69,8 @@ class _AzkarCounterState extends State<AzkarCounter> {
             itemBuilder: (context, index) {
               final item = widget.category.array[index];
               return Padding(
-                padding: EdgeInsets.only(bottom: 130.h, top: 16.h, left: 16.w, right: 16.w),
+                padding: EdgeInsets.only(
+                    bottom: 130.h, top: 16.h, left: 16.w, right: 16.w),
                 child: SingleChildScrollView(
                   child: Container(
                     padding: EdgeInsets.all(20.h),
@@ -80,7 +81,8 @@ class _AzkarCounterState extends State<AzkarCounter> {
                     child: Text(
                       item.text,
                       textDirection: TextDirection.rtl,
-                      style: AppTextStyles.headingsH4.copyWith(height: 1.8, color: Colors.white),
+                      style: AppTextStyles.headingsH4
+                          .copyWith(height: 1.8, color: Colors.white),
                     ),
                   ),
                 ),
@@ -92,7 +94,8 @@ class _AzkarCounterState extends State<AzkarCounter> {
             left: 30.h,
             child: Text(
               '${currentIndex + 1} / $total',
-              style: AppTextStyles.headingsH4.copyWith(fontSize: 13.sp, color: Colors.white70),
+              style: AppTextStyles.headingsH4
+                  .copyWith(fontSize: 13.sp, color: Colors.white70),
             ),
           ),
           Positioned(
@@ -113,7 +116,8 @@ class _AzkarCounterState extends State<AzkarCounter> {
                     CircleAvatar(
                       backgroundColor: Colors.grey[800],
                       child: IconButton(
-                        icon: const Icon(Icons.restart_alt, color: Colors.white),
+                        icon:
+                            const Icon(Icons.restart_alt, color: Colors.white),
                         onPressed: () {
                           setState(() {
                             _tapCounts[currentIndex] = 0;
@@ -122,7 +126,7 @@ class _AzkarCounterState extends State<AzkarCounter> {
                       ),
                     )
                   else
-                     SizedBox(width: 48.w), 
+                    SizedBox(width: 48.w),
                   if (currentCount > 1)
                     CircleAvatar(
                       radius: 17.r,
@@ -149,7 +153,8 @@ class _AzkarCounterState extends State<AzkarCounter> {
                           IconButton(
                             icon: Text(
                               '${_tapCounts[currentIndex]}',
-                              style: TextStyle(color: Colors.white, fontSize: 14.sp),
+                              style: TextStyle(
+                                  color: Colors.white, fontSize: 14.sp),
                             ),
                             onPressed: _tapCounts[currentIndex] >= currentCount
                                 ? null
@@ -159,7 +164,7 @@ class _AzkarCounterState extends State<AzkarCounter> {
                       ),
                     )
                   else
-                     SizedBox(width: 48.w), 
+                    SizedBox(width: 48.w),
 
                   CircleAvatar(
                     backgroundColor: Colors.grey[800],
