@@ -1,4 +1,5 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
@@ -65,8 +66,8 @@ class AppNavigationBar extends StatelessWidget {
     return BottomNavigationBarItem(
       icon: SvgPicture.asset(
         isSelected
-            ? 'assets/icons/category_selected.svg'
-            : 'assets/icons/category.svg',
+            ? AppImages.categorySelectedIcon
+            : AppImages.categoryIcon,
         width: 24,
         height: 24,
       ),
@@ -79,8 +80,8 @@ class AppNavigationBar extends StatelessWidget {
     return BottomNavigationBarItem(
       icon: SvgPicture.asset(
         isSelected
-            ? 'assets/icons/home.svg'
-            : 'assets/icons/home_unselected.svg',
+            ? AppImages.homeSelectedIcon
+            : AppImages.homeIcon,
         width: 24,
         height: 24,
       ),

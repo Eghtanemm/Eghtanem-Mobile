@@ -1,4 +1,5 @@
 import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:flutter/material.dart';
@@ -38,12 +39,12 @@ class CategoriesPage extends StatelessWidget {
         ),
         children: <Widget>[
           CustomCard(
-            imagePath: 'assets/cards_photos/احاديث.webp',
+            imagePath: AppImages.hadithImage,
             cardName: 'أحاديث',
             pageBuilder: () => const HadithPage(),
           ),
           CustomCard(
-              imagePath: 'assets/cards_photos/المصحف.webp',
+              imagePath: AppImages.quranImage,
               cardName: 'قرآن كريم',
               onTap: () async {
                 var sura = await SharedPrefHelper.getString(Constants.sura);
@@ -63,22 +64,22 @@ class CategoriesPage extends StatelessWidget {
                 });
               }),
           CustomCard(
-            imagePath: 'assets/cards_photos/السيره النبويه.webp',
+            imagePath: AppImages.propheticBiographyImage,
             cardName: 'السيرة النبوية',
             pageBuilder: () => const PropheticBiography(),
           ),
           CustomCard(
-            imagePath: 'assets/cards_photos/عقيده.webp',
+            imagePath: AppImages.tafseerImage,
             cardName: 'التفسير',
             pageBuilder: () => const Tafseer(),
           ),
           CustomCard(
-            imagePath: 'assets/cards_photos/الأخلاق الإسلامية.webp',
+            imagePath: AppImages.prophetStoriesImage,
             cardName: 'قصص الانبياء',
             pageBuilder: () => const ProphetsStories(),
           ),
           CustomCard(
-            imagePath: 'assets/cards_photos/الأدعية والأذكار.webp',
+            imagePath: AppImages.azkarImage,
             cardName: 'الأدعية والأذكار',
             pageBuilder: () => const AzkarPage(),
           ),

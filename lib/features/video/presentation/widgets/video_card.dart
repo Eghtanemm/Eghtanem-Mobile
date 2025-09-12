@@ -1,3 +1,4 @@
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
@@ -106,28 +107,28 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
     );
   }
 
- Widget _buildVideoContent() {
-  return Container(
-    color: Colors.black,
-    width: double.infinity,   
-    height: double.infinity, 
-    child: _isInitialized
-        ? FittedBox(
-            fit: BoxFit.contain, 
-            child: SizedBox(
-              width: _videoController!.value.size.width,
-              height: _videoController!.value.size.height,
-              child: VideoPlayer(_videoController!),
+  Widget _buildVideoContent() {
+    return Container(
+      color: Colors.black,
+      width: double.infinity,
+      height: double.infinity,
+      child: _isInitialized
+          ? FittedBox(
+              fit: BoxFit.contain,
+              child: SizedBox(
+                width: _videoController!.value.size.width,
+                height: _videoController!.value.size.height,
+                child: VideoPlayer(_videoController!),
+              ),
+            )
+          : const Center(
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
             ),
-          )
-        : const Center(
-            child: CircularProgressIndicator(
-              color: Colors.white,
-              strokeWidth: 2,
-            ),
-          ),
-  );
-}
+    );
+  }
 }
 
 class _SpeedIndicator extends StatelessWidget {
@@ -144,10 +145,7 @@ class _SpeedIndicator extends StatelessWidget {
           color: Colors.black54,
           borderRadius: BorderRadius.circular(4.r),
         ),
-        child: Text(
-          '2x speed',
-          style: AppTextStyles.headingsH6
-        ),
+        child: Text('2x speed', style: AppTextStyles.headingsH6),
       ),
     );
   }
@@ -185,19 +183,19 @@ class _InteractionPanel extends StatelessWidget {
       child: Column(
         children: [
           _InteractionButton(
-            icon: 'assets/icons/Like_off.svg',
+            icon: AppImages.likeOffIcon,
             count: video.likesCount,
             onPressed: onLike,
           ),
           SizedBox(height: 16.h),
           _InteractionButton(
-            icon: 'assets/icons/Comment.svg',
+            icon: AppImages.comment,
             count: video.comments.length,
             onPressed: () => _showComments(context),
           ),
           SizedBox(height: 16.h),
           const _InteractionButton(
-            icon: 'assets/icons/Share.svg',
+            icon: AppImages.share,
             label: 'مشاركة',
           ),
         ],
