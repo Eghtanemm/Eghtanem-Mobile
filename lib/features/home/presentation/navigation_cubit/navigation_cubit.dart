@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum AppTab { categories, shorts }
+enum AppTab { profile, categories, shorts }
 
 class NavigationCubit extends Cubit<AppTab> {
   NavigationCubit() : super(AppTab.shorts);

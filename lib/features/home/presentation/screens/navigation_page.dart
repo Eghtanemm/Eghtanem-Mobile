@@ -1,5 +1,7 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
+import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -17,12 +19,10 @@ class AppNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: AppColors.primary1,
-        body: SafeArea(
-          child: BlocBuilder<NavigationCubit, AppTab>(
-            builder: (context, activeTab) {
-              return _getActiveScreen(activeTab);
-            },
-          ),
+        body: BlocBuilder<NavigationCubit, AppTab>(
+          builder: (context, activeTab) {
+            return _getActiveScreen(activeTab);
+          },
         ),
         bottomNavigationBar: Theme(
           data: Theme.of(context).copyWith(
@@ -35,6 +35,7 @@ class AppNavigationBar extends StatelessWidget {
 
   Widget _getActiveScreen(AppTab tab) {
     return switch (tab) {
+      AppTab.profile => const ProfilePage(),
       AppTab.categories => const CategoriesPage(),
       AppTab.shorts => const ShortsScreen(),
     };
@@ -52,6 +53,7 @@ class AppNavigationBar extends StatelessWidget {
           unselectedItemColor: Colors.grey,
           backgroundColor: AppColors.primary1,
           items: [
+            _buildProfileItem(activeTab),
             _buildCategoryItem(activeTab),
             _buildHomeItem(activeTab),
           ],
@@ -60,13 +62,23 @@ class AppNavigationBar extends StatelessWidget {
     );
   }
 
+  BottomNavigationBarItem _buildProfileItem(AppTab activeTab) {
+    final isSelected = activeTab == AppTab.profile;
+    return BottomNavigationBarItem(
+      icon: SvgPicture.asset(
+        isSelected ? AppImages.profileSelectedIcon : AppImages.profileIcon,
+        width: 24,
+        height: 24,
+      ),
+      label: 'الملف الشخصي',
+    );
+  }
+
   BottomNavigationBarItem _buildCategoryItem(AppTab activeTab) {
     final isSelected = activeTab == AppTab.categories;
     return BottomNavigationBarItem(
       icon: SvgPicture.asset(
-        isSelected
-            ? 'assets/icons/category_selected.svg'
-            : 'assets/icons/category.svg',
+        isSelected ? AppImages.categorySelectedIcon : AppImages.categoryIcon,
         width: 24,
         height: 24,
       ),
@@ -78,9 +90,7 @@ class AppNavigationBar extends StatelessWidget {
     final isSelected = activeTab == AppTab.shorts;
     return BottomNavigationBarItem(
       icon: SvgPicture.asset(
-        isSelected
-            ? 'assets/icons/home.svg'
-            : 'assets/icons/home_unselected.svg',
+        isSelected ? AppImages.homeSelectedIcon : AppImages.homeIcon,
         width: 24,
         height: 24,
       ),
