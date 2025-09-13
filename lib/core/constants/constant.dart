@@ -1,29 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
-
 class Constants {
-  static Widget backButton(BuildContext context, {Color? iconColor}) {
-  return Padding(
-    padding: EdgeInsets.only(right: 35.w),
-    child: Row(
-      children: [
-        IconButton(
-          icon: SvgPicture.asset(
-            "assets/icons/BackButton.svg",
-            theme: iconColor != null 
-                ? SvgTheme(currentColor: iconColor)
-                : null,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ],
-    ),
-  );
-}
-static const String onboarding = "onBoardingCompleted";
-static const String sura = "suraTag";
-static const String page = "pageTag";
+  static const String onboarding = "onBoardingCompleted";
+  static const String sura = "suraTag";
+  static const String page = "pageTag";
   static const List<String> suraNames = [
     "الفاتحة",
     "البقرة",

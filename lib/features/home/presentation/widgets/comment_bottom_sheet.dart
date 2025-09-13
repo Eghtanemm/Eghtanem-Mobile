@@ -1,7 +1,6 @@
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
@@ -57,9 +56,7 @@ class CommentBottomSheet extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 10.h),
-              buildCommentInputField(),
-              SizedBox(height: 25.h),
-
+              buildCommentInputField()
             ]),
           ),
         ),

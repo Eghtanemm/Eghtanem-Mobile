@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
 import 'package:egtanem_application/features/hadith/data/models/chapter_model.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
+import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_state.dart';
 
 class HadithCubit extends Cubit<HadithState> {
   HadithCubit() : super(HadithInitial()) {
@@ -14,7 +14,7 @@ class HadithCubit extends Cubit<HadithState> {
   late SharedPreferences _prefs;
   final Set<int> _likedHadiths = {};
   List<Chapter> _chapters = [];
-  List<Hadith> _allHadiths = [];
+  List<HadithModel> _allHadiths = [];
 
   Future<void> _init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -25,17 +25,18 @@ class HadithCubit extends Cubit<HadithState> {
   Future<void> loadChaptersAndHadiths() async {
     emit(HadithLoading());
     try {
-      final response = await rootBundle.loadString('assets/quran_metadata/ibnmajah.json');
+      final response =
+          await rootBundle.loadString('assets/quran_metadata/ibnmajah.json');
       final data = json.decode(response);
-      
+
       _chapters = (data['chapters'] as List)
           .map((json) => Chapter.fromJson(json))
           .toList();
-      
+
       _allHadiths = (data['hadiths'] as List)
-          .map((json) => Hadith.fromJson(json))
+          .map((json) => HadithModel.fromJson(json))
           .toList();
-      
+
       emit(ChaptersLoaded(_chapters));
     } catch (e) {
       emit(HadithError(e.toString()));
@@ -52,16 +53,13 @@ class HadithCubit extends Cubit<HadithState> {
 
   Future<void> _saveLikedHadiths() async {
     await _prefs.setStringList(
-      'likedHadiths', 
-      _likedHadiths.map((e) => e.toString()).toList()
-    );
+        'likedHadiths', _likedHadiths.map((e) => e.toString()).toList());
   }
 
   void loadHadithsForChapter(int chapterId) {
-    final chapterHadiths = _allHadiths
-        .where((hadith) => hadith.chapterId == chapterId)
-        .toList();
-    emit(HadithsLoaded(chapterHadiths, _likedHadiths));
+    final chapterHadiths =
+        _allHadiths.where((hadith) => hadith.chapterId == chapterId).toList();
+    emit(HadithLoaded(chapterHadiths, _likedHadiths));
   }
 
   void showChapters() {
@@ -78,18 +76,20 @@ class HadithCubit extends Cubit<HadithState> {
     _saveLikedHadiths();
 
     // Update current state if it's HadithsLoaded
-    if (state is HadithsLoaded) {
-      final currentHadiths = (state as HadithsLoaded).hadiths;
-      emit(HadithsLoaded(currentHadiths, _likedHadiths));
+    if (state is HadithLoaded) {
+      final currentHadiths = (state as HadithLoaded).hadithList;
+      emit(HadithLoaded(currentHadiths, _likedHadiths));
     }
   }
 
-  List<Hadith> getLikedHadiths() {
-    return _allHadiths.where((hadith) => _likedHadiths.contains(hadith.id)).toList();
+  List<HadithModel> getLikedHadiths() {
+    return _allHadiths
+        .where((hadith) => _likedHadiths.contains(hadith.id))
+        .toList();
   }
 
   // Add this method to get all hadiths for the liked screen
   void loadAllHadithsForLikedScreen() {
-    emit(HadithsLoaded(_allHadiths, _likedHadiths));
+    emit(HadithLoaded(_allHadiths, _likedHadiths));
   }
 }

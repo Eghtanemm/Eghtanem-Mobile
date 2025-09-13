@@ -1,17 +1,15 @@
 // presentation/screens/tafseer/tafseer_screen.dart
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/features/tafseer/data/repositories/tafseer_repository_impl.dart';
 import 'package:egtanem_application/features/tafseer/presentation/cubit/tafseer_cubit.dart';
 import 'package:egtanem_application/features/tafseer/presentation/widgets/surah_card.dart';
-
 import 'package:egtanem_application/features/tafseer/presentation/widgets/tafseer_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-
-// Updated TafseerScreen
 class TafseerScreen extends StatelessWidget {
   const TafseerScreen({super.key});
 
@@ -27,14 +25,13 @@ class TafseerScreen extends StatelessWidget {
           toolbarHeight: 100.h,
           title: const Text("التفسير"),
           leading: const SizedBox(),
-          actions:  [Constants.backButton(context)],
+          actions: [CustomBackButton()],
         ),
         body: const TafseerGrid(),
       ),
     );
   }
 }
-
 
 class TafseerGrid extends StatelessWidget {
   const TafseerGrid({super.key});
@@ -54,7 +51,7 @@ class TafseerGrid extends StatelessWidget {
         }
 
         return GridView.builder(
-          padding: EdgeInsets.all(16.r),
+          //        padding: EdgeInsets.all(16.r),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             crossAxisSpacing: 10.w,
@@ -72,11 +69,10 @@ class TafseerGrid extends StatelessWidget {
   }
 }
 
-// Updated TafseerCubit with bottom sheet logic
 extension BottomSheetExtension on TafseerCubit {
   void showTafseerBottomSheet(BuildContext context, int suraIndex) {
     if (state is! TafseerLoaded) return;
-    
+
     final suraNumber = suraIndex + 1;
     final suraInterpretations = getSuraInterpretations(suraNumber);
 

@@ -7,11 +7,11 @@ import 'package:egtanem_application/features/auth/presentation/screens/register_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/login_cuibit.dart';
+import 'package:egtanem_application/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:logger/logger.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../widgets/custom_page_transition.dart';
+import '../../../../core/widgets/custom_page_transition.dart';
 import '../../../home/presentation/screens/navigation_page.dart';
 
 class LoginPage extends StatefulWidget {

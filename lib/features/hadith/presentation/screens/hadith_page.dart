@@ -1,18 +1,18 @@
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/hadith/data/models/chapter_model.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_cubit.dart';
-import 'package:egtanem_application/features/hadith/presentation/cubit/hadith_state.dart';
+import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
+import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_state.dart';
 import 'liked_hadith.dart';
 import 'hadith_list_screen.dart';
 
-class Hadith extends StatelessWidget {
-  const Hadith({super.key});
+class HadithPage extends StatelessWidget {
+  const HadithPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -52,13 +52,12 @@ class _HadithView extends StatelessWidget {
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
         title: Text("الاحاديث", style: AppTextStyles.headingsH1),
-        leading: const SizedBox(width: 0.0),
+        leading: IconButton(
+          icon: const Icon(Icons.favorite, color: Colors.red),
+          onPressed: () => _navigateToLikedHadiths(context),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.favorite, color: Colors.red),
-            onPressed: () => _navigateToLikedHadiths(context),
-          ),
-          Row(children: [Constants.backButton(context)]),
+          CustomBackButton(),
         ],
       ),
       body: BlocConsumer<HadithCubit, HadithState>(
@@ -76,7 +75,7 @@ class _HadithView extends StatelessWidget {
           if (state is ChaptersLoaded) {
             return _buildChaptersList(context, state.chapters);
           }
-          if (state is HadithsLoaded) {
+          if (state is HadithLoaded) {
             return Column(
               children: [
                 _buildBackButton(context),
@@ -113,13 +112,21 @@ class _HadithView extends StatelessWidget {
           color: AppColors.primary2,
           margin: EdgeInsets.symmetric(vertical: 8.h),
           child: ListTile(
-            contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
             title: Text(
               textDirection: TextDirection.rtl,
               chapter.arabic,
               style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
             ),
-            trailing: Icon(Icons.arrow_forward_ios, color: Colors.white),
+            leading: Transform.flip(
+              flipX: true,
+              child: Icon(
+                Icons.arrow_forward_ios,
+                color: Colors.white.withValues(alpha: 0.5),
+                size: 16.w,
+              ),
+            ),
             onTap: () => _navigateToHadithList(context, chapter),
           ),
         );
@@ -160,13 +167,13 @@ class _HadithView extends StatelessWidget {
     );
   }
 
-  Widget _buildHadithList(HadithsLoaded state) {
+  Widget _buildHadithList(HadithLoaded state) {
     return ListView.builder(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      itemCount: state.hadiths.length,
+      itemCount: state.hadithList.length,
       itemBuilder: (context, index) {
-        final hadith = state.hadiths[index];
-        final isLiked = state.likedHadiths.contains(hadith.id);
+        final hadith = state.hadithList[index];
+        final isLiked = state.likedHadithList.contains(hadith.id);
         return Card(
           color: const Color(0XFF171715),
           shape: RoundedRectangleBorder(
@@ -186,7 +193,8 @@ class _HadithView extends StatelessWidget {
                         isLiked ? Icons.favorite : Icons.favorite_border,
                         color: isLiked ? Colors.red : Colors.grey,
                       ),
-                      onPressed: () => context.read<HadithCubit>().toggleLike(hadith.id),
+                      onPressed: () =>
+                          context.read<HadithCubit>().toggleLike(hadith.id),
                     ),
                   ],
                 ),

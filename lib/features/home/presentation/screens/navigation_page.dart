@@ -1,4 +1,5 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -14,8 +15,7 @@ class AppNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: AppColors.primary1,
         body: SafeArea(
           child: BlocBuilder<NavigationCubit, AppTab>(
@@ -24,9 +24,13 @@ class AppNavigationBar extends StatelessWidget {
             },
           ),
         ),
-        bottomNavigationBar: _buildBottomNavBar(context),
-      ),
-    );
+        bottomNavigationBar: Theme(
+          data: Theme.of(context).copyWith(
+            highlightColor: Colors.transparent,
+            splashFactory: NoSplash.splashFactory,
+          ),
+          child: _buildBottomNavBar(context),
+        ));
   }
 
   Widget _getActiveScreen(AppTab tab) {
@@ -92,29 +96,18 @@ class ShortsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<VideoCubit, VideoState>(
       builder: (context, state) {
-        // Trigger initial load
         if (state is VideoInitial) {
           context.read<VideoCubit>().loadVideos();
-          return const _LoadingIndicator();
+          return const CustomLoadingIndicator();
         }
-
         return switch (state) {
-          VideoLoading() => const _LoadingIndicator(),
+          VideoLoading() => const CustomLoadingIndicator(),
           VideoError(message: final message) => _ErrorDisplay(message: message),
           VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
           _ => const SizedBox.shrink(),
         };
       },
     );
-  }
-}
-
-class _LoadingIndicator extends StatelessWidget {
-  const _LoadingIndicator();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
   }
 }
 
@@ -136,8 +129,7 @@ class _VideoContent extends StatelessWidget {
   Widget build(BuildContext context) {
     if (videos.isEmpty) return const _EmptyContent();
 
-    return 
-        PageView.builder(
+    return PageView.builder(
       scrollDirection: Axis.vertical,
       itemCount: videos.length,
       onPageChanged: (index) {

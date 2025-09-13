@@ -1,4 +1,4 @@
-class Hadith {
+class HadithModel {
   final int id;
   final int idInBook;
   final int chapterId;
@@ -6,7 +6,7 @@ class Hadith {
   final String arabic;
   final English english;
 
-  Hadith({
+  HadithModel({
     required this.id,
     required this.idInBook,
     required this.chapterId,
@@ -15,8 +15,8 @@ class Hadith {
     required this.english,
   });
 
-  factory Hadith.fromJson(Map<String, dynamic> json) {
-    return Hadith(
+  factory HadithModel.fromJson(Map<String, dynamic> json) {
+    return HadithModel(
       id: json['id'],
       idInBook: json['idInBook'],
       chapterId: json['chapterId'],

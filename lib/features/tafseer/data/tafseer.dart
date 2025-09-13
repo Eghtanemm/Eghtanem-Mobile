@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/utilities/string_utils.dart';
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../models/tafseer_model.dart';
+import '../../../core/models/tafseer_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -152,7 +152,6 @@ class TafseerState extends State<Tafseer> {
     });
   }
 
- 
   // Updated function to filter out interpretations with empty 'text'
   List<Interpretation> _getInterpretationsForSura(int suraNumber) {
     return interpretations
@@ -176,9 +175,7 @@ class TafseerState extends State<Tafseer> {
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
-            children: [
-             Constants.backButton(context)
-            ],
+            children: [CustomBackButton()],
           ),
         ],
       ),
@@ -186,12 +183,12 @@ class TafseerState extends State<Tafseer> {
         textDirection: TextDirection.rtl,
         child: GridView.builder(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3, 
+            crossAxisCount: 3,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 3 / 2, 
+            childAspectRatio: 3 / 2,
           ),
-          itemCount: suraNames.length, 
+          itemCount: suraNames.length,
           itemBuilder: (context, index) {
             final suraNumber = index + 1;
             final suraInterpretations = _getInterpretationsForSura(suraNumber);
