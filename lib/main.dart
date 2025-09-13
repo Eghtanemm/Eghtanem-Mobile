@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'features/auth/presentation/cubit/login_cubit.dart';
 import 'features/auth/presentation/screens/login_page.dart';
 import 'features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -20,6 +22,19 @@ bool isLoggedIn = false;
 bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'audio_playback',
+      androidNotificationChannelName: 'القـرآن الكريم',
+      androidNotificationOngoing: false,
+      androidShowNotificationBadge: true,
+      androidNotificationClickStartsActivity: true,
+      androidNotificationIcon: 'drawable/ic_stat_music_note',
+    );
+    log('✓ JustAudioBackground initialized successfully');
+  } catch (e) {
+    log('✗ JustAudioBackground initialization failed: $e');
+  }
   await setupDependencies();
 
   isLoggedIn = await SecureStorage.getToken() != null;
