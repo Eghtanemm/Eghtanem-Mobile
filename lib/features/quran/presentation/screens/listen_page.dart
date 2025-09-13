@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
-import 'package:egtanem_application/core/widgets/custom_back_button.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -74,7 +74,7 @@ class TelawahState extends State<Telawah> {
 
     try {
       final url = '${widget.serverUrl}${surahNumber.padLeft(3, '0')}.mp3';
-
+      
       // If same surah, just pause/resume
       if (_currentSurah == surahNumber) {
         if (_isPlaying) {
@@ -94,7 +94,7 @@ class TelawahState extends State<Telawah> {
       // Different surah - need to load new audio
       setState(() => _isLoading = true);
       log("Playing Surah $surahNumber from URL: $url");
-
+      
       try {
         // CRITICAL FIX 1: Stop current audio before loading new one
         if (_audioPlayer.playing) {
@@ -108,59 +108,59 @@ class TelawahState extends State<Telawah> {
           album: widget.title,
           title: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
           artist: widget.title,
-          duration: Duration(minutes: 10), // Add estimated duration
+          duration: Duration(minutes: 100), 
           artUri: Uri.parse(
               "https://res.cloudinary.com/dzdzz2trg/image/upload/v1755727264/logo_f5kznh.png"),
           displayTitle: "سورة ${suraNames[int.parse(surahNumber) - 1]}",
           displaySubtitle: widget.title,
         );
-
+        
         log('Creating MediaItem: ${mediaItem.title}');
-
+        
         await _audioPlayer.setAudioSource(
           AudioSource.uri(
             Uri.parse(url),
             tag: mediaItem,
           ),
         );
-
+        
         log('✓ Audio source set successfully');
-
+        
         // Update state after successful load
         setState(() {
           _currentSurah = surahNumber;
           _isLoading = false;
         });
-
+        
         // Start playing
-        await _audioPlayer.load();
         await _audioPlayer.play();
-
+        
         setState(() {
           _isPlaying = true;
         });
-
+        
         // Debug: Check if MediaItem is set
-        final currentItem =
-            _audioPlayer.sequenceState.currentSource?.tag as MediaItem?;
+        final currentItem = _audioPlayer.sequenceState.currentSource?.tag as MediaItem?;
         log('MediaItem set: ${currentItem?.title}');
         log('MediaItem ID: ${currentItem?.id}');
-
+        
         log('✓ Audio started playing');
         log('Current position: ${_audioPlayer.position}');
         log('Duration: ${_audioPlayer.duration}');
+        
       } catch (e) {
         log('✗ Audio error: $e');
         setState(() {
           _isLoading = false;
         });
-
+        
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text("فشل تشغيل السورة $surahNumber: $e")),
           );
         }
       }
+      
     } catch (e) {
       log('✗ General error: $e');
       if (mounted) {
@@ -353,8 +353,7 @@ class TelawahState extends State<Telawah> {
                   if (_currentSurah != null) {
                     _playPauseSurah(_currentSurah!);
                   } else {
-                    _playPauseSurah(
-                        '1'); // Default to first Surah if none is playing
+                    _playPauseSurah('1'); // Default to first Surah if none is playing
                   }
                 },
               ),
@@ -434,7 +433,11 @@ class TelawahState extends State<Telawah> {
         foregroundColor: AppColors.primary1,
         title: Text(widget.title, style: AppTextStyles.headingsH4),
         leading: const SizedBox(width: 0.0),
-        actions: [CustomBackButton()],
+        actions: [
+          Row(
+            children: [BackButton()],
+          ),
+        ],
       ),
       body: SafeArea(
         child: Stack(
