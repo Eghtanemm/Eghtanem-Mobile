@@ -1,3 +1,4 @@
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -15,7 +16,7 @@ class CustomBackButton extends StatelessWidget {
         children: [
           IconButton(
             icon: SvgPicture.asset(
-              "assets/icons/BackButton.svg",
+              AppImages.backIcon,
             ),
             onPressed: () => Navigator.pop(context),
           ),
