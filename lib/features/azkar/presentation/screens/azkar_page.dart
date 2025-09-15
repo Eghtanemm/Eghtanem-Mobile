@@ -22,7 +22,7 @@ class AzkarPage extends StatelessWidget {
               toolbarHeight: 100.h,
               centerTitle: true,
               backgroundColor: AppColors.primary1,
-              title: Text('الادعية و الاذكار', style: AppTextStyles.headingsH1),
+              title: Text('الادعية و الاذكار', style: AppTextStyles.white24sbold),
               actions: [
                 Row(
                   children: [CustomBackButton()],

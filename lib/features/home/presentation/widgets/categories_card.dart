@@ -65,7 +65,7 @@ class CustomCard extends StatelessWidget {
                 SizedBox(
                   width: 0.5.sw,
                   child: Center(
-                    child: Text(cardName, style: AppTextStyles.headingsH3),
+                    child: Text(cardName, style: AppTextStyles.white20sbold),
                   ),
                 ),
               ],

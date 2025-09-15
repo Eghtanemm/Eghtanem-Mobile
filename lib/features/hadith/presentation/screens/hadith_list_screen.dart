@@ -35,7 +35,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
         backgroundColor: AppColors.primary1,
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
-        title: Text(widget.chapter.arabic, style: AppTextStyles.headingsH1),
+        title: Text(widget.chapter.arabic, style: AppTextStyles.white24sbold),
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
@@ -94,7 +94,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
                             hadith.arabic,
                             textDirection: TextDirection.rtl,
                             style:
-                                AppTextStyles.headingsH4.copyWith(height: 1.8),
+                                AppTextStyles.white18sbold.copyWith(height: 1.8),
                           ),
                         ),
                       ),
@@ -107,7 +107,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
                   child: Center(
                     child: Text(
                       '${currentIndex + 1} / ${hadiths.length}',
-                      style: AppTextStyles.headingsH4.copyWith(
+                      style: AppTextStyles.white18sbold.copyWith(
                         fontSize: 13.sp,
                         color: Colors.white70,
                       ),

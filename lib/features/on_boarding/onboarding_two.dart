@@ -1,7 +1,7 @@
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 
-import '../auth/presentation/cubit/login_cubit.dart';
+import '../auth/presentation/manager/login_cubit/login_cubit.dart';
 import '../auth/presentation/screens/login_page.dart';
 import '../../injection.dart';
 import '../../core/widgets/custom_page_transition.dart';
@@ -53,12 +53,12 @@ class SecondPage extends StatelessWidget {
                 children: [
                   Text('زكاة الوقت تأديته في مرضاة الله',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.headingsH1),
+                      style: AppTextStyles.white24sbold),
                   SizedBox(height: 25.h),
                   Text(
                     'استمتع بمشاهدة و سماع ما ينفعك في دنياك و اخرتك',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.headingsH2,
+                    style: AppTextStyles.white22sbold,
                   ),
                   SizedBox(height: 120.h),
                   // Button
@@ -83,7 +83,7 @@ class SecondPage extends StatelessWidget {
                       ),
                       child: Text(
                         'ابدأ المشاهدة',
-                        style: AppTextStyles.headingsH2,
+                        style: AppTextStyles.white22sbold,
                       ),
                     ),
                   ),

@@ -142,7 +142,7 @@ class PropheticBiographyState extends State<PropheticBiography> {
           backgroundColor: AppColors.primary1,
           shadowColor: AppColors.primary1,
           foregroundColor: AppColors.primary1,
-          title: Text('السيره النبوية', style: AppTextStyles.headingsH1),
+          title: Text('السيره النبوية', style: AppTextStyles.white24sbold),
           leading: const SizedBox(width: 0.0),
           actions: [
             Row(

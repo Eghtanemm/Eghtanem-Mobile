@@ -1,6 +1,6 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/registration_state.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/registration_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,7 +44,7 @@ class RegistrationPageState extends State<RegistrationPage> {
             Expanded(
               child: Text(
                 'تم انشاء الحساب بنجاح الرجاء التوجه لتسجيل الدخول',
-                style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+                style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -115,7 +115,7 @@ class RegistrationPageState extends State<RegistrationPage> {
       ),
       title: Text(
         'إنشاء حساب جديد',
-        style: AppTextStyles.headingsH4.copyWith(color: Colors.white),
+        style: AppTextStyles.white18sbold.copyWith(color: Colors.white),
       ),
     );
   }
@@ -216,10 +216,10 @@ class RegistrationPageState extends State<RegistrationPage> {
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.center,
       autofillHints: const [AutofillHints.newPassword],
-      style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: 'أدخل كلمة المرور',
-        hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
+        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -255,11 +255,11 @@ class RegistrationPageState extends State<RegistrationPage> {
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       autofillHints: autofillHints,
-      style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: hintText,
         hintTextDirection: TextDirection.rtl,
-        hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
+        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -301,7 +301,7 @@ class RegistrationPageState extends State<RegistrationPage> {
                     },
               child: Text(
                 'تسجيل',
-                style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
+                style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
               ),
             ),
     );

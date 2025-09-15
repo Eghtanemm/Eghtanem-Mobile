@@ -1,13 +1,13 @@
-import 'package:egtanem_application/features/auth/presentation/cubit/login_state.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
 import 'package:egtanem_application/injection.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/registration_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/register_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:logger/logger.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -144,7 +144,7 @@ class LoginPageState extends State<LoginPage> {
                             ),
                             Text(
                               "إغتنم",
-                              style: AppTextStyles.headingsH1,
+                              style: AppTextStyles.white24sbold,
                             ),
                             SizedBox(height: 30.h),
                             _buildEmailField(),
@@ -188,11 +188,11 @@ class LoginPageState extends State<LoginPage> {
         keyboardType: TextInputType.emailAddress,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-        style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل بريدك الإلكتروني',
           hintTextDirection: TextDirection.rtl,
-          hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
+          hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: const BorderSide(color: AppColors.primary0),
@@ -223,11 +223,11 @@ class LoginPageState extends State<LoginPage> {
         obscureText: _obscurePassword,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-        style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل كلمة المرور',
           hintTextDirection: TextDirection.rtl,
-          hintStyle: AppTextStyles.headingsH6.copyWith(color: Colors.white54),
+          hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: const BorderSide(color: AppColors.primary0),
@@ -279,7 +279,7 @@ class LoginPageState extends State<LoginPage> {
                 },
                 child: Text(
                   "تسجيل الدخول",
-                  style: AppTextStyles.headingsH4,
+                  style: AppTextStyles.white18sbold,
                 ),
               ),
       ),
@@ -299,7 +299,7 @@ class LoginPageState extends State<LoginPage> {
       ),
       child: Text(
         "ليس لديك حساب؟ إنشاء حساب جديد",
-        style: AppTextStyles.headingsH6.copyWith(color: Colors.white),
+        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
       ),
     );
   }

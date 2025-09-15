@@ -145,7 +145,7 @@ class _SpeedIndicator extends StatelessWidget {
           color: Colors.black54,
           borderRadius: BorderRadius.circular(4.r),
         ),
-        child: Text('2x speed', style: AppTextStyles.headingsH6),
+        child: Text('2x speed', style: AppTextStyles.white14s400w),
       ),
     );
   }
@@ -260,7 +260,7 @@ class _VideoCaption extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: Text(
           caption,
-          style: AppTextStyles.headingsH7.copyWith(color: Colors.white),
+          style: AppTextStyles.white12s400w.copyWith(color: Colors.white),
         ),
       ),
     );

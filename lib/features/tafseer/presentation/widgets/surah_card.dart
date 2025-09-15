@@ -28,7 +28,7 @@ class SurahCard extends StatelessWidget {
         child: Text(
           Constants.suraNames[suraIndex],
           textAlign: TextAlign.center,
-          style: AppTextStyles.headingsH3,
+          style: AppTextStyles.white20sbold,
         ),
       ),
     );

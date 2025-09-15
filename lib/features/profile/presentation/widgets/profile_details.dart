@@ -18,7 +18,7 @@ class ProfileDetails extends StatelessWidget {
         SizedBox(height: 10),
         Text(
           'name123@gmail.com',
-          style: AppTextStyles.headingsH3,
+          style: AppTextStyles.white20sbold,
         ),
         SizedBox(height: 10),
         Row(
@@ -28,7 +28,7 @@ class ProfileDetails extends StatelessWidget {
               onPressed: () {},
               child: Text(
                 'Followers: 500',
-                style: AppTextStyles.headingsH5,
+                style: AppTextStyles.white16s4w,
               ),
             ),
             SizedBox(width: 20),
@@ -36,7 +36,7 @@ class ProfileDetails extends StatelessWidget {
               onPressed: () {},
               child: Text(
                 'Following: 500',
-                style: AppTextStyles.headingsH5,
+                style: AppTextStyles.white16s4w,
               ),
             ),
           ],

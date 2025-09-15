@@ -90,7 +90,7 @@ class _ReciterSurahsState extends State<ReciterSurahs> {
           tileColor:  Color(0XFF171715),
           title: Text(
             widget.title,
-            style: AppTextStyles.headingsH5
+            style: AppTextStyles.white16s4w
           ),
           trailing: _isLoading
               ? const SizedBox(

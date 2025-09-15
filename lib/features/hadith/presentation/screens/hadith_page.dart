@@ -51,7 +51,7 @@ class _HadithView extends StatelessWidget {
         backgroundColor: AppColors.primary1,
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
-        title: Text("الاحاديث", style: AppTextStyles.headingsH1),
+        title: Text("الاحاديث", style: AppTextStyles.white24sbold),
         leading: IconButton(
           icon: const Icon(Icons.favorite, color: Colors.red),
           onPressed: () => _navigateToLikedHadiths(context),
@@ -117,7 +117,7 @@ class _HadithView extends StatelessWidget {
             title: Text(
               textDirection: TextDirection.rtl,
               chapter.arabic,
-              style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
+              style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
             ),
             leading: Transform.flip(
               flipX: true,
@@ -202,7 +202,7 @@ class _HadithView extends StatelessWidget {
                 Text(
                   hadith.arabic,
                   textDirection: TextDirection.rtl,
-                  style: AppTextStyles.headingsH4.copyWith(height: 1.8),
+                  style: AppTextStyles.white18sbold.copyWith(height: 1.8),
                 ),
               ],
             ),

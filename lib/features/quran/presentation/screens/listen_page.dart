@@ -334,7 +334,7 @@ class TelawahState extends State<Telawah> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(surahName, style: AppTextStyles.headingsH1),
+          Text(surahName, style: AppTextStyles.white24sbold),
           Row(
             children: [
               IconButton(
@@ -431,7 +431,7 @@ class TelawahState extends State<Telawah> {
         backgroundColor: AppColors.primary1,
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
-        title: Text(widget.title, style: AppTextStyles.headingsH4),
+        title: Text(widget.title, style: AppTextStyles.white18sbold),
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
@@ -475,7 +475,7 @@ class TelawahState extends State<Telawah> {
                       contentPadding:
                           EdgeInsets.symmetric(horizontal: 0.055.sw),
                       tileColor: const Color(0XFF171715),
-                      title: Text(surahName, style: AppTextStyles.headingsH4),
+                      title: Text(surahName, style: AppTextStyles.white18sbold),
                       trailing: _buildTrailingIcon(surahNumber),
                       onTap: () {
                         _playPauseSurah(surahNumber);

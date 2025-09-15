@@ -34,7 +34,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
         backgroundColor: AppColors.primary1,
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
-        title: Text("الأحاديث المفضلة", style: AppTextStyles.headingsH1),
+        title: Text("الأحاديث المفضلة", style: AppTextStyles.white24sbold),
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
@@ -68,7 +68,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
           return Center(
             child: Text(
               state.message,
-              style: AppTextStyles.headingsH2,
+              style: AppTextStyles.white22sbold,
             ),
           );
         }
@@ -82,7 +82,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
             return Center(
               child: Text(
                 'لا يوجد أحاديث مفضلة',
-                style: AppTextStyles.headingsH2,
+                style: AppTextStyles.white22sbold,
               ),
             );
           }
@@ -136,13 +136,13 @@ class _LikedHadithsState extends State<LikedHadiths> {
             Text(
               hadith.arabic,
               textDirection: TextDirection.rtl,
-              style: AppTextStyles.headingsH4.copyWith(height: 1.8),
+              style: AppTextStyles.white18sbold.copyWith(height: 1.8),
             ),
             SizedBox(height: 10.h),
             Text(
               hadith.english.text,
               textDirection: TextDirection.rtl,
-              style: AppTextStyles.headingsH5.copyWith(height: 1.8),
+              style: AppTextStyles.white16s4w.copyWith(height: 1.8),
             ),
           ],
         ),

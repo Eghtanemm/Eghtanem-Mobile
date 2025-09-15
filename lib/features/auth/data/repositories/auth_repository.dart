@@ -3,7 +3,7 @@ import 'package:egtanem_application/features/auth/data/services/auth_response.da
 
 
 abstract class AuthRepository {
-  Future<AuthResponse> register({
+ Future<void> register({
     required String name,
     required String email,
     required String password,

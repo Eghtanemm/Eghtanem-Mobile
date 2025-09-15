@@ -29,7 +29,7 @@ class QuranSubCat extends StatelessWidget {
           backgroundColor: AppColors.primary1,
           shadowColor: AppColors.primary1,
           foregroundColor: AppColors.primary1,
-          title: Text(title, style: AppTextStyles.headingsH1),
+          title: Text(title, style: AppTextStyles.white24sbold),
           leading: const SizedBox(width: 0.0),
           actions: [
             CustomBackButton(),
@@ -40,7 +40,7 @@ class QuranSubCat extends StatelessWidget {
             labelColor: Color(0xFFFAFAFA),
             unselectedLabelColor: Color(0xFF888888),
             splashFactory: NoSplash.splashFactory,
-            labelStyle: AppTextStyles.headingsH4,
+            labelStyle: AppTextStyles.white18sbold,
             tabs: [
               Tab(text: 'القراءة'),
               Tab(text: 'الاستماع'),

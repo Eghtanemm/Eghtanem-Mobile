@@ -186,7 +186,7 @@ final List<SuraModel> surahs = [
                 alignment: Alignment.center,
                 child: Text(
                   index.toString(),
-                  style: AppTextStyles.headingsH4.copyWith(
+                  style: AppTextStyles.white18sbold.copyWith(
                     color: AppColors.primary0,
                     fontFamily: 'hafs',
                   ),
@@ -194,7 +194,7 @@ final List<SuraModel> surahs = [
               ),
               title: Text(
                 surah.name,
-                style: AppTextStyles.headingsH2.copyWith(
+                style: AppTextStyles.white22sbold.copyWith(
                   color: Colors.white,
                   fontFamily: 'hafs',
                 ),
