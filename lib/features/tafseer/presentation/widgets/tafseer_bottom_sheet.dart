@@ -49,7 +49,7 @@ class TafseerBottomSheet extends StatelessWidget {
       padding: EdgeInsets.all(16.r),
       child: Text(
         suraName,
-        style: AppTextStyles.headingsH3,
+        style: AppTextStyles.white20sbold,
       ),
     );
   }
@@ -71,11 +71,11 @@ class TafseerBottomSheet extends StatelessWidget {
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
               title: Text(
                 'الآية ${convertToArabicNumeral(interpretation.aya)}',
-                style: AppTextStyles.headingsH4,
+                style: AppTextStyles.white18sbold,
               ),
               subtitle: Text(
                 interpretation.text,
-                style: AppTextStyles.headingsH3,
+                style: AppTextStyles.white20sbold,
               ),
             );
           },

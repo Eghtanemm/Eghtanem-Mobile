@@ -1,5 +1,5 @@
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/registration_state.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
 
@@ -15,8 +15,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   }) async {
     emit(RegistrationLoading());
     try {
-      // ignore: unused_local_variable
-      final response = await authRepository.register(name: name, email: email, password: password);
+       await authRepository.register(name: name, email: email, password: password);
       emit(RegistrationSuccess());
     } catch (error) {
       String errorMessage = "الحساب مسجل بالفعل , يرجى تسجيل الدخول.";

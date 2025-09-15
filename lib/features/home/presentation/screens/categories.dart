@@ -25,7 +25,7 @@ class CategoriesPage extends StatelessWidget {
         toolbarHeight: 100,
         title: Text(
           'اغتنم وقتك',
-          style: AppTextStyles.headingsH2.copyWith(color: Colors.white),
+          style: AppTextStyles.white22sbold.copyWith(color: Colors.white),
         ),
         centerTitle: true,
         elevation: 0,

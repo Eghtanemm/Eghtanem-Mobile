@@ -45,7 +45,7 @@ class AzkarList extends StatelessWidget {
             title: Text(
               textDirection: TextDirection.rtl,
               category.category,
-              style: AppTextStyles.headingsH3.copyWith(color: Colors.white),
+              style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
             ),
             leading: Transform.flip(
               flipX: true,

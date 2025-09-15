@@ -27,7 +27,7 @@ class CommentBottomSheet extends StatelessWidget {
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: Column(children: [
-              Text("تعليقات", style: AppTextStyles.headingsH7),
+              Text("تعليقات", style: AppTextStyles.white12s400w),
               SizedBox(height: 10.h),
               Expanded(
                 child: Directionality(

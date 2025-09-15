@@ -54,7 +54,7 @@ class _AzkarViewState extends State<AzkarView> {
         toolbarHeight: 100.h,
         centerTitle: true,
         backgroundColor: AppColors.primary1,
-        title: Text(widget.category.category, style: AppTextStyles.headingsH2),
+        title: Text(widget.category.category, style: AppTextStyles.white22sbold),
         actions: [
           CustomBackButton(),
         ],
@@ -81,7 +81,7 @@ class _AzkarViewState extends State<AzkarView> {
                     child: Text(
                       item.text,
                       textDirection: TextDirection.rtl,
-                      style: AppTextStyles.headingsH4
+                      style: AppTextStyles.white18sbold
                           .copyWith(height: 1.8, color: Colors.white),
                     ),
                   ),
@@ -94,7 +94,7 @@ class _AzkarViewState extends State<AzkarView> {
             left: 30.h,
             child: Text(
               '${currentIndex + 1} / $total',
-              style: AppTextStyles.headingsH4
+              style: AppTextStyles.white18sbold
                   .copyWith(fontSize: 13.sp, color: Colors.white70),
             ),
           ),

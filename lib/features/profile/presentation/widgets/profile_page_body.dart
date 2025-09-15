@@ -29,7 +29,7 @@ class ProfilePageBody extends StatelessWidget {
             SizedBox(width: 10),
             Text(
               'My Videos',
-              style: AppTextStyles.headingsH5,
+              style: AppTextStyles.white16s4w,
             ),
           ],
         ),

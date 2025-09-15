@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/login_state.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginCubit extends Cubit<LoginState> {

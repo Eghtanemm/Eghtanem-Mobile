@@ -1,7 +1,8 @@
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/widgets/custom_page_transition.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/login_page.dart';
+import 'package:egtanem_application/features/auth/presentation/screens/otp_page.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
@@ -20,6 +21,8 @@ class AppRouter {
         return createRoute(const FirstPage());
       case Routes.onBoarding2:
         return createRoute(const SecondPage());
+      case Routes.otpPage:
+        return createRoute(const OTPScreen());
       case Routes.navigatioBarView:
         return createRoute(
           MultiBlocProvider(

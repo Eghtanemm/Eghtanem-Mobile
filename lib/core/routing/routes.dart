@@ -3,6 +3,7 @@ class Routes {
   static const String signUp = '/signUp';
   static const String checkYourEmailView = '/checkYourEmailView';
   static const String signIn = '/signIn';
+  static const String otpPage = '/otpPage';
   static const String onBoarding1 = '/page_one';
   static const String onBoarding2 = '/page_two';
 }

@@ -12,13 +12,13 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._authService);
 
   @override
-  Future<AuthResponse> register({
+  Future<void> register({
     required String name,
     required String email,
     required String password,
   }) async {
     try {
-      return await _authService.register(name, email, password);
+       await _authService.register(name, email, password);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

@@ -1,3 +1,5 @@
+import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_page_body.dart';
@@ -16,7 +18,9 @@ class ProfilePage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         actions: [
           IconButton(
-              onPressed: () {},
+              onPressed: () {
+                context.pushNamed(Routes.otpPage);
+              },
               icon: Icon(
                 Icons.settings,
                 color: AppColors.primary0,
@@ -24,7 +28,7 @@ class ProfilePage extends StatelessWidget {
         ],
         title: Text(
           'Profile Name',
-          style: AppTextStyles.headingsH1,
+          style: AppTextStyles.white24sbold,
         ),
       ),
       body: ProfilePageBody(),

@@ -171,7 +171,7 @@ class TafseerState extends State<Tafseer> {
         backgroundColor: AppColors.primary1,
         shadowColor: AppColors.primary1,
         foregroundColor: AppColors.primary1,
-        title: Text("التفسير", style: AppTextStyles.headingsH1),
+        title: Text("التفسير", style: AppTextStyles.white24sbold),
         leading: const SizedBox(width: 0.0),
         actions: [
           Row(
@@ -220,7 +220,7 @@ class TafseerState extends State<Tafseer> {
                         Padding(
                           padding: const EdgeInsets.all(10.0),
                           child: Text(suraNames[index],
-                              style: AppTextStyles.headingsH2),
+                              style: AppTextStyles.white22sbold),
                         ),
                         // Interpretations List
                         Expanded(
@@ -232,10 +232,10 @@ class TafseerState extends State<Tafseer> {
                                 return ListTile(
                                   title: Text(
                                       'الايه ${convertToArabicNumeral(suraInterpretations[index].aya)}',
-                                      style: AppTextStyles.headingsH4),
+                                      style: AppTextStyles.white18sbold),
                                   subtitle: Text(
                                       suraInterpretations[index].text,
-                                      style: AppTextStyles.headingsH5
+                                      style: AppTextStyles.white16s4w
                                           .copyWith(height: 1.8)),
                                 );
                               },
@@ -255,7 +255,7 @@ class TafseerState extends State<Tafseer> {
                 alignment: Alignment.center,
                 child: Text(suraNames[index], // Display sura name and number
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.headingsH5),
+                    style: AppTextStyles.white16s4w),
               ),
             );
           },

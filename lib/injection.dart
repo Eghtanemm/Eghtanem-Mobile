@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/registration_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:egtanem_application/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository_impl.dart';
