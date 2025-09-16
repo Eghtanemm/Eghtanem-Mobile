@@ -32,7 +32,7 @@ class ProfileDetails extends StatelessWidget {
             TextButton(
               onPressed: () {},
               child: Text(
-                'Followers: 500',
+                'تتابع : 300',
                 style: AppTextStyles.white14s400w,
               ),
             ),
@@ -40,7 +40,7 @@ class ProfileDetails extends StatelessWidget {
             TextButton(
               onPressed: () {},
               child: Text(
-                'Following: 500',
+                'المتابعين : 500',
                 style: AppTextStyles.white14s400w,
               ),
             ),

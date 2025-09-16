@@ -6,6 +6,7 @@ import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_page_body.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -19,15 +20,6 @@ class ProfilePage extends StatelessWidget {
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
-        leading: GestureDetector(
-          onTap: () => context.pushNamed(Routes.otpPage),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: SvgPicture.asset(
-              AppImages.profileEditIcon,
-            ),
-          ),
-        ),
         centerTitle: true,
         title: FutureBuilder(
           future: SharedPrefHelper.getString(Constants.shardName),
@@ -36,6 +28,15 @@ class ProfilePage extends StatelessWidget {
             style: AppTextStyles.white22sbold,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () => context.pushNamed(Routes.otpPage),
+            icon: SvgPicture.asset(
+              AppImages.profileEditIcon,
+              height: 22.h,
+            ),
+          ),
+        ],
       ),
       body: ProfilePageBody(),
     );
