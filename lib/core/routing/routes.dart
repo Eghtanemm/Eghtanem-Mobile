@@ -6,4 +6,5 @@ class Routes {
   static const String otpPage = '/otpPage';
   static const String onBoarding1 = '/page_one';
   static const String onBoarding2 = '/page_two';
+  static const String editProfilePage = '/editProfilePage';
 }

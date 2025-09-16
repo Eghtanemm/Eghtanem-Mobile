@@ -1,4 +1,5 @@
-
+import 'package:egtanem_application/core/routing/extension.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -15,17 +16,16 @@ class VerifyButton extends StatelessWidget {
       width: double.infinity,
       height: 50.h,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: () {
+          context.pushNamed(Routes.editProfilePage);
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
         ),
-        child:  Text(
-          'تأكيد الرمز',
-          style: AppTextStyles.white16s4w
-        ),
+        child: Text('تأكيد الرمز', style: AppTextStyles.white16s4w),
       ),
     );
   }

@@ -25,7 +25,7 @@ class ProfilePage extends StatelessWidget {
           future: SharedPrefHelper.getString(Constants.shardName),
           builder: (context, snapshot) => Text(
             snapshot.data.toString(),
-            style: AppTextStyles.white22sbold,
+            style: AppTextStyles.white24sbold,
           ),
         ),
         actions: [
