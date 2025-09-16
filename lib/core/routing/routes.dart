@@ -1,5 +1,5 @@
 class Routes {
-  static const String navigatioBarView = '/navigatioBarView';
+  static const String navigationBarView = '/navigationBarView';
   static const String signUp = '/signUp';
   static const String checkYourEmailView = '/checkYourEmailView';
   static const String signIn = '/signIn';

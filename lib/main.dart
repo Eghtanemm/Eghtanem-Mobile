@@ -58,7 +58,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           initialRoute: isLoggedIn
-              ? Routes.navigatioBarView
+              ? Routes.navigationBarView
               : isOnBoardingCompleted
                   ? Routes.signIn
                   : Routes.onBoarding1,
