@@ -14,7 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppRouter {
   Route generateRoute(RouteSettings settings) {
-    final arguments = settings.arguments;
+    //  final arguments = settings.arguments;
 
     switch (settings.name) {
       case Routes.onBoarding1:
@@ -23,7 +23,7 @@ class AppRouter {
         return createRoute(const SecondPage());
       case Routes.otpPage:
         return createRoute(const OTPScreen());
-      case Routes.navigatioBarView:
+      case Routes.navigationBarView:
         return createRoute(
           MultiBlocProvider(
             providers: [
@@ -39,13 +39,13 @@ class AppRouter {
             create: (context) => getIt<LoginCubit>(),
             child: const LoginPage(),
           ),
-      );
+        );
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
             body: Center(
               child: Text(
-                  'No route defined for ${settings.name} it will be null in debloyment '),
+                  'No route defined for ${settings.name} it will be null in deployment '),
             ),
           ),
         );

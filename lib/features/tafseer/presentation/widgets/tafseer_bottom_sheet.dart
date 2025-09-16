@@ -2,7 +2,7 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utilities/string_utils.dart';
-import 'package:egtanem_application/core/models/tafseer_model.dart';
+import 'package:egtanem_application/features/tafseer/data/models/tafseer_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
