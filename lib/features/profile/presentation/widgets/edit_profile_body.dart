@@ -1,5 +1,7 @@
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/edit_item.dart';
+import 'package:egtanem_application/features/profile/presentation/widgets/edit_pass_sheet.dart';
+import 'package:egtanem_application/features/profile/presentation/widgets/edit_text_sheet.dart';
 import 'package:flutter/material.dart';
 
 class EditProfileBody extends StatelessWidget {
@@ -18,17 +20,29 @@ class EditProfileBody extends StatelessWidget {
             title: ':الاسم',
             isPass: false,
             data: Constants.shardName,
+            changeFn: () => editTextSheet(
+                context: context,
+                text: 'تعديل الاسم',
+                hint: 'ادخل الاسم الجديد'),
           ),
           Spacer(),
           EditItem(
             title: ':البريد الالكتروني',
             isPass: false,
             data: Constants.shardEmail,
+            changeFn: () => editTextSheet(
+                context: context,
+                text: 'تعديل البريد الالكتروني',
+                hint: 'ادخل البريد الجديد'),
           ),
           Spacer(),
-          EditItem(title: ':الرقم السري', isPass: true),
+          EditItem(
+            title: ':كلمة المرور',
+            isPass: true,
+            changeFn: () => editPassSheet(context: context),
+          ),
           Spacer(
-            flex: 3,
+            flex: 5,
           ),
         ],
       ),

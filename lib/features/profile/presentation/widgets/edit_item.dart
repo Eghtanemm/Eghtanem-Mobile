@@ -6,10 +6,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditItem extends StatelessWidget {
   const EditItem(
-      {super.key, required this.title, this.data, required this.isPass});
+      {super.key,
+      required this.title,
+      this.data,
+      required this.isPass,
+      this.changeFn});
   final String title;
   final String? data;
   final bool isPass;
+  final void Function()? changeFn;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +39,7 @@ class EditItem extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton(
-                  onPressed: () {},
+                  onPressed: changeFn,
                   child: Text(
                     'تغير',
                     style: AppTextStyles.white18sbold
