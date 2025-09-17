@@ -29,7 +29,7 @@ class ProfilePageBody extends StatelessWidget {
               ),
               SizedBox(width: 10),
               Text(
-                'محتواياتي',
+                'محتوياتي',
                 style: AppTextStyles.white16s4w,
               ),
             ],

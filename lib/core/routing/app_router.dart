@@ -7,6 +7,7 @@ import 'package:egtanem_application/features/home/presentation/navigation_cubit/
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_two.dart';
+import 'package:egtanem_application/features/profile/presentation/screens/edit_profile_page.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/injection.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,8 @@ class AppRouter {
             child: const LoginPage(),
           ),
         );
+      case Routes.editProfilePage:
+        return createRoute(const EditProfilePage());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
