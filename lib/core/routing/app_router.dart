@@ -8,6 +8,7 @@ import 'package:egtanem_application/features/home/presentation/navigation_cubit/
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_two.dart';
+import 'package:egtanem_application/features/profile/presentation/screens/edit_profile_page.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/injection.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppRouter {
   Route generateRoute(RouteSettings settings) {
-    final arguments = settings.arguments;
+    //  final arguments = settings.arguments;
 
     switch (settings.name) {
       case Routes.onBoarding1:
@@ -46,12 +47,14 @@ class AppRouter {
             child: const LoginPage(),
           ),
         );
+      case Routes.editProfilePage:
+        return createRoute(const EditProfilePage());
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
             body: Center(
               child: Text(
-                  'No route defined for ${settings.name} it will be null in debloyment '),
+                  'No route defined for ${settings.name} it will be null in deployment '),
             ),
           ),
         );
