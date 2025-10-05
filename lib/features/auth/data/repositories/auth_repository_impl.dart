@@ -5,13 +5,13 @@ import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/injection.dart';
 
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthService _authService;
+  final AuthService _authService = getIt<AuthService>();
 
-  AuthRepositoryImpl(this._authService);
 
   @override
   Future<void> register({
@@ -51,11 +51,19 @@ class AuthRepositoryImpl implements AuthRepository {
       throw ValidationException(errors);
     }
 
-    final message = errorData?['message'] ?? 'Failed to connect to server';
-    throw ServerException(
-      message: message,
-      statusCode: statusCode,
-      dioException: e,
-    );
+  @override
+  Future<AuthResponse> verifyOtp({
+    required String email,
+    required String otpCode,
+  }) async {
+    try {
+       final response = await _authService.verifyOtp(email, otpCode);
+       await SecureStorage.storeToken(response.token);
+    return response;
+     
+      
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
   }
 }

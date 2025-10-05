@@ -1,8 +1,10 @@
 
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OTPInputFields extends StatefulWidget {
@@ -61,6 +63,7 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
 
   void _updateOTPCode() {
     _otpCode = _controllers.map((controller) => controller.text).join();
+    context.read<VerifyOtpCubit>().otpCode = _otpCode;
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
@@ -61,7 +63,7 @@ class RegistrationPageState extends State<RegistrationPage> {
 
   void _navigateAfterDelay() {
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) Navigator.pop(context);
+      if (mounted) context.pushNamed(Routes.otpPage, arguments: _formControllers.email.text);
     });
   }
 
@@ -329,12 +331,10 @@ class _FormControllers {
 class Validators {
   static String? validateName(String? value) {
     if (value == null || value.isEmpty) return 'الاسم مطلوب';
-    final nameRegex = RegExp(
-      r"^([a-zA-Z]{2,}\s[a-zA-Z]{1,}'?-?[a-zA-Z]{2,}\s?([a-zA-Z]{1,})?)",
-    );
-    return nameRegex.hasMatch(value)
+    
+    return value.length >= 3 
         ? null
-        : 'space required اسم غير صحيح (الإنجليزية فقط)';
+        : 'الاسم يجب أن يكون ٣ أحرف على الأقل';
   }
 
   static String? validateEmail(String? value) {
