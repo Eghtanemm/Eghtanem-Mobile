@@ -35,8 +35,6 @@ final GetIt getIt = GetIt.instance;
   getIt.registerSingleton<AuthService>(AuthService(dio));
   getIt.registerSingleton<VideoService>(VideoService(dio));
 
-  // Repositories
-  getIt.registerSingleton<AuthRepository>(AuthRepositoryImpl(getIt<AuthService>()));
   getIt.registerSingleton<VideoRepository>(VideoRepositoryImpl(getIt<VideoService>()));
 
   // Cubits

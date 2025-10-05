@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OTPScreen extends StatelessWidget {
-  const OTPScreen({super.key});
-
+  const OTPScreen({super.key, required this.email});
+final String email;
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -45,7 +45,7 @@ class OTPScreen extends StatelessWidget {
                 SizedBox(height: 8.h),
 
                 Text(
-                  'لقد أرسلنا رمز التحقق إلى\n بريدك الألكتروني',
+                  'لقد أرسلنا رمز التحقق إلى\n$email',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.white14s400w
                       .copyWith(color: Colors.white54),
@@ -58,7 +58,9 @@ class OTPScreen extends StatelessWidget {
                 SizedBox(height: 20.h),
 
                 // Verify Button
-                VerifyButton(),
+                VerifyButton(
+                  email: email,
+                ),
                 SizedBox(height: 8.h),
 
                 // Resend OTP

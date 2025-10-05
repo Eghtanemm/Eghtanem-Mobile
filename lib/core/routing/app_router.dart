@@ -1,6 +1,7 @@
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/widgets/custom_page_transition.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/login_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/otp_page.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -22,7 +23,12 @@ class AppRouter {
       case Routes.onBoarding2:
         return createRoute(const SecondPage());
       case Routes.otpPage:
-        return createRoute(const OTPScreen());
+        return createRoute(BlocProvider(
+          create: (context) => VerifyOtpCubit(),
+          child: OTPScreen(
+            email: arguments as String,
+          ),
+        ));
       case Routes.navigatioBarView:
         return createRoute(
           MultiBlocProvider(
@@ -39,7 +45,7 @@ class AppRouter {
             create: (context) => getIt<LoginCubit>(),
             child: const LoginPage(),
           ),
-      );
+        );
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(

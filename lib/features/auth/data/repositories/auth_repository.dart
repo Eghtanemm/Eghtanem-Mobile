@@ -13,4 +13,8 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
+  Future<AuthResponse> verifyOtp({
+    required String email,
+    required String otpCode,
+  });
 }

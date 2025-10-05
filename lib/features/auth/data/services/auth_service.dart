@@ -23,4 +23,11 @@ abstract class AuthService {
     @Field('email') String email,
     @Field('password') String password,
   );
+  
+  @POST("verify-otp")
+  @FormUrlEncoded()
+  Future<AuthResponse> verifyOtp (
+    @Field('email') String email,
+    @Field('otp_code') String otpCode,
+  );
 }
