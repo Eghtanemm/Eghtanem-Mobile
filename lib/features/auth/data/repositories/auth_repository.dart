@@ -17,4 +17,7 @@ abstract class AuthRepository {
     required String email,
     required String otpCode,
   });
+   Future<void> refreshOTP(
+    {required String email,}
+   );
 }

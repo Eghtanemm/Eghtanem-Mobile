@@ -72,4 +72,13 @@ class AuthRepositoryImpl implements AuthRepository {
       throw _handleDioError(e);
     }
   }
+  
+  @override
+  Future<void> refreshOTP({required String email}) async {
+   try {
+      await _authService.refreshOTP(email);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
 }
