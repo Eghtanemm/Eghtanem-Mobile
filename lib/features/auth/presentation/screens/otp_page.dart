@@ -1,6 +1,5 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/otp_input_fields.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/resend_otp.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/verify_button.dart';
@@ -12,38 +11,38 @@ class OTPScreen extends StatelessWidget {
 final String email;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold),
-        centerTitle: true,
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
         backgroundColor: AppColors.primary1,
-        elevation: 0,
-        foregroundColor: Colors.white,
-        actions: [CustomBackButton()],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(height: 30.h),
+        appBar: AppBar(
+          title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold),
+          centerTitle: true,
+          backgroundColor: AppColors.primary1,
+          elevation: 0,
+          foregroundColor: Colors.white,
+        ),
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(height: 30.h),
 
-              // Header
-              Icon(
-                Icons.security,
-                size: 80.h,
-                color: AppColors.primary0,
-              ),
-              const SizedBox(height: 24),
+                // Header
+                Icon(
+                  Icons.security,
+                  size: 80.h,
+                  color: AppColors.primary0,
+                ),
+                const SizedBox(height: 24),
 
-              Text(
-                'أدخل رمز التحقق',
-                style: AppTextStyles.white22sbold,
-              ),
-              SizedBox(height: 8.h),
+                Text(
+                  'أدخل رمز التحقق',
+                  style: AppTextStyles.white22sbold,
+                ),
+                SizedBox(height: 8.h),
 
                 Text(
                   'لقد أرسلنا رمز التحقق إلى\n$email',
@@ -53,10 +52,10 @@ final String email;
                 ),
                 SizedBox(height: 30.h),
 
-              // OTP Input Fields
-              OTPInputFields(),
+                // OTP Input Fields
+                OTPInputFields(),
 
-              SizedBox(height: 20.h),
+                SizedBox(height: 20.h),
 
                 // Verify Button
                 VerifyButton(
@@ -64,19 +63,20 @@ final String email;
                 ),
                 SizedBox(height: 8.h),
 
-              // Resend OTP
-              ResendOTP(),
+                // Resend OTP
+                ResendOTP(),
 
-              const Spacer(),
+                const Spacer(),
 
-              // Footer
-              Text(
-                'من خلال التحقق، فإنك توافق على الشروط والأحكام',
-                textAlign: TextAlign.center,
-                style:
-                    AppTextStyles.white10s400w.copyWith(color: Colors.white54),
-              ),
-            ],
+                // Footer
+                Text(
+                  'من خلال التحقق، فإنك توافق على الشروط والأحكام',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.white10s400w
+                      .copyWith(color: Colors.white54),
+                ),
+              ],
+            ),
           ),
         ),
       ),

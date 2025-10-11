@@ -36,31 +36,6 @@ class RegistrationPageState extends State<RegistrationPage> {
     super.dispose();
   }
 
-  void _showSuccessMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Text(
-                'تم انشاء الحساب بنجاح الرجاء التوجه لتسجيل الدخول',
-                style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: Colors.green.shade600,
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-        margin: EdgeInsets.all(16.w),
-      ),
-    );
-  }
-
   void _navigateAfterDelay() {
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) context.pushNamed(Routes.otpPage, arguments: _formControllers.email.text);
@@ -84,7 +59,6 @@ class RegistrationPageState extends State<RegistrationPage> {
       child: BlocConsumer<RegistrationCubit, RegistrationState>(
           listener: (context, state) {
         if (state is RegistrationSuccess) {
-          _showSuccessMessage();
           _navigateAfterDelay();
         }
         if (state is RegistrationError) {

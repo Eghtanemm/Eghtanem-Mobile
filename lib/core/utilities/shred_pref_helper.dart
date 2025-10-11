@@ -7,38 +7,38 @@ class SharedPrefHelper {
 
   /// Removes a value from SharedPreferences with given [key].
   static removeData(String key) async {
+    debugPrint('SharedPrefHelper : data with key : $key has been removed');
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     await sharedPreferences.remove(key);
-    debugPrint('SharedPrefHelper : data with key : $key has been removed');
   }
 
   /// Removes all keys and values in the SharedPreferences
   static clearAllData() async {
+    debugPrint('SharedPrefHelper : all data has been cleared');
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     await sharedPreferences.clear();
-    debugPrint('SharedPrefHelper : all data has been cleared');
   }
 
   /// Saves a [value] with a [key] in the SharedPreferences.
   static setData(String key, value) async {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+    debugPrint("SharedPrefHelper : setData with key : $key and value : $value");
     switch (value.runtimeType) {
-      case const (String):
+      case String:
         await sharedPreferences.setString(key, value);
         break;
-      case const (int):
+      case int:
         await sharedPreferences.setInt(key, value);
         break;
-      case const (bool):
+      case bool:
         await sharedPreferences.setBool(key, value);
         break;
-      case const (double):
+      case double:
         await sharedPreferences.setDouble(key, value);
         break;
       default:
         return null;
     }
-    debugPrint("SharedPrefHelper : setData with key : $key and value : $value");
   }
 
   /// Gets a bool value from SharedPreferences with given [key].
@@ -68,4 +68,5 @@ class SharedPrefHelper {
     SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
     return sharedPreferences.getString(key) ?? '';
   }
+
 }

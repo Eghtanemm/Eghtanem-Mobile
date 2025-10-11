@@ -5,13 +5,13 @@ import 'package:retrofit/http.dart';
 
 part 'auth_service.g.dart';
 
-@RestApi(baseUrl: "https://eghtanem.testworks.top/public/api/")
+@RestApi(baseUrl: "https://e8tanem.xyz/api/")
 abstract class AuthService {
   factory AuthService(Dio dio) = _AuthService;
 
   @POST("register")
   @FormUrlEncoded()
-  Future<AuthResponse> register(
+  Future<void> register(
     @Field('name') String name,
     @Field('email') String email,
     @Field('password') String password,
@@ -29,5 +29,11 @@ abstract class AuthService {
   Future<AuthResponse> verifyOtp (
     @Field('email') String email,
     @Field('otp_code') String otpCode,
+  );
+
+  @POST("refresh-otp")
+  @FormUrlEncoded()
+  Future<void> refreshOTP (
+    @Field('email') String email,
   );
 }
