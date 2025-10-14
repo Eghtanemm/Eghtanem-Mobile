@@ -1,4 +1,5 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
@@ -40,7 +41,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
           Row(
             children: [
               IconButton(
-                icon: SvgPicture.asset("assets/icons/BackButton.svg"),
+                icon: SvgPicture.asset(AppImages.backIcon),
                 onPressed: () {
                   context.read<HadithCubit>().showChapters();
                   Navigator.pop(context);
