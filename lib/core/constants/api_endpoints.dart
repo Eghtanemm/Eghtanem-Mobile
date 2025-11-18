@@ -1,5 +1,5 @@
 class ApiEndpoints {
-  static const String baseUrl = 'https://eghtanem.testworks.top/public/api/';
+  static const String baseUrl = 'https://e8tanem.xyz/api/';
 
   static const String register = '$baseUrl/register';
   static const String login = '$baseUrl/login';

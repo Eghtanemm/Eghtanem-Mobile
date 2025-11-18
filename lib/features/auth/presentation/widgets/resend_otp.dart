@@ -1,3 +1,4 @@
+
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -12,17 +13,16 @@ class ResendOTP extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        TextButton(
-          onPressed: () {},
-          child: Text(
-            'إرسال مرة أخرى',
-            style:
-                AppTextStyles.white10s400w.copyWith(color: AppColors.primary0),
-          ),
-        ),
-        Text(
+         Text(
           "لم تستلم الرمز؟ ",
           style: AppTextStyles.white10s400w,
+        ),
+        TextButton(
+          onPressed: () {},
+          child:  Text(
+            'إرسال مرة أخرى',
+            style: AppTextStyles.white10s400w.copyWith(color: AppColors.primary0),
+          ),
         ),
       ],
     );

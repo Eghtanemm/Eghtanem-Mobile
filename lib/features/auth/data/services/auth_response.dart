@@ -5,12 +5,16 @@ part 'auth_response.g.dart';
 
 @JsonSerializable()
 class AuthResponse {
+  @JsonKey(name: 'access_token')
   final String token;
+  @JsonKey(name: 'refresh_token')
+  final String refreshToken ;
   final UserModel user;
 
   AuthResponse({
     required this.token,
     required this.user,
+    required this.refreshToken,
   });
 
   factory AuthResponse.fromJson(Map<String, dynamic> json) =>

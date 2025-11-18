@@ -1,7 +1,5 @@
-import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -18,12 +16,9 @@ class ProfileDetails extends StatelessWidget {
           height: 80.h,
         ),
         SizedBox(height: 10),
-        FutureBuilder(
-          future: SharedPrefHelper.getString(Constants.shardEmail),
-          builder: (context, snapshot) => Text(
-            snapshot.data.toString(),
-            style: AppTextStyles.white18sbold,
-          ),
+        Text(
+          'name123@gmail.com',
+          style: AppTextStyles.white20sbold,
         ),
         SizedBox(height: 10),
         Row(
@@ -32,16 +27,16 @@ class ProfileDetails extends StatelessWidget {
             TextButton(
               onPressed: () {},
               child: Text(
-                'تتابع : 300',
-                style: AppTextStyles.white14s400w,
+                'Followers: 500',
+                style: AppTextStyles.white16s4w,
               ),
             ),
             SizedBox(width: 20),
             TextButton(
               onPressed: () {},
               child: Text(
-                'المتابعين : 500',
-                style: AppTextStyles.white14s400w,
+                'Following: 500',
+                style: AppTextStyles.white16s4w,
               ),
             ),
           ],

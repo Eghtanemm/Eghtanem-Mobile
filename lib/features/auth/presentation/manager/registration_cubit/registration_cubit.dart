@@ -1,12 +1,12 @@
-import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
 
 class RegistrationCubit extends Cubit<RegistrationState> {
-  final AuthRepository authRepository;
+  
 
-  RegistrationCubit({required this.authRepository}) : super(RegistrationInitial());
+  RegistrationCubit() : super(RegistrationInitial());
 
   void register({
     required String name,
@@ -15,7 +15,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   }) async {
     emit(RegistrationLoading());
     try {
-       await authRepository.register(name: name, email: email, password: password);
+       await AuthRepositoryImpl().register(name: name, email: email, password: password);
       emit(RegistrationSuccess());
     } catch (error) {
       String errorMessage = "الحساب مسجل بالفعل , يرجى تسجيل الدخول.";

@@ -1,3 +1,5 @@
+import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
@@ -34,34 +36,9 @@ class RegistrationPageState extends State<RegistrationPage> {
     super.dispose();
   }
 
-  void _showSuccessMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.check_circle_outline, color: Colors.white),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Text(
-                'تم انشاء الحساب بنجاح الرجاء التوجه لتسجيل الدخول',
-                style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-        backgroundColor: Colors.green.shade600,
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-        margin: EdgeInsets.all(16.w),
-      ),
-    );
-  }
-
   void _navigateAfterDelay() {
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) Navigator.pop(context);
+      if (mounted) context.pushNamed(Routes.otpPage, arguments: _formControllers.email.text);
     });
   }
 
@@ -82,7 +59,6 @@ class RegistrationPageState extends State<RegistrationPage> {
       child: BlocConsumer<RegistrationCubit, RegistrationState>(
           listener: (context, state) {
         if (state is RegistrationSuccess) {
-          _showSuccessMessage();
           _navigateAfterDelay();
         }
         if (state is RegistrationError) {
@@ -329,12 +305,10 @@ class _FormControllers {
 class Validators {
   static String? validateName(String? value) {
     if (value == null || value.isEmpty) return 'الاسم مطلوب';
-    final nameRegex = RegExp(
-      r"^([a-zA-Z]{2,}\s[a-zA-Z]{1,}'?-?[a-zA-Z]{2,}\s?([a-zA-Z]{1,})?)",
-    );
-    return nameRegex.hasMatch(value)
+    
+    return value.length >= 3 
         ? null
-        : 'space required اسم غير صحيح (الإنجليزية فقط)';
+        : 'الاسم يجب أن يكون ٣ أحرف على الأقل';
   }
 
   static String? validateEmail(String? value) {

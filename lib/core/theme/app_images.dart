@@ -9,7 +9,6 @@ class AppImages {
   static const String homeIcon = 'assets/icons/home.svg';
   static const String homeSelectedIcon = 'assets/icons/home_selected.svg';
   static const String profileIcon = 'assets/icons/profile.svg';
-  static const String profileEditIcon = 'assets/icons/profile_edit.svg';
   static const String profileSelectedIcon = 'assets/icons/profile_selected.svg';
   static const String likeOnIcon = 'assets/icons/like_on.svg';
   static const String likeOffIcon = 'assets/icons/like_off.svg';
