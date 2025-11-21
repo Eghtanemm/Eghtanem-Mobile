@@ -1,4 +1,4 @@
-import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
@@ -28,7 +28,7 @@ class _VerifyButtonState extends State<VerifyButton> {
           setState(() {
             isLoading = false;
           });
-          context.pushNamed(Routes.navigatioBarView);
+          context.pushNamed(Routes.navigationBarView);
         } else if (state is VerifyOtpError) {
           setState(() {
             isLoading = false;

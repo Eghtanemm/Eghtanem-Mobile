@@ -1,9 +1,7 @@
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 
-
-
 abstract class AuthRepository {
- Future<void> register({
+  Future<void> register({
     required String name,
     required String email,
     required String password,
@@ -17,7 +15,7 @@ abstract class AuthRepository {
     required String email,
     required String otpCode,
   });
-   Future<void> refreshOTP(
-    {required String email,}
-   );
+  Future<void> refreshOTP({
+    required String email,
+  });
 }

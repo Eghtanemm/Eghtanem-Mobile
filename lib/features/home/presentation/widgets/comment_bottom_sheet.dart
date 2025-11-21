@@ -7,7 +7,8 @@ import '../../../../core/theme/app_text_styles.dart';
 class CommentBottomSheet extends StatelessWidget {
   final String videoId;
 
-  const CommentBottomSheet({super.key, required this.videoId, required List<Comment> comments});
+  const CommentBottomSheet(
+      {super.key, required this.videoId, required List<Comment> comments});
 
   @override
   Widget build(BuildContext context) {

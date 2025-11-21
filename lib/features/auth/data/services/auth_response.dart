@@ -8,7 +8,7 @@ class AuthResponse {
   @JsonKey(name: 'access_token')
   final String token;
   @JsonKey(name: 'refresh_token')
-  final String refreshToken ;
+  final String refreshToken;
   final UserModel user;
 
   AuthResponse({

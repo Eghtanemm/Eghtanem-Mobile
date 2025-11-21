@@ -1,10 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
-
 import '../../../home/data/models/comment_model.dart';
 import '../../../home/data/models/like_response.dart';
 import '../models/video_model.dart';
-
 import 'video_repository.dart';
 import '../../../../core/errors/exceptions.dart';
 
@@ -34,7 +32,8 @@ class VideoRepositoryImpl implements VideoRepository {
   }
 
   @override
-  Future<Comment> addComment({required int videoId, required String comment}) async {
+  Future<Comment> addComment(
+      {required int videoId, required String comment}) async {
     try {
       return await _videoService.addComment(videoId, comment);
     } on DioException catch (e) {
@@ -54,19 +53,19 @@ class VideoRepositoryImpl implements VideoRepository {
   }
 
   dynamic _handleDioError(DioException e) {
-  final statusCode = e.response?.statusCode;
-  final errorData = e.response?.data as Map<String, dynamic>?; 
+    final statusCode = e.response?.statusCode;
+    final errorData = e.response?.data as Map<String, dynamic>?;
 
-  if (statusCode == 422) {
-    final errors = errorData?['errors'] ?? 'Validation error';
-    throw ValidationException(errors);
+    if (statusCode == 422) {
+      final errors = errorData?['errors'] ?? 'Validation error';
+      throw ValidationException(errors);
+    }
+
+    final message = errorData?['message'] ?? 'Failed to connect to server';
+    throw ServerException(
+      message: message,
+      statusCode: statusCode,
+      dioException: e,
+    );
   }
-
-  final message = errorData?['message'] ?? 'Failed to connect to server';
-  throw ServerException(
-    message: message,
-    statusCode: statusCode,
-    dioException: e, 
-  );
-}
 }

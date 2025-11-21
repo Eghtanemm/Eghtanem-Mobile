@@ -8,8 +8,9 @@ import 'package:egtanem_application/features/home/presentation/navigation_cubit/
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_two.dart';
+import 'package:egtanem_application/features/profile/presentation/screens/edit_profile_page.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
-import 'package:egtanem_application/injection.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,18 +19,7 @@ class AppRouter {
     final arguments = settings.arguments;
 
     switch (settings.name) {
-      case Routes.onBoarding1:
-        return createRoute(const FirstPage());
-      case Routes.onBoarding2:
-        return createRoute(const SecondPage());
-      case Routes.otpPage:
-        return createRoute(BlocProvider(
-          create: (context) => VerifyOtpCubit(),
-          child: OTPScreen(
-            email: arguments as String,
-          ),
-        ));
-      case Routes.navigatioBarView:
+      case Routes.navigationBarView:
         return createRoute(
           MultiBlocProvider(
             providers: [
@@ -39,19 +29,40 @@ class AppRouter {
             child: const AppNavigationBar(),
           ),
         );
+
+      case Routes.onBoarding1:
+        return createRoute(const FirstPage());
+      case Routes.onBoarding2:
+        return createRoute(const SecondPage());
+
+      case Routes.otpPage:
+        return createRoute(BlocProvider(
+            create: (context) => VerifyOtpCubit(),
+            child: OTPScreen(
+              email: arguments as String,
+            )));
+
       case Routes.signIn:
-        return createRoute(
-          BlocProvider(
-            create: (context) => getIt<LoginCubit>(),
-            child: const LoginPage(),
-          ),
-        );
+        return createRoute(BlocProvider(
+          create: (context) => getIt<LoginCubit>(),
+          child: const LoginPage(),
+        ));
+
+      case Routes.editProfilePage:
+        return createRoute(const EditProfilePage());
+
+      // case Routes.videoPreviewPage:
+      //   return createRoute(BlocProvider.value(
+      //     value: getIt<AddVideoCubit>(),
+      //     child: const VideoPreviewPage(),
+      //   ));
+
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
             body: Center(
               child: Text(
-                  'No route defined for ${settings.name} it will be null in debloyment '),
+                  'No route defined for ${settings.name} it will be null in deployment '),
             ),
           ),
         );

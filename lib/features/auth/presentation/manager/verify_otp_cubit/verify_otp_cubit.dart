@@ -8,14 +8,15 @@ part 'verify_otp_state.dart';
 
 class VerifyOtpCubit extends Cubit<VerifyOtpState> {
   VerifyOtpCubit() : super(VerifyOtpInitial());
-String? otpCode;
-  Future<void> verifyOtp(
-      {required String email,}) async {
-        log('otpCode: $otpCode email: $email');
-        if (otpCode == null || otpCode!.length < 6) {
-          emit(VerifyOtpError("يرجى إدخال رمز التحقق"));
-          return;
-        }
+  String? otpCode;
+  Future<void> verifyOtp({
+    required String email,
+  }) async {
+    log('otpCode: $otpCode email: $email');
+    if (otpCode == null || otpCode!.length < 6) {
+      emit(VerifyOtpError("يرجى إدخال رمز التحقق"));
+      return;
+    }
     emit(VerifyOtpLoading());
     try {
       await AuthRepositoryImpl().verifyOtp(email: email, otpCode: otpCode!);

@@ -1,9 +1,9 @@
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
+import 'package:egtanem_application/core/utilities/shred_pref.dart';
 
 import '../auth/presentation/manager/login_cubit/login_cubit.dart';
 import '../auth/presentation/screens/login_page.dart';
-import '../../injection.dart';
+import '../../core/utilities/injection.dart';
 import '../../core/widgets/custom_page_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +11,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-
 
 class SecondPage extends StatelessWidget {
   const SecondPage({super.key});

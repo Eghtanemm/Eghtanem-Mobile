@@ -7,7 +7,6 @@ import '../../data/repositories/quran_repo.dart';
 import '../screens/listen_page.dart';
 import '../../../../core/widgets/custom_page_transition.dart';
 
-
 class ReciterSurahs extends StatefulWidget {
   final String title;
   final String serverUrl;
@@ -83,15 +82,12 @@ class _ReciterSurahsState extends State<ReciterSurahs> {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 0.03.sw),
         child: ListTile(
-          shape:  RoundedRectangleBorder(
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(8)),
           ),
           contentPadding: EdgeInsets.symmetric(horizontal: 0.055.sw),
-          tileColor:  Color(0XFF171715),
-          title: Text(
-            widget.title,
-            style: AppTextStyles.white16s4w
-          ),
+          tileColor: Color(0XFF171715),
+          title: Text(widget.title, style: AppTextStyles.white16s4w),
           trailing: _isLoading
               ? const SizedBox(
                   width: 24,

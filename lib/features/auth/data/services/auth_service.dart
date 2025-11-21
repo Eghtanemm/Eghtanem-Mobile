@@ -6,7 +6,7 @@ import 'package:retrofit/http.dart';
 
 part 'auth_service.g.dart';
 
-@RestApi(baseUrl:  ApiEndpoints.baseUrl)
+@RestApi(baseUrl: ApiEndpoints.baseUrl)
 abstract class AuthService {
   factory AuthService(Dio dio) = _AuthService;
 
@@ -24,17 +24,17 @@ abstract class AuthService {
     @Field('email') String email,
     @Field('password') String password,
   );
-  
+
   @POST("verify-otp")
   @FormUrlEncoded()
-  Future<AuthResponse> verifyOtp (
+  Future<AuthResponse> verifyOtp(
     @Field('email') String email,
     @Field('otp_code') String otpCode,
   );
 
   @POST("refresh-otp")
   @FormUrlEncoded()
-  Future<void> refreshOTP (
+  Future<void> refreshOTP(
     @Field('email') String email,
   );
 }
