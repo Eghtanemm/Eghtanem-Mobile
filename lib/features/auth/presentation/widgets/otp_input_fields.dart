@@ -1,4 +1,3 @@
-
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
@@ -16,8 +15,8 @@ class OTPInputFields extends StatefulWidget {
   State<OTPInputFields> createState() => _OTPInputFieldsState();
 }
 
-class _OTPInputFieldsState extends State<OTPInputFields> { 
-   final List<TextEditingController> _controllers =
+class _OTPInputFieldsState extends State<OTPInputFields> {
+  final List<TextEditingController> _controllers =
       List.generate(6, (index) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
 
@@ -80,7 +79,7 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
               focusNode: FocusNode(),
               onKey: (event) => _onKeyPressed(event, index),
               child: TextField(
-               controller: _controllers[index],
+                controller: _controllers[index],
                 focusNode: _focusNodes[index],
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,

@@ -41,7 +41,8 @@ class Category {
 
   factory Category.fromJson(Map<String, dynamic> json) {
     var list = json['array'] as List;
-    List<AzkarModel> arrayList = list.map((i) => AzkarModel.fromJson(i)).toList();
+    List<AzkarModel> arrayList =
+        list.map((i) => AzkarModel.fromJson(i)).toList();
 
     return Category(
       id: json['id'],

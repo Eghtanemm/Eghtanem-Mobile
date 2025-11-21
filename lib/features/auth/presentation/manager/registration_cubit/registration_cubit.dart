@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dio/dio.dart';
 
 class RegistrationCubit extends Cubit<RegistrationState> {
-  
-
   RegistrationCubit() : super(RegistrationInitial());
 
   void register({
@@ -15,7 +13,8 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   }) async {
     emit(RegistrationLoading());
     try {
-       await AuthRepositoryImpl().register(name: name, email: email, password: password);
+      await AuthRepositoryImpl()
+          .register(name: name, email: email, password: password);
       emit(RegistrationSuccess());
     } catch (error) {
       String errorMessage = "الحساب مسجل بالفعل , يرجى تسجيل الدخول.";
@@ -23,17 +22,19 @@ class RegistrationCubit extends Cubit<RegistrationState> {
       if (error is DioException && error.response != null) {
         final responseData = error.response?.data;
 
-        if (responseData is Map<String, dynamic> && responseData.containsKey('message')) {
+        if (responseData is Map<String, dynamic> &&
+            responseData.containsKey('message')) {
           final messageData = responseData['message'];
 
           if (messageData is List) {
-            errorMessage = messageData.join("\n"); 
+            errorMessage = messageData.join("\n");
           } else if (messageData is String) {
             errorMessage = messageData;
           }
         } else if (error.response?.statusCode == 302) {
           errorMessage = "الحساب مسجل بالفعل. يرجى تسجيل الدخول.";
-        } else if (error.response?.statusCode == 400 || error.response?.statusCode == 409) {
+        } else if (error.response?.statusCode == 400 ||
+            error.response?.statusCode == 409) {
           errorMessage = "هذا البريد الإلكتروني مستخدم بالفعل!";
         }
       }

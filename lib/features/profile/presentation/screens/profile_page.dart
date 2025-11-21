@@ -1,37 +1,59 @@
-import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/theme/app_colors.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
+import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/features/profile/data/repos/profile_repo_impl.dart';
+import 'package:egtanem_application/features/profile/presentation/manager/add_video_cubit/add_video_cubit.dart';
+import 'package:egtanem_application/features/profile/presentation/manager/my_video_cubit/my_videos_cubit.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_page_body.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        actions: [
-          IconButton(
-              onPressed: () {
-                context.pushNamed(Routes.otpPage);
-              },
-              icon: Icon(
-                Icons.settings,
-                color: AppColors.primary0,
-              )),
-        ],
-        title: Text(
-          'Profile Name',
-          style: AppTextStyles.white24sbold,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => AddVideoCubit(getIt.get<ProfileRepoImpl>()),
         ),
+        BlocProvider(
+          create: (context) => MyVideosCubit(getIt.get<ProfileRepoImpl>()),
+        )
+      ],
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          scrolledUnderElevation: 0,
+          automaticallyImplyLeading: false,
+          backgroundColor: Colors.transparent,
+          centerTitle: true,
+          title: FutureBuilder(
+            future: SharedPrefHelper.getString(Constants.shardName),
+            builder: (context, snapshot) => Text(
+              snapshot.data.toString(),
+              style: AppTextStyles.white24sbold,
+            ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: () => context.pushNamed(Routes.otpPage),
+              icon: SvgPicture.asset(
+                AppImages.profileEditIcon,
+                height: 22.h,
+              ),
+            ),
+          ],
+        ),
+        body: ProfilePageBody(),
       ),
-      body: ProfilePageBody(),
     );
   }
 }

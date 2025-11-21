@@ -1,5 +1,5 @@
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
-import 'package:egtanem_application/injection.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';

@@ -1,6 +1,6 @@
 class AppFonts {
-  const AppFonts._(); 
-  
+  const AppFonts._();
+
   static const almarai = "Almarai";
   static const hafs = "hafs";
 }
