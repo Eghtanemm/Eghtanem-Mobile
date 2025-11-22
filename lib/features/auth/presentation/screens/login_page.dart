@@ -1,3 +1,5 @@
+import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
 import 'package:egtanem_application/injection.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -150,7 +152,20 @@ class LoginPageState extends State<LoginPage> {
                             _buildEmailField(),
                             SizedBox(height: 16.h),
                             _buildPasswordField(),
-                            SizedBox(height: 32.h),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton(
+                                    onPressed: () {
+                                      context.pushNamed(Routes.forgotPassword);
+                                    },
+                                    child: Text(
+                                      "نسيت كلمة المرور؟",
+                                      style: AppTextStyles.white12s400w,
+                                    )),
+                                SizedBox(width: 16.w),
+                              ],
+                            ),
                             _buildLoginButton(),
                             SizedBox(height: 16.h),
                             _buildRegisterButton(),

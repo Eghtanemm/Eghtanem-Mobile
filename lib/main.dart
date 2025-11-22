@@ -56,6 +56,7 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (context, child) {
         return MaterialApp(
+          themeMode: ThemeMode.dark,
           debugShowCheckedModeBanner: false,
           initialRoute: isLoggedIn
               ? Routes.navigatioBarView

@@ -3,13 +3,13 @@ import 'package:egtanem_application/core/errors/exceptions.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
 import 'package:egtanem_application/injection.dart';
 
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthService _authService = getIt<AuthService>();
-
 
   @override
   Future<void> register({
@@ -18,7 +18,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-       await _authService.register(name, email, password);
+      await _authService.register(name, email, password);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -30,32 +30,30 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-       final response = await _authService.login(email, password);
-       await SecureStorage.storeToken(response.token);
-    return response;
-     
-      
+      final response = await _authService.login(email, password);
+      await SecureStorage.storeToken(response.token);
+      return response;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
   }
 
- dynamic _handleDioError(DioException e) {
-  final statusCode = e.response?.statusCode;
-  final errorData = e.response?.data as Map<String, dynamic>?; 
+  dynamic _handleDioError(DioException e) {
+    final statusCode = e.response?.statusCode;
+    final errorData = e.response?.data as Map<String, dynamic>?;
 
-  if (statusCode == 422) {
-    final errors = errorData?['errors'] ?? 'Validation error';
-    throw ValidationException(errors);
+    if (statusCode == 422) {
+      final errors = errorData?['errors'] ?? 'Validation error';
+      throw ValidationException(errors);
+    }
+
+    final message = errorData?['message'] ?? 'Failed to connect to server';
+    throw ServerException(
+      message: message,
+      statusCode: statusCode,
+      dioException: e,
+    );
   }
-
-  final message = errorData?['message'] ?? 'Failed to connect to server';
-  throw ServerException(
-    message: message,
-    statusCode: statusCode,
-    dioException: e, 
-  );
-}
 
   @override
   Future<AuthResponse> verifyOtp({
@@ -63,20 +61,55 @@ class AuthRepositoryImpl implements AuthRepository {
     required String otpCode,
   }) async {
     try {
-       final response = await _authService.verifyOtp(email, otpCode);
-       await SecureStorage.storeToken(response.token);
-    return response;
-     
-      
+      final response = await _authService.verifyOtp(email, otpCode);
+      await SecureStorage.storeToken(response.token);
+      return response;
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
   }
-  
+
   @override
   Future<void> refreshOTP({required String email}) async {
-   try {
+    try {
       await _authService.refreshOTP(email);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    try {
+      await _authService.forgotPassword(email);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<void> logout() {
+    // TODO: implement logout
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> resetPassword(
+      {required String email,
+      required String password,
+      required String resetToken}) async {
+    try {
+      await _authService.resetPassword(email, password, resetToken, password);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<ForgotOtpResponse> verifyResetCode (
+      {required String email, required String code}) async {
+    try {
+    return  await _authService.verifyResetCode(email, code);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }

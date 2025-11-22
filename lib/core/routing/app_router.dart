@@ -1,9 +1,15 @@
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/widgets/custom_page_transition.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_pasword_cubit/reset_pasword_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/screens/forgot_otp_page.dart';
+import 'package:egtanem_application/features/auth/presentation/screens/forgot_password_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/login_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/otp_page.dart';
+import 'package:egtanem_application/features/auth/presentation/screens/reset_password_page.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
@@ -44,6 +50,30 @@ class AppRouter {
           BlocProvider(
             create: (context) => getIt<LoginCubit>(),
             child: const LoginPage(),
+          ),
+        );
+      case Routes.forgotPassword:
+        return createRoute(BlocProvider(
+          create: (context) => ForgetPasswordCubit(),
+          child: const ForgotPassword(),
+        ));
+      case Routes.verifyForgetOtp:
+        return createRoute(
+          BlocProvider(
+            create: (context) => VerifyForgetOtpCubit(),
+            child: ForgotOtpPage(
+              email: arguments as String,
+            ),
+          ),
+        );
+      case Routes.resetPassword:
+        return createRoute(
+          BlocProvider(
+            create: (context) => ResetPaswordCubit(),
+            child: ResetPasswordPage(
+              email: (arguments as Map<String, String>)['email']!,
+              resetToken: (arguments)['resetToken']!,
+            ),
           ),
         );
       default:
