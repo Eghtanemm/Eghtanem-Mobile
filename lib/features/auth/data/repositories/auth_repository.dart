@@ -18,4 +18,12 @@ abstract class AuthRepository {
   Future<void> refreshOTP({
     required String email,
   });
+  Future<void> logout();
+  Future<void> forgotPassword({required String email});
+  Future<void> verifyResetCode({required String email, required String code});
+  Future<void> resetPassword({
+    required String email,
+    required String password,
+    required String resetToken,
+  });
 }

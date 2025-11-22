@@ -10,7 +10,7 @@ part of 'video_service.dart';
 
 class _VideoService implements VideoService {
   _VideoService(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'https://e8tanem.xyz/api/';
+    baseUrl ??= 'http://185.177.73.30/api/';
   }
 
   final Dio _dio;

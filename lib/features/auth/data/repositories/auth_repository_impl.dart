@@ -5,6 +5,7 @@ import 'package:egtanem_application/core/utilities/shred_pref.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
 import 'package:egtanem_application/core/utilities/injection.dart';
 
 import 'auth_repository.dart';
@@ -76,6 +77,43 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> refreshOTP({required String email}) async {
     try {
       await _authService.refreshOTP(email);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<void> forgotPassword({required String email}) async {
+    try {
+      await _authService.forgotPassword(email);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<void> logout() {
+    // TODO: implement logout
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> resetPassword(
+      {required String email,
+      required String password,
+      required String resetToken}) async {
+    try {
+      await _authService.resetPassword(email, password, resetToken, password);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
+  @override
+  Future<ForgotOtpResponse> verifyResetCode (
+      {required String email, required String code}) async {
+    try {
+    return  await _authService.verifyResetCode(email, code);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
