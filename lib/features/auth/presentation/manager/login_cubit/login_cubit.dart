@@ -4,7 +4,6 @@ import 'package:egtanem_application/features/auth/presentation/manager/login_cub
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginCubit extends Cubit<LoginState> {
-
   LoginCubit() : super(LoginInitial());
 
   void loginUser({required String email, required String password}) async {

@@ -4,12 +4,12 @@ import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
-import 'package:egtanem_application/core/utilities/shred_pref_helper.dart';
+import 'package:egtanem_application/core/utilities/shred_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'injection.dart';
+import 'core/utilities/injection.dart';
 
 bool isLoggedIn = false;
 bool isOnBoardingCompleted = false;
@@ -59,7 +59,7 @@ class MyApp extends StatelessWidget {
           themeMode: ThemeMode.dark,
           debugShowCheckedModeBanner: false,
           initialRoute: isLoggedIn
-              ? Routes.navigatioBarView
+              ? Routes.navigationBarView
               : isOnBoardingCompleted
                   ? Routes.signIn
                   : Routes.onBoarding1,

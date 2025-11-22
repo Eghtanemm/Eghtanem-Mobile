@@ -6,10 +6,9 @@ import 'package:egtanem_application/features/home/data/models/like_response.dart
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:retrofit/retrofit.dart';
 
-
 part 'video_service.g.dart';
 
-@RestApi(baseUrl: ApiEndpoints.baseUrl )
+@RestApi(baseUrl: ApiEndpoints.baseUrl)
 abstract class VideoService {
   factory VideoService(Dio dio) = _VideoService;
 

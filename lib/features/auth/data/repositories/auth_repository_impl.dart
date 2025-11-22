@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/errors/exceptions.dart';
+import 'package:egtanem_application/core/utilities/shred_pref.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
-import 'package:egtanem_application/injection.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 
 import 'auth_repository.dart';
 
@@ -31,6 +33,8 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     try {
       final response = await _authService.login(email, password);
+      SharedPrefHelper.setData(Constants.shardName, response.user.name);
+      SharedPrefHelper.setData(Constants.shardEmail, response.user.email);
       await SecureStorage.storeToken(response.token);
       return response;
     } on DioException catch (e) {

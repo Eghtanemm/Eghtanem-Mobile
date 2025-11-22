@@ -54,7 +54,8 @@ class _AzkarViewState extends State<AzkarView> {
         toolbarHeight: 100.h,
         centerTitle: true,
         backgroundColor: AppColors.primary1,
-        title: Text(widget.category.category, style: AppTextStyles.white22sbold),
+        title:
+            Text(widget.category.category, style: AppTextStyles.white22sbold),
         actions: [
           CustomBackButton(),
         ],

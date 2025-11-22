@@ -1,4 +1,4 @@
-import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
@@ -38,7 +38,9 @@ class RegistrationPageState extends State<RegistrationPage> {
 
   void _navigateAfterDelay() {
     Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) context.pushNamed(Routes.otpPage, arguments: _formControllers.email.text);
+      if (mounted)
+        context.pushNamed(Routes.otpPage,
+            arguments: _formControllers.email.text);
     });
   }
 
@@ -305,10 +307,8 @@ class _FormControllers {
 class Validators {
   static String? validateName(String? value) {
     if (value == null || value.isEmpty) return 'الاسم مطلوب';
-    
-    return value.length >= 3 
-        ? null
-        : 'الاسم يجب أن يكون ٣ أحرف على الأقل';
+
+    return value.length >= 3 ? null : 'الاسم يجب أن يكون ٣ أحرف على الأقل';
   }
 
   static String? validateEmail(String? value) {

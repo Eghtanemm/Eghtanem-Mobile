@@ -11,7 +11,8 @@ final customVideoCacheManager = CacheManager(Config(
 
 class AuthAwareHttpFileService extends HttpFileService {
   @override
-  Future<FileServiceResponse> get(String url, {Map<String, String>? headers}) async {
+  Future<FileServiceResponse> get(String url,
+      {Map<String, String>? headers}) async {
     final token = await SecureStorage.getToken();
     return super.get(url, headers: {
       ...?headers,

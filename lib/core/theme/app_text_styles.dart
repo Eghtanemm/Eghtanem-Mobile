@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTextStyles {
   const AppTextStyles._();
-  
+
   static TextStyle white24sbold = TextStyle(
     fontSize: 24.sp,
     fontFamily: AppFonts.almarai,

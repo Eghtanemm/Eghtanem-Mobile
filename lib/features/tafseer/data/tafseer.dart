@@ -1,11 +1,10 @@
 import 'dart:convert';
-import 'package:egtanem_application/core/utilities/string_utils.dart';
+import 'package:egtanem_application/core/utilities/functions.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
+import 'package:egtanem_application/features/tafseer/data/models/tafseer_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../core/models/tafseer_model.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 

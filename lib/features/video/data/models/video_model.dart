@@ -8,16 +8,16 @@ class Video {
   final int? id;
   final String? title;
   final String? description;
-  
+
   @JsonKey(name: 'video')
   final String? videoUrl;
-  
+
   @JsonKey(name: 'thumbnail')
   final String? thumbnailUrl;
-  
+
   @JsonKey(name: 'likes_count')
-   int likesCount;
-  
+  int likesCount;
+
   final List<Comment> comments;
 
   Video({

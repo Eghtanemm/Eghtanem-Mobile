@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class OTPScreen extends StatelessWidget {
   const OTPScreen({super.key, required this.email});
-final String email;
+  final String email;
   @override
   Widget build(BuildContext context) {
     return Directionality(
