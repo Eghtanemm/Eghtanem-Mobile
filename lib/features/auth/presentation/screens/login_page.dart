@@ -1,4 +1,4 @@
-import 'package:egtanem_application/core/routing/exstintion.dart';
+import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
 import 'package:egtanem_application/core/utilities/injection.dart';
