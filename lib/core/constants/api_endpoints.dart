@@ -1,5 +1,5 @@
 class ApiEndpoints {
-  static const String baseUrl = 'http://185.177.73.30';
+  static const String baseUrl = 'http://185.177.73.30/api';
 
   static const String register = '$baseUrl/register';
   static const String login = '$baseUrl/login';

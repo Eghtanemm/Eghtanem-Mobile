@@ -9,9 +9,15 @@ class AuthResponse {
   final String token;
   @JsonKey(name: 'refresh_token')
   final String refreshToken;
+  @JsonKey(name: 'access_token_expires_at')
+  final String tokenExpireAt;
+  @JsonKey(name: 'refresh_token_expires_at')
+  final String refreshTokenExpireAt;
   final UserModel user;
 
-  AuthResponse({
+  AuthResponse( {
+    required this.tokenExpireAt,
+    required this.refreshTokenExpireAt,
     required this.token,
     required this.user,
     required this.refreshToken,

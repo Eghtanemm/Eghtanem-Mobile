@@ -10,7 +10,7 @@ part of 'auth_service.dart';
 
 class _AuthService implements AuthService {
   _AuthService(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'http://185.177.73.30/api/';
+    baseUrl ??= 'http://185.177.73.30/api';
   }
 
   final Dio _dio;
@@ -18,6 +18,38 @@ class _AuthService implements AuthService {
   String? baseUrl;
 
   final ParseErrorLogger? errorLogger;
+
+  @override
+  Future<RefreshTokenModel> refreshToken(String refreshToken) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = {'refresh_token': refreshToken};
+    final _options = _setStreamType<RefreshTokenModel>(
+      Options(
+        method: 'POST',
+        headers: _headers,
+        extra: _extra,
+        contentType: 'application/x-www-form-urlencoded',
+      )
+          .compose(
+            _dio.options,
+            '/refresh-token',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late RefreshTokenModel _value;
+    try {
+      _value = RefreshTokenModel.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
 
   @override
   Future<void> register(String name, String email, String password) async {
@@ -34,7 +66,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'register',
+            '/register',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -58,7 +90,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'login',
+            '/login',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -90,7 +122,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'verify-otp',
+            '/verify-otp',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -122,7 +154,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'refresh-otp',
+            '/refresh-otp',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -146,7 +178,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'forgot-password',
+            '/forgot-password',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -180,7 +212,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'reset-password',
+            '/reset-password',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -204,7 +236,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'verify-reset-code',
+            '/verify-reset-code',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -237,7 +269,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            'logout',
+            '/logout',
             queryParameters: queryParameters,
             data: _data,
           )

@@ -13,7 +13,7 @@ class MyVideosCubit extends Cubit<MyVideosState> {
 
   Future<void> getMyVideos() async {
     emit(MyVideosLoading());
-    String token = await SecureStorage.getToken() ?? '';
+    String token = await SecureStorage.getAccessToken() ?? '';
     final result = await _profileRepo.getMyVideos(token: token);
     result.fold(
       (l) => emit(MyVideosFailure(errMess: l.message)),

@@ -4,6 +4,8 @@ class Constants {
   static const String page = "pageTag";
   static const String shardName = "shardName";
   static const String shardEmail = "shardEmail";
+  static const String accessToken = "shardToken";
+  static const String shardRefreshToken = "shardRefreshToken";
 
   static const List<String> suraNames = [
     "الفاتحة",
