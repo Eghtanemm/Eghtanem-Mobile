@@ -5,6 +5,7 @@ import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,8 +30,7 @@ Future<void> main() async {
     log('✗ JustAudioBackground initialization failed: $e');
   }
   await setupDependencies();
-
-  isLoggedIn = await SecureStorage.getToken() != null;
+  getTokens();
   isOnBoardingCompleted =
       await SharedPrefHelper.getBool(Constants.onboarding) ?? false;
 
@@ -68,4 +68,34 @@ class MyApp extends StatelessWidget {
       },
     );
   }
+}
+
+getTokens() async {
+  String? access_token =
+      await SharedPrefHelper.getString(Constants.accessToken);
+  String? refresh_token =
+      await SharedPrefHelper.getString(Constants.shardRefreshToken);
+  if (access_token == null || refresh_token == null) {
+    isLoggedIn = false;
+    return;
+  }
+  DateTime now = DateTime.now();
+  DateTime accessTokenExpireAt = DateTime.parse(access_token);
+  DateTime refreshTokenExpireAt = DateTime.parse(refresh_token);
+
+  if (now.isAfter(refreshTokenExpireAt) ||
+      refreshTokenExpireAt.difference(now).inDays < 1) {
+    log('logout');
+    log('${refreshTokenExpireAt.difference(now).inDays}');
+    await SecureStorage.clear();
+    isLoggedIn = false;
+    return;
+  }
+  if (now.isAfter(accessTokenExpireAt) ||
+      accessTokenExpireAt.difference(now).inDays < 1) {
+    log('refresh token');
+
+    await AuthRepositoryImpl().refreshToken(refreshToken: refresh_token);
+  }
+  isLoggedIn = true;
 }

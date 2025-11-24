@@ -26,4 +26,5 @@ abstract class AuthRepository {
     required String password,
     required String resetToken,
   });
+  Future<void> refreshToken({required String refreshToken});
 }

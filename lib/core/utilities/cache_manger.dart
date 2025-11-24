@@ -13,7 +13,7 @@ class AuthAwareHttpFileService extends HttpFileService {
   @override
   Future<FileServiceResponse> get(String url,
       {Map<String, String>? headers}) async {
-    final token = await SecureStorage.getToken();
+    final token = await SecureStorage.getAccessToken();
     return super.get(url, headers: {
       ...?headers,
       if (token != null) 'Authorization': 'Bearer $token',

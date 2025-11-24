@@ -38,7 +38,7 @@ class VideoServiceImplementation implements VideoService {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await SecureStorage.getToken();
+          final token = await SecureStorage.getAccessToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }

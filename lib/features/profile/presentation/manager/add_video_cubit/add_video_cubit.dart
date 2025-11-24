@@ -20,7 +20,7 @@ class AddVideoCubit extends Cubit<AddVideoState> {
       required String description,
       String? image}) async {
     emit(AddVideoLoading());
-    String? token = await SecureStorage.getToken();
+    String? token = await SecureStorage.getAccessToken();
     var result = await _profileRepo.addVideo(
         token: token!,
         title: title,
