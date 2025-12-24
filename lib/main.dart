@@ -75,7 +75,7 @@ getTokens() async {
       await SharedPrefHelper.getString(Constants.accessToken);
   String? refresh_token =
       await SharedPrefHelper.getString(Constants.shardRefreshToken);
-  if (access_token == null || refresh_token == null) {
+  if (access_token == null || refresh_token == null || access_token.isEmpty || refresh_token.isEmpty) {
     isLoggedIn = false;
     return;
   }
