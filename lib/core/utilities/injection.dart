@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo_impl.dart';
-import 'package:egtanem_application/features/profile/presentation/manager/add_video_cubit/add_video_cubit.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
@@ -48,7 +47,6 @@ setupDependencies() {
   getIt.registerFactory(() => RegistrationCubit());
   getIt.registerFactory(() => VideoCubit(getIt<VideoRepository>()));
   getIt.registerFactory(() => NavigationCubit());
-  getIt.registerFactory(() => AddVideoCubit(getIt<ProfileRepoImpl>()));
 }
 
 class AuthInterceptor extends Interceptor {

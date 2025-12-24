@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:egtanem_application/core/errors/exceptions.dart';
-import 'package:egtanem_application/features/profile/data/models/my_videos.dart';
+import 'package:egtanem_application/features/profile/data/models/video_model.dart';
 
 abstract class ProfileRepo {
   Future<String?> pickVideo();
@@ -10,8 +10,8 @@ abstract class ProfileRepo {
       required String title,
       required String description,
       required String video,
-      required String? image});
+      String? image});
 
-  Future<Either<AppException, List<MyVideos>>> getMyVideos(
+  Future<Either<AppException, List<VideoModel>>> getMyVideos(
       {required String token});
 }
