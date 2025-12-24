@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class MyVideos extends Equatable {
+class VideoModel extends Equatable {
   final int? id;
   final String? title;
   final String? description;
@@ -13,7 +13,7 @@ class MyVideos extends Equatable {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  const MyVideos({
+  const VideoModel({
     this.id,
     this.title,
     this.description,
@@ -27,12 +27,12 @@ class MyVideos extends Equatable {
     this.updatedAt,
   });
 
-  factory MyVideos.fromJson(Map<String, dynamic> json) => MyVideos(
+  factory VideoModel.fromJson(Map<String, dynamic> json) => VideoModel(
         id: json['id'] as int?,
         title: json['title'] as String?,
         description: json['description'] as String?,
         videoUrl: json['video_url'] as String?,
-        thumbnailUrl: json['thumbnail_url'] as String,
+        thumbnailUrl: json['thumbnail_url'] as String?,
         viewsCount: json['views_count'] as int?,
         likesCount: json['likes_count'] as int?,
         commentsCount: json['comments_count'] as int?,

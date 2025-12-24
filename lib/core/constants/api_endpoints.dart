@@ -5,8 +5,8 @@ class ApiEndpoints {
   static const String login = '$baseUrl/login';
   static const String logout = '$baseUrl/logout';
   static const String videos = '$baseUrl/videos';
-  static String addVideo = '$baseUrl/api/videos/upload';
-  static String myVideos = '$baseUrl/api/videos/mine';
+  static String addVideo = '$baseUrl/videos/upload';
+  static String myVideos = '$baseUrl/videos/mine';
 
   static String videoDetails(int id) => '$baseUrl/videos/$id';
   static String videoComments(int id) => '$baseUrl/videos/$id/comments';

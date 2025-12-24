@@ -3,15 +3,15 @@ import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-class VideoPreviewWidget extends StatefulWidget {
-  const VideoPreviewWidget({super.key, required this.videoPath});
+class VideoView extends StatefulWidget {
+  const VideoView({super.key, required this.videoPath});
   final String videoPath;
 
   @override
-  State<VideoPreviewWidget> createState() => _VideoPreviewWidgetState();
+  State<VideoView> createState() => _VideoViewState();
 }
 
-class _VideoPreviewWidgetState extends State<VideoPreviewWidget> {
+class _VideoViewState extends State<VideoView> {
   late VideoPlayerController _videoController;
   bool isPlay = true;
 

@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/core/errors/exceptions.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
-import 'package:egtanem_application/features/profile/data/models/my_videos.dart';
+import 'package:egtanem_application/features/profile/data/models/video_model.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -15,7 +15,6 @@ class ProfileRepoImpl extends ProfileRepo {
   Future<String?> pickVideo() async {
     final XFile? file =
         await ImagePicker().pickVideo(source: ImageSource.gallery);
-
     return file?.path;
   }
 
@@ -25,7 +24,7 @@ class ProfileRepoImpl extends ProfileRepo {
       required String title,
       required String description,
       required String video,
-      required String? image}) async {
+      String? image}) async {
     try {
       final header = {'Accept': 'application/json', 'Authorization': token};
 
@@ -49,16 +48,16 @@ class ProfileRepoImpl extends ProfileRepo {
   }
 
   @override
-  Future<Either<AppException, List<MyVideos>>> getMyVideos(
+  Future<Either<AppException, List<VideoModel>>> getMyVideos(
       {required String token}) async {
     try {
       final header = {'Accept': 'application/json', 'Authorization': token};
       var response = await _apiService.get(
           endPoint: ApiEndpoints.myVideos, headers: header);
 
-      final List<MyVideos> videos = [];
+      final List<VideoModel> videos = [];
       for (var item in response['data']) {
-        videos.add(item);
+        videos.add(VideoModel.fromJson(item));
       }
       return right(videos);
     } catch (e) {
