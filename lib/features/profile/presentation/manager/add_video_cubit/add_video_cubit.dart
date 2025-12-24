@@ -27,8 +27,9 @@ class AddVideoCubit extends Cubit<AddVideoState> {
         description: description,
         video: videoPath!,
         image: image);
-
-    result.fold((l) => emit(AddVideoFailure(errMess: l.message)),
-        (r) => emit(AddVideoSuccess(succMess: r)));
+    result.fold(
+      (l) => emit(AddVideoFailure(errMess: l.message)),
+      (r) => emit(AddVideoSuccess(succMess: r)),
+    );
   }
 }

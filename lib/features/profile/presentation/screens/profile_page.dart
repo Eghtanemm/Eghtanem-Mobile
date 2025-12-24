@@ -7,7 +7,7 @@ import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/core/utilities/shred_pref.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo_impl.dart';
 import 'package:egtanem_application/features/profile/presentation/manager/add_video_cubit/add_video_cubit.dart';
-import 'package:egtanem_application/features/profile/presentation/manager/my_video_cubit/my_videos_cubit.dart';
+import 'package:egtanem_application/features/profile/presentation/manager/my_videos_cubit/my_videos_cubit.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_page_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,10 +22,10 @@ class ProfilePage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => AddVideoCubit(getIt.get<ProfileRepoImpl>()),
+          create: (context) => AddVideoCubit(getIt<ProfileRepoImpl>()),
         ),
         BlocProvider(
-          create: (context) => MyVideosCubit(getIt.get<ProfileRepoImpl>()),
+          create: (context) => MyVideosCubit(getIt<ProfileRepoImpl>()),
         )
       ],
       child: Scaffold(
@@ -44,7 +44,7 @@ class ProfilePage extends StatelessWidget {
           ),
           actions: [
             IconButton(
-              onPressed: () => context.pushNamed(Routes.otpPage),
+              onPressed: () => context.pushNamed(Routes.editProfilePage),
               icon: SvgPicture.asset(
                 AppImages.profileEditIcon,
                 height: 22.h,

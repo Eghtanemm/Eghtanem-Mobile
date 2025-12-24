@@ -17,13 +17,13 @@ class AddVideoItem extends StatelessWidget {
         onTap: () async {
           final cubit = context.read<AddVideoCubit>();
           await cubit.pickVideo();
-          if (cubit.videoPath == null) return;
+          if (cubit.videoPath == null || !context.mounted) return;
           Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => BlocProvider.value(
                 value: cubit,
-                child: const VideoPreviewPage(),
+                child: VideoPreviewPage(),
               ),
             ),
           );

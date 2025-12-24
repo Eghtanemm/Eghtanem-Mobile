@@ -12,7 +12,7 @@ final class MyVideosInitial extends MyVideosState {}
 final class MyVideosLoading extends MyVideosState {}
 
 final class MyVideosSuccess extends MyVideosState {
-  final List<MyVideos> videos;
+  final List<VideoModel> videos;
   const MyVideosSuccess({required this.videos});
 }
 

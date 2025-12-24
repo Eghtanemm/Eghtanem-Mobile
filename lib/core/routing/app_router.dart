@@ -10,6 +10,7 @@ import 'package:egtanem_application/features/auth/presentation/screens/forgot_pa
 import 'package:egtanem_application/features/auth/presentation/screens/login_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/otp_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/reset_password_page.dart';
+import 'package:egtanem_application/features/hadith/presentation/screens/liked_hadith.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
@@ -81,13 +82,10 @@ class AppRouter {
         );
 
       case Routes.editProfilePage:
-        return createRoute(const EditProfilePage());
+        return createRoute(EditProfilePage());
 
-      // case Routes.videoPreviewPage:
-      //   return createRoute(BlocProvider.value(
-      //     value: getIt<AddVideoCubit>(),
-      //     child: const VideoPreviewPage(),
-      //   ));
+      case Routes.likedHadiths:
+        return createRoute(LikedHadiths());
 
       default:
         return MaterialPageRoute(
