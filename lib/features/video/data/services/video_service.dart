@@ -12,20 +12,20 @@ part 'video_service.g.dart';
 abstract class VideoService {
   factory VideoService(Dio dio) = _VideoService;
 
-  @GET("videos")
+  @GET("/videos")
   Future<List<Video>> getAllVideos();
 
-  @GET("video/{id}")
+  @GET("/video/{id}")
   Future<Video> getOneVideo(@Path("id") int id);
 
-  @POST("videos/{id}/comments")
+  @POST("/videos/{id}/comments")
   @FormUrlEncoded()
   Future<Comment> addComment(
     @Path("id") int videoId,
     @Field("comment") String comment,
   );
 
-  @PATCH("videos/{id}/like")
+  @PATCH("/videos/{id}/like")
   Future<LikeResponse> likeVideo(@Path("id") int videoId);
 }
 

@@ -42,7 +42,7 @@ class ProfileRepoImpl extends ProfileRepo {
 
       return right(response.data['message']);
     } catch (e) {
-      if (e is DioException) return left(AppException(e.message!));
+     // if (e is DioException) return left(AppException(e.message ?? 'there was an error ${e.toString()}' ));
       return left(AppException(e.toString()));
     }
   }

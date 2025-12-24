@@ -29,7 +29,7 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'videos',
+            '/videos',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -58,7 +58,7 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'video/${id}',
+            '/video/${id}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -90,7 +90,7 @@ class _VideoService implements VideoService {
       )
           .compose(
             _dio.options,
-            'videos/${videoId}/comments',
+            '/videos/${videoId}/comments',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -117,7 +117,7 @@ class _VideoService implements VideoService {
       Options(method: 'PATCH', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            'videos/${videoId}/like',
+            '/videos/${videoId}/like',
             queryParameters: queryParameters,
             data: _data,
           )
