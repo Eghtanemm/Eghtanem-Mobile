@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/features/quran/data/models/qra2at_model.dart';
 import 'package:egtanem_application/features/quran/presentation/widgets/surah_container.dart';
@@ -66,8 +68,11 @@ Widget buildListeningTab() {
     future: fetchReciters(),
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
+
         return _buildShimmerLoadingListening();
       } else if (snapshot.hasError) {
+        log("Error: ${snapshot.error}");
+
         return Center(child: Text('Error: ${snapshot.error}'));
       } else {
         List<Reciter> reciters = snapshot.data ?? [];
