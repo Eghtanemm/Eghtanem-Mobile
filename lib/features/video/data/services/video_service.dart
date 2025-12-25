@@ -25,7 +25,7 @@ abstract class VideoService {
     @Field("comment") String comment,
   );
 
-  @PATCH("/videos/{id}/like")
+  @PATCH("/videos/{id}/toggle-like")
   Future<LikeResponse> likeVideo(@Path("id") int videoId);
 }
 

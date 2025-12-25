@@ -137,23 +137,23 @@ class _SurahContainerState extends State<SurahContainer> {
   ];
   @override
   void initState() {
-    if (widget.sura != null && widget.sura!.isNotEmpty) {
-      for (var v = 0; v < surahs.length; v++) {
-        if (surahs[v].name == widget.sura) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => SuraPage(
-                  Page: widget.page ?? 0,
-                  surah: surahs[v].startNumber,
-                ),
-              ),
-            );
-          });
-        }
-      }
-    }
+    // if (widget.sura != null && widget.sura!.isNotEmpty) {
+    //   for (var v = 0; v < surahs.length; v++) {
+    //     if (surahs[v].name == widget.sura) {
+    //       WidgetsBinding.instance.addPostFrameCallback((_) {
+    //         Navigator.push(
+    //           context,
+    //           MaterialPageRoute(
+    //             builder: (context) => SuraPage(
+    //               Page: widget.page ?? 0,
+    //               surah: surahs[v].startNumber,
+    //             ),
+    //           ),
+    //         );
+    //       });
+    //     }
+    //   }
+    // }
     super.initState();
   }
 

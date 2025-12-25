@@ -11,13 +11,12 @@ class SuraPage extends StatelessWidget {
     return SafeArea(
       child: Scaffold(
         backgroundColor: const Color(0xFFFFFFFF),
-        body: Padding(
-          padding: EdgeInsets.only(top: 25.h),
+        body: Center(
           child: PageviewQuran(
             initialPageNumber: surah ?? 1,
-            sp: 1.1.sp,
-            h: 1.h,
-            fontSize: 150.sp,
+            sp: 1.25,
+            h: 1,
+            fontSize: 20.sp,
             textColor: Colors.black,
             onLongPress: (surah, verse) {
               print("Long Pressed on verse $surah:$verse");
