@@ -20,12 +20,12 @@ class _VideoService implements VideoService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<List<Video>> getAllVideos() async {
+  Future<VideosResponse> getAllVideos() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<Video>>(
+    final _options = _setStreamType<VideosResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -35,12 +35,10 @@ class _VideoService implements VideoService {
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<Video> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late VideosResponse _value;
     try {
-      _value = _result.data!
-          .map((dynamic i) => Video.fromJson(i as Map<String, dynamic>))
-          .toList();
+      _value = VideosResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -58,7 +56,7 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/video/${id}',
+            '/video/${id}/stream',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -117,7 +115,7 @@ class _VideoService implements VideoService {
       Options(method: 'PATCH', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos/${videoId}/like',
+            '/videos/${videoId}/toggle-like',
             queryParameters: queryParameters,
             data: _data,
           )

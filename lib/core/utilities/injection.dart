@@ -19,6 +19,7 @@ final GetIt getIt = GetIt.instance;
 setupDependencies() {
   // Dio with interceptors
   final dio = Dio()
+    ..interceptors.add(AuthInterceptor()) // Add auth interceptor FIRST
     ..interceptors.add(PrettyDioLogger(
       request: true,
       requestHeader: true,
@@ -28,8 +29,7 @@ setupDependencies() {
       error: true,
       compact: true,
       maxWidth: 90,
-    ))
-    ..interceptors.add(AuthInterceptor()); // Keep authentication interceptor
+    ));
 
   // Services
   getIt.registerSingleton<AuthService>(AuthService(dio));
@@ -56,6 +56,7 @@ class AuthInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     final token = await SecureStorage.getAccessToken();
+    options.headers['Accept'] = 'application/json';
     if (token != null) {
       options.headers['Authorization'] = 'Bearer $token';
     }

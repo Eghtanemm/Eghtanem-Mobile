@@ -1,9 +1,11 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
-import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/home/data/models/like_response.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
+import 'package:egtanem_application/features/video/data/models/videos_response.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'video_service.g.dart';
@@ -13,9 +15,9 @@ abstract class VideoService {
   factory VideoService(Dio dio) = _VideoService;
 
   @GET("/videos")
-  Future<List<Video>> getAllVideos();
+  Future<VideosResponse> getAllVideos();
 
-  @GET("/video/{id}")
+  @GET("/video/{id}/stream")
   Future<Video> getOneVideo(@Path("id") int id);
 
   @POST("/videos/{id}/comments")
@@ -33,29 +35,18 @@ class VideoServiceImplementation implements VideoService {
   final Dio dio;
   late final VideoService _videoService;
 
-  VideoServiceImplementation() : dio = Dio() {
-    // Add auth interceptor
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final token = await SecureStorage.getAccessToken();
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-          return handler.next(options);
-        },
-      ),
-    );
+  VideoServiceImplementation(this.dio) {
     _videoService = _VideoService(dio); // Initialize the actual service
   }
 
   @override
-  Future<List<Video>> getAllVideos() {
+  Future<VideosResponse> getAllVideos() {
     return _videoService.getAllVideos();
   }
 
   @override
   Future<Video> getOneVideo(int id) {
+    log('getOneVideo called with id: $id');
     return _videoService.getOneVideo(id);
   }
 

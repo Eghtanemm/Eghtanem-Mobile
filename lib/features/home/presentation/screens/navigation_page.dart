@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
@@ -106,11 +108,13 @@ class ShortsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<VideoCubit, VideoState>(
       builder: (context, state) {
+        log('state: $state');
         if (state is VideoInitial) {
           context.read<VideoCubit>().loadVideos();
           return const CustomLoadingIndicator();
         }
         return switch (state) {
+        
           VideoLoading() => const CustomLoadingIndicator(),
           VideoError(message: final message) => _ErrorDisplay(message: message),
           VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
@@ -155,9 +159,9 @@ class _VideoContent extends StatelessWidget {
     for (var i = 1; i <= 2; i++) {
       final nextIndex = currentIndex + i;
       if (nextIndex < videos.length) {
-        final videoUrl = videos[nextIndex].videoUrl;
-        if (videoUrl?.isNotEmpty ?? false) {
-          customVideoCacheManager.downloadFile(videoUrl!);
+        final videoUrl = videos[nextIndex].id.toString();
+        if (videoUrl.isNotEmpty) {
+          customVideoCacheManager.downloadFile(videoUrl);
         }
       }
     }
