@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
@@ -36,8 +37,9 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
   // Update _initializeVideo method
   Future<void> _initializeVideo() async {
     try {
+      log(widget.video.id.toString());
       final videoFile = await customVideoCacheManager
-          .getSingleFile(widget.video.videoUrl ?? '');
+          .getSingleFile(widget.video.id.toString());
 
       _videoController = VideoPlayerController.file(videoFile);
 
@@ -98,7 +100,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
             if (!_isPlaying) const _PlayButton(),
             _InteractionPanel(
               video: widget.video,
-              onLike: () => widget.video.likesCount++,
+              onLike: () => widget.video.engagementOverview!.likes++,
             ),
             _VideoCaption(caption: widget.video.description ?? ''),
           ],
@@ -184,13 +186,13 @@ class _InteractionPanel extends StatelessWidget {
         children: [
           _InteractionButton(
             icon: AppImages.likeOffIcon,
-            count: video.likesCount,
+            count: video.engagementOverview?.likes ?? 0,
             onPressed: onLike,
           ),
           SizedBox(height: 16.h),
           _InteractionButton(
             icon: AppImages.comment,
-            count: video.comments.length,
+            count: video.engagementOverview?.comments ?? 0,
             onPressed: () => _showComments(context),
           ),
           SizedBox(height: 16.h),
@@ -210,7 +212,8 @@ class _InteractionPanel extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => CommentBottomSheet(
         videoId: video.id?.toString() ?? '0', // Convert to String
-        comments: List<Comment>.from(video.comments),
+        comments:
+            List<Comment>.from(video.comment == null ? [] : [video.comment]),
       ),
     );
   }

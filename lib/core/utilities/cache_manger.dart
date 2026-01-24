@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
@@ -14,7 +16,7 @@ class AuthAwareHttpFileService extends HttpFileService {
   Future<FileServiceResponse> get(String url,
       {Map<String, String>? headers}) async {
     final token = await SecureStorage.getAccessToken();
-    return super.get(url, headers: {
+    return super.get('http://185.177.73.30/api/videos/$url/stream', headers: {
       ...?headers,
       if (token != null) 'Authorization': 'Bearer $token',
     });

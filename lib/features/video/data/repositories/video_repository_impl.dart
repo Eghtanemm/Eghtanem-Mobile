@@ -1,3 +1,7 @@
+import 'dart:developer';
+
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import '../../../home/data/models/comment_model.dart';
@@ -14,7 +18,8 @@ class VideoRepositoryImpl implements VideoRepository {
   @override
   Future<List<Video>> getAllVideos() async {
     try {
-      return await _videoService.getAllVideos();
+      final response = await _videoService.getAllVideos();
+      return response.data;
     } on DioException catch (e) {
       _handleDioError(e);
       rethrow;
@@ -24,6 +29,7 @@ class VideoRepositoryImpl implements VideoRepository {
   @override
   Future<Video> getOneVideo(int id) async {
     try {
+      log('getOneVideo called with id: $id');
       return await _videoService.getOneVideo(id);
     } on DioException catch (e) {
       _handleDioError(e);

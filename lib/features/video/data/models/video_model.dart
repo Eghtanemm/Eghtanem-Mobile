@@ -1,5 +1,4 @@
 import 'package:json_annotation/json_annotation.dart';
-import '../../../home/data/models/comment_model.dart';
 
 part 'video_model.g.dart';
 
@@ -9,16 +8,17 @@ class Video {
   final String? title;
   final String? description;
 
-  @JsonKey(name: 'video')
+  @JsonKey(name: 'video_url')
   final String? videoUrl;
 
-  @JsonKey(name: 'thumbnail')
+  @JsonKey(name: 'thumbnail_url')
   final String? thumbnailUrl;
 
-  @JsonKey(name: 'likes_count')
-  int likesCount;
+  @JsonKey(name: 'engagement_overview')
+  final EngagementOverview? engagementOverview;
 
-  final List<Comment> comments;
+  @JsonKey(name: 'last_comment')
+  final String? comment;
 
   Video({
     this.id,
@@ -26,8 +26,8 @@ class Video {
     this.description,
     this.videoUrl,
     this.thumbnailUrl,
-    this.likesCount = 0,
-    this.comments = const [],
+    this.engagementOverview,
+    this.comment,
   });
 
   factory Video.fromJson(Map<String, dynamic> json) => _$VideoFromJson(json);
@@ -39,8 +39,8 @@ class Video {
     String? description,
     String? videoUrl,
     String? thumbnailUrl,
-    int? likesCount,
-    List<Comment>? comments,
+   int? likes, 
+    String? comment,
   }) {
     return Video(
       id: id ?? this.id,
@@ -48,31 +48,45 @@ class Video {
       description: description ?? this.description,
       videoUrl: videoUrl ?? this.videoUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      likesCount: likesCount ?? this.likesCount,
-      comments: comments ?? this.comments,
+      comment: comment ?? this.comment,
+      engagementOverview: engagementOverview?.copyWith(
+        likes: likes ?? engagementOverview?.likes,
+      ),
     );
   }
 }
+@JsonSerializable()
+class EngagementOverview {
+   int likes;
+  final int comments;
+  final int views;
 
-// If you want to keep the extension separate (optional)
-extension VideoCopyWithExtension on Video {
-  Video copyWithExtension({
-    int? id,
-    String? title,
-    String? description,
-    String? videoUrl,
-    String? thumbnailUrl,
-    int? likesCount,
-    List<Comment>? comments,
+  @JsonKey(name: 'ranking_score')
+  final double rankingScore;
+
+  EngagementOverview({
+    this.likes = 0,
+    this.comments = 0,
+    this.views = 0,
+    this.rankingScore = 0.0,
+  });
+
+  factory EngagementOverview.fromJson(Map<String, dynamic> json) =>
+      _$EngagementOverviewFromJson(json);
+
+  Map<String, dynamic> toJson() => _$EngagementOverviewToJson(this);
+
+  EngagementOverview copyWith({
+    int? likes,
+    int? comments,
+    int? views,
+    double? rankingScore,
   }) {
-    return Video(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      description: description ?? this.description,
-      videoUrl: videoUrl ?? this.videoUrl,
-      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      likesCount: likesCount ?? this.likesCount,
+    return EngagementOverview(
+      likes: likes ?? this.likes,
       comments: comments ?? this.comments,
+      views: views ?? this.views,
+      rankingScore: rankingScore ?? this.rankingScore,
     );
   }
 }

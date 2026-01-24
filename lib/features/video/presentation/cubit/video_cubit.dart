@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +17,7 @@ class VideoCubit extends Cubit<VideoState> {
       final videos = await _repository.getAllVideos();
       emit(VideoLoaded(videos));
     } catch (e) {
+      log(e.toString());
       emit(VideoError(e.toString()));
     }
   }
@@ -26,8 +29,9 @@ class VideoCubit extends Cubit<VideoState> {
       if (state is VideoLoaded) {
         final updatedVideos = (state as VideoLoaded)
             .videos
-            .map((v) =>
-                v.id == videoId ? v.copyWith(likesCount: v.likesCount + 1) : v)
+            .map((v) => v.id == videoId
+                ? v.copyWith(likes: v.engagementOverview!.likes + 1)
+                : v)
             .toList();
         emit(VideoLoaded(updatedVideos));
       }
