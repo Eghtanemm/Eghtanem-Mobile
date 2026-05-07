@@ -1,0 +1,432 @@
+import 'package:egtanem_application/core/theme/app_fonts.dart';
+import 'package:egtanem_application/features/home/data/models/comment_model.dart';
+import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+
+/// Temporary id for optimistic comments before the server responds.
+const int _kOptimisticCommentId = -1;
+
+String _avatarInitial(String? userName) {
+  if (userName == null || userName.isEmpty) return '?';
+  return String.fromCharCode(userName.runes.first);
+}
+
+/// Short relative time in Arabic (no intl dependency).
+String? _formatCommentTime(DateTime? at) {
+  if (at == null) return null;
+  final d = DateTime.now().difference(at);
+  if (d.isNegative) return 'الآن';
+  if (d.inSeconds < 60) return 'الآن';
+  if (d.inMinutes < 60) return 'منذ ${d.inMinutes} د';
+  if (d.inHours < 24) return 'منذ ${d.inHours} س';
+  if (d.inDays < 7) return 'منذ ${d.inDays} ي';
+  return 'منذ ${(d.inDays / 7).floor()} أ';
+}
+
+class CommentsScreen extends StatefulWidget {
+  final int videoId;
+  final List<Comment> initialComments;
+
+  const CommentsScreen({
+    super.key,
+    required this.videoId,
+    this.initialComments = const [],
+  });
+
+  @override
+  State<CommentsScreen> createState() => _CommentsScreenState();
+}
+
+class _CommentsScreenState extends State<CommentsScreen> {
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+  late final ScrollController _scrollController;
+  late List<Comment> _comments;
+  bool _isLoadingComments = true;
+  bool _isSubmitting = false;
+  String? _loadError;
+
+  bool get _canSend => _controller.text.trim().isNotEmpty && !_isSubmitting;
+
+  @override
+  void initState() {
+    super.initState();
+    _comments = List<Comment>.from(widget.initialComments);
+    _controller = TextEditingController();
+    _focusNode = FocusNode();
+    _scrollController = ScrollController();
+    _controller.addListener(() => setState(() {}));
+    _loadComments();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  Future<void> _loadComments({bool showLoading = true}) async {
+    if (showLoading) {
+      setState(() {
+        _isLoadingComments = true;
+        _loadError = null;
+      });
+    }
+
+    try {
+      final comments = await context.read<VideoCubit>().getComments(
+            widget.videoId,
+          );
+      if (!mounted) return;
+      setState(() {
+        _comments = comments;
+        _isLoadingComments = false;
+        _loadError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingComments = false;
+        _loadError = e.toString();
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty || _isSubmitting) return;
+
+    final optimistic = Comment(
+      id: _kOptimisticCommentId,
+      content: text,
+      createdAt: DateTime.now(),
+      user: CommentUser(name: 'أنت'),
+    );
+
+    setState(() {
+      _comments = [..._comments, optimistic];
+      _controller.clear();
+      _isSubmitting = true;
+    });
+    _scrollToBottom();
+
+    try {
+      final created = await context.read<VideoCubit>().addComment(
+            widget.videoId,
+            text,
+          );
+      if (!mounted) return;
+      setState(() {
+        _comments = _comments
+            .map((c) => c.id == _kOptimisticCommentId && c.content == text
+                ? created
+                : c)
+            .toList();
+      });
+      await _loadComments(showLoading: false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _comments = _comments
+            .where((c) => !(c.id == _kOptimisticCommentId && c.content == text))
+            .toList();
+        _controller.text = text;
+        _controller.selection = TextSelection.collapsed(
+          offset: _controller.text.length,
+        );
+        _isSubmitting = false;
+      });
+      _showErrorSnackBar(text);
+      return;
+    }
+
+    if (mounted) {
+      setState(() => _isSubmitting = false);
+      _focusNode.requestFocus();
+    }
+  }
+
+  void _showErrorSnackBar(String failedText) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Text(
+            'تعذّر إرسال التعليق. تحقق من الاتصال وحاول مرة أخرى.',
+            style: AppTextStyles.white14s400w,
+          ),
+        ),
+        backgroundColor: Colors.red.shade800,
+        action: SnackBarAction(
+          label: 'إعادة المحاولة',
+          textColor: Colors.white,
+          onPressed: () {
+            _controller.text = failedText;
+            _controller.selection = TextSelection.collapsed(
+              offset: _controller.text.length,
+            );
+            setState(() {});
+            _submit();
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: AnimatedPadding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        duration: const Duration(milliseconds: 100),
+        child: FractionallySizedBox(
+          heightFactor: 0.6,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            decoration: const BoxDecoration(
+              color: AppColors.primary1,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 36.w,
+                  height: 4.h,
+                  margin: EdgeInsets.only(bottom: 8.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Row(
+                    children: [
+                      Text('تعليقات', style: AppTextStyles.white16s4w),
+                      SizedBox(width: 8.w),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white12,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${_comments.length}',
+                          style: AppTextStyles.white12s400w,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Expanded(
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: _buildCommentsContent(),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                _buildCommentInputField(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCommentsContent() {
+    if (_isLoadingComments) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: Colors.white,
+          strokeWidth: 2,
+        ),
+      );
+    }
+
+    if (_loadError != null && _comments.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'تعذّر تحميل التعليقات',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.white14s400w.copyWith(
+                  color: Colors.white70,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextButton(
+                onPressed: _loadComments,
+                child: Text(
+                  'إعادة المحاولة',
+                  style: AppTextStyles.white14s400w,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_comments.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.w),
+          child: Text(
+            'لا توجد تعليقات بعد.\nكن أول من يعلّق',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.white14s400w.copyWith(
+              color: Colors.white70,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      controller: _scrollController,
+      itemCount: _comments.length,
+      itemBuilder: (context, index) {
+        final c = _comments[index];
+        final timeLabel = _formatCommentTime(c.createdAt);
+        return ListTile(
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 4.w,
+            vertical: 2.h,
+          ),
+          leading: CircleAvatar(
+            radius: 18.r,
+            backgroundColor: AppColors.primary0.withValues(alpha: 0.35),
+            child: Text(
+              _avatarInitial(c.user?.name),
+              style: AppTextStyles.white12s400w,
+            ),
+          ),
+          title: Text(
+            c.user?.name ?? 'مستخدم',
+            style: AppTextStyles.white12s400w.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          subtitle: Padding(
+            padding: EdgeInsets.only(top: 4.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (timeLabel != null)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 4.h),
+                    child: Text(
+                      timeLabel,
+                      style: AppTextStyles.white10s400w.copyWith(
+                        color: Colors.white54,
+                      ),
+                    ),
+                  ),
+                Text(
+                  c.content ?? '',
+                  style: AppTextStyles.white14s400w,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCommentInputField() {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: TextFormField(
+        controller: _controller,
+        focusNode: _focusNode,
+        enabled: !_isSubmitting,
+        textDirection: TextDirection.rtl,
+        minLines: 1,
+        maxLines: 4,
+        textInputAction: TextInputAction.send,
+        style: AppTextStyles.white14s400w.copyWith(
+          fontFamily: AppFonts.almarai,
+        ),
+        onFieldSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          hintText: 'أضف تعليق ... ',
+          hintStyle: TextStyle(
+            color: Colors.white70,
+            fontFamily: AppFonts.almarai,
+            fontSize: 14.sp,
+          ),
+          filled: true,
+          fillColor: const Color.fromARGB(255, 74, 74, 74),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.0),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: EdgeInsets.symmetric(
+            vertical: 10.h,
+            horizontal: 10.w,
+          ),
+          suffixIcon: Padding(
+            padding: EdgeInsetsDirectional.only(end: 4.w),
+            child: _isSubmitting
+                ? Center(
+                    child: SizedBox(
+                      width: 22.w,
+                      height: 22.h,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    ),
+                  )
+                : IconButton(
+                    onPressed: _canSend ? _submit : null,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.primary0,
+                      disabledBackgroundColor: Colors.white24,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.all(8.r),
+                    ),
+                    icon: Icon(Icons.send_rounded, size: 20.sp),
+                  ),
+          ),
+          suffixIconConstraints: BoxConstraints(
+            minWidth: 44.w,
+            minHeight: 44.h,
+          ),
+        ),
+      ),
+    );
+  }
+}

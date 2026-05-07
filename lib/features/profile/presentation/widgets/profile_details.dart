@@ -26,26 +26,26 @@ class ProfileDetails extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                'تتابع : 300',
-                style: AppTextStyles.white14s400w,
-              ),
-            ),
-            SizedBox(width: 20),
-            TextButton(
-              onPressed: () {},
-              child: Text(
-                'المتابعين : 500',
-                style: AppTextStyles.white14s400w,
-              ),
-            ),
-          ],
-        ),
+        // Row(
+        //   mainAxisAlignment: MainAxisAlignment.center,
+        //   children: [
+        //     TextButton(
+        //       onPressed: () {},
+        //       child: Text(
+        //         'تتابع : 300',
+        //         style: AppTextStyles.white14s400w,
+        //       ),
+        //     ),
+        //     SizedBox(width: 20),
+        //     TextButton(
+        //       onPressed: () {},
+        //       child: Text(
+        //         'المتابعين : 500',
+        //         style: AppTextStyles.white14s400w,
+        //       ),
+        //     ),
+        //   ],
+        // ),
       ],
     );
   }

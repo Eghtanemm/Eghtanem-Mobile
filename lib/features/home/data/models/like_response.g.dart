@@ -7,12 +7,10 @@ part of 'like_response.dart';
 // **************************************************************************
 
 LikeResponse _$LikeResponseFromJson(Map<String, dynamic> json) => LikeResponse(
-      id: (json['id'] as num?)?.toInt(),
-      likesCount: (json['likes_count'] as num).toInt(),
+      liked: json['liked'] as bool,
     );
 
 Map<String, dynamic> _$LikeResponseToJson(LikeResponse instance) =>
     <String, dynamic>{
-      'id': instance.id,
-      'likes_count': instance.likesCount,
+      'liked': instance.liked,
     };

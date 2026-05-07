@@ -4,15 +4,13 @@ part 'like_response.g.dart';
 
 @JsonSerializable()
 class LikeResponse {
-  final int? id;
 
   // The JSON key "likes_count" is mapped to "likesCount"
-  @JsonKey(name: 'likes_count')
-  final int likesCount;
+  @JsonKey(name: 'liked')
+  final bool liked;
 
   LikeResponse({
-    this.id,
-    required this.likesCount,
+    required this.liked,
   });
 
   factory LikeResponse.fromJson(Map<String, dynamic> json) =>

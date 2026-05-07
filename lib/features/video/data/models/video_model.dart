@@ -1,8 +1,9 @@
+import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'video_model.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(explicitToJson: true)
 class Video {
   final int? id;
   final String? title;
@@ -18,7 +19,9 @@ class Video {
   final EngagementOverview? engagementOverview;
 
   @JsonKey(name: 'last_comment')
-  final String? comment;
+  final Comment? lastComment;
+  @JsonKey(name: 'is_liked_by_viewer')
+  final bool? isLikedByViewer;
 
   Video({
     this.id,
@@ -27,7 +30,8 @@ class Video {
     this.videoUrl,
     this.thumbnailUrl,
     this.engagementOverview,
-    this.comment,
+    this.lastComment,
+    this.isLikedByViewer,
   });
 
   factory Video.fromJson(Map<String, dynamic> json) => _$VideoFromJson(json);
@@ -39,25 +43,43 @@ class Video {
     String? description,
     String? videoUrl,
     String? thumbnailUrl,
-   int? likes, 
-    String? comment,
+    int? likes,
+    int? comments,
+    bool? isLikedByViewer,
+    Comment? lastComment,
   }) {
+    final eo = engagementOverview;
+    final EngagementOverview? newEo;
+    if (eo != null) {
+      newEo = eo.copyWith(
+        likes: likes ?? eo.likes,
+        comments: comments ?? eo.comments,
+      );
+    } else if (likes != null || comments != null) {
+      newEo = EngagementOverview(
+        likes: likes ?? 0,
+        comments: comments ?? 0,
+      );
+    } else {
+      newEo = eo;
+    }
+
     return Video(
       id: id ?? this.id,
       title: title ?? this.title,
       description: description ?? this.description,
       videoUrl: videoUrl ?? this.videoUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      comment: comment ?? this.comment,
-      engagementOverview: engagementOverview?.copyWith(
-        likes: likes ?? engagementOverview?.likes,
-      ),
+      lastComment: lastComment ?? this.lastComment,
+      isLikedByViewer: isLikedByViewer ?? this.isLikedByViewer,
+      engagementOverview: newEo,
     );
   }
 }
+
 @JsonSerializable()
 class EngagementOverview {
-   int likes;
+  int likes;
   final int comments;
   final int views;
 
