@@ -7,6 +7,8 @@ abstract class VideoRepository {
 
   Future<Video> getOneVideo(int id);
 
+  Future<List<Comment>> getComments(int videoId);
+
   Future<Comment> addComment({required int videoId, required String comment});
 
   Future<LikeResponse> likeVideo(int videoId);

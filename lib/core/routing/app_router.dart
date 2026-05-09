@@ -88,14 +88,16 @@ class AppRouter {
         return createRoute(LikedHadiths());
 
       default:
-        return MaterialPageRoute(
-          builder: (_) => Scaffold(
-            body: Center(
-              child: Text(
-                  'No route defined for ${settings.name} it will be null in deployment '),
-            ),
-          ),
-        );
+              return createRoute(const FirstPage());
+
+        // return MaterialPageRoute(
+        //   builder: (_) => Scaffold(
+        //     body: Center(
+        //       child: Text(
+        //           'No route defined for ${settings.name} it will be null in deployment '),
+        //     ),
+        //   ),
+        // );
     }
   }
 }

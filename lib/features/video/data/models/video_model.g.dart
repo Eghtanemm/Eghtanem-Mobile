@@ -16,7 +16,10 @@ Video _$VideoFromJson(Map<String, dynamic> json) => Video(
           ? null
           : EngagementOverview.fromJson(
               json['engagement_overview'] as Map<String, dynamic>),
-      comment: json['last_comment'] as String?,
+      lastComment: json['last_comment'] == null
+          ? null
+          : Comment.fromJson(json['last_comment'] as Map<String, dynamic>),
+      isLikedByViewer: json['is_liked_by_viewer'] as bool?,
     );
 
 Map<String, dynamic> _$VideoToJson(Video instance) => <String, dynamic>{
@@ -25,8 +28,9 @@ Map<String, dynamic> _$VideoToJson(Video instance) => <String, dynamic>{
       'description': instance.description,
       'video_url': instance.videoUrl,
       'thumbnail_url': instance.thumbnailUrl,
-      'engagement_overview': instance.engagementOverview,
-      'last_comment': instance.comment,
+      'engagement_overview': instance.engagementOverview?.toJson(),
+      'last_comment': instance.lastComment?.toJson(),
+      'is_liked_by_viewer': instance.isLikedByViewer,
     };
 
 EngagementOverview _$EngagementOverviewFromJson(Map<String, dynamic> json) =>

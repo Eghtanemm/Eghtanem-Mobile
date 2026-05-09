@@ -1,17 +1,20 @@
 import 'dart:developer';
+import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
 import 'package:egtanem_application/features/home/presentation/widgets/icon_text_button.dart';
+import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
+import 'package:egtanem_application/features/video/presentation/widgets/comment_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../home/presentation/widgets/comment_bottom_sheet.dart';
 
 class VideoPlayerCard extends StatefulWidget {
   final Video video;
@@ -100,7 +103,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
             if (!_isPlaying) const _PlayButton(),
             _InteractionPanel(
               video: widget.video,
-              onLike: () => widget.video.engagementOverview!.likes++,
             ),
             _VideoCaption(caption: widget.video.description ?? ''),
           ],
@@ -170,24 +172,27 @@ class _PlayButton extends StatelessWidget {
 
 class _InteractionPanel extends StatelessWidget {
   final Video video;
-  final VoidCallback onLike;
 
-  const _InteractionPanel({
-    required this.video,
-    required this.onLike,
-  });
+  const _InteractionPanel({required this.video});
 
   @override
   Widget build(BuildContext context) {
+    final liked = video.isLikedByViewer == true;
+    final canToggle = video.id != null;
+
     return Positioned(
       left: 16.w,
       bottom: 80.h,
       child: Column(
         children: [
           _InteractionButton(
-            icon: AppImages.likeOffIcon,
+            icon:  AppImages.likeOffIcon  ,
             count: video.engagementOverview?.likes ?? 0,
-            onPressed: onLike,
+            onPressed: canToggle
+                ? () => context.read<VideoCubit>().likeVideo(video.id!)
+                : null,
+            iconColor: liked ? AppColors.primary0:null  ,
+            labelColor: liked ? AppColors.primary0 : null,
           ),
           SizedBox(height: 16.h),
           _InteractionButton(
@@ -206,14 +211,22 @@ class _InteractionPanel extends StatelessWidget {
   }
 
   void _showComments(BuildContext context) {
+    final id = video.id;
+    if (id == null) return;
+
+    final cubit = context.read<VideoCubit>();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => CommentBottomSheet(
-        videoId: video.id?.toString() ?? '0', // Convert to String
-        comments:
-            List<Comment>.from(video.comment == null ? [] : [video.comment]),
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: CommentsScreen(
+          videoId: id,
+          initialComments: video.lastComment != null
+              ? <Comment>[video.lastComment!]
+              : const <Comment>[],
+        ),
       ),
     );
   }
@@ -224,12 +237,16 @@ class _InteractionButton extends StatelessWidget {
   final String? label;
   final int? count;
   final VoidCallback? onPressed;
+  final Color? iconColor;
+  final Color? labelColor;
 
   const _InteractionButton({
     required this.icon,
     this.label,
     this.count,
     this.onPressed,
+    this.iconColor,
+    this.labelColor,
   });
 
   @override
@@ -238,6 +255,8 @@ class _InteractionButton extends StatelessWidget {
       iconPath: icon,
       label: label ?? _formatCount(count ?? 0),
       onTap: onPressed,
+      iconColor: iconColor,
+      labelColor: labelColor,
     );
   }
 
