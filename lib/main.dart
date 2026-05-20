@@ -58,6 +58,11 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           themeMode: ThemeMode.dark,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) {
+            return SafeArea(
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           initialRoute: isLoggedIn
               ? Routes.navigationBarView
               : isOnBoardingCompleted
@@ -75,7 +80,10 @@ getTokens() async {
       await SharedPrefHelper.getString(Constants.accessToken);
   String? refresh_token =
       await SharedPrefHelper.getString(Constants.shardRefreshToken);
-  if (access_token == null || refresh_token == null || access_token.isEmpty || refresh_token.isEmpty) {
+  if (access_token == null ||
+      refresh_token == null ||
+      access_token.isEmpty ||
+      refresh_token.isEmpty) {
     isLoggedIn = false;
     return;
   }
