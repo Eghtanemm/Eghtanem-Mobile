@@ -1,6 +1,8 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/widgets/search_input.dart';
 import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_state.dart';
@@ -17,10 +19,19 @@ class LikedHadiths extends StatefulWidget {
 }
 
 class _LikedHadithsState extends State<LikedHadiths> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
     context.read<HadithCubit>().loadAllHadithsForLikedScreen();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -78,6 +89,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
           final likedHadiths = state.hadithList
               .where((h) => state.likedHadithList.contains(h.id))
               .toList();
+          final filteredHadiths = _filterHadiths(likedHadiths);
 
           if (likedHadiths.isEmpty) {
             return Center(
@@ -90,9 +102,26 @@ class _LikedHadithsState extends State<LikedHadiths> {
 
           return ListView.builder(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 130.h),
-            itemCount: likedHadiths.length,
+            itemCount: filteredHadiths.isEmpty ? 2 : filteredHadiths.length + 1,
             itemBuilder: (context, index) {
-              final hadith = likedHadiths[index];
+              if (index == 0) {
+                return Padding(
+                  padding: EdgeInsets.only(bottom: 12.h),
+                  child: SearchInput(
+                    controller: _searchController,
+                    hintText: 'ابحث في المفضلة',
+                    onChanged: (value) {
+                      setState(() => _searchQuery = value);
+                    },
+                  ),
+                );
+              }
+
+              if (filteredHadiths.isEmpty) {
+                return _buildEmptySearchResult();
+              }
+
+              final hadith = filteredHadiths[index - 1];
               return _buildHadithCard(
                 hadith,
                 state.likedHadithList.contains(hadith.id),
@@ -105,6 +134,36 @@ class _LikedHadithsState extends State<LikedHadiths> {
           child: CircularProgressIndicator(),
         );
       },
+    );
+  }
+
+  List<HadithModel> _filterHadiths(List<HadithModel> hadiths) {
+    final query = normalizeSearchText(_searchQuery);
+    if (query.isEmpty) {
+      return hadiths;
+    }
+
+    return hadiths.where((hadith) {
+      final arabic = normalizeSearchText(hadith.arabic);
+      final english = normalizeSearchText(hadith.english.text);
+      final narrator = normalizeSearchText(hadith.english.narrator);
+      final idInBook = hadith.idInBook.toString();
+      return arabic.contains(query) ||
+          english.contains(query) ||
+          narrator.contains(query) ||
+          idInBook.contains(query);
+    }).toList();
+  }
+
+  Widget _buildEmptySearchResult() {
+    return Padding(
+      padding: EdgeInsets.only(top: 80.h),
+      child: Center(
+        child: Text(
+          'لا توجد نتائج مطابقة',
+          style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+        ),
+      ),
     );
   }
 

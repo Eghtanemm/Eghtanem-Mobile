@@ -1,5 +1,7 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/widgets/search_input.dart';
 import 'package:egtanem_application/features/azkar/data/models/azkar_json.dart';
 import 'package:egtanem_application/features/azkar/presentation/manager/azkar_cubit/azkar_cubit.dart';
 import 'package:egtanem_application/features/azkar/presentation/manager/azkar_cubit/azkar_state.dart';
@@ -9,8 +11,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
-class AzkarList extends StatelessWidget {
+class AzkarList extends StatefulWidget {
   const AzkarList({super.key});
+
+  @override
+  State<AzkarList> createState() => _AzkarListState();
+}
+
+class _AzkarListState extends State<AzkarList> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +47,30 @@ class AzkarList extends StatelessWidget {
   }
 
   Widget _buildCategoryList(List<Category> categories) {
+    final filteredCategories = _filterCategories(categories);
+
     return ListView.builder(
       padding: EdgeInsets.only(top: 8.h),
-      itemCount: categories.length,
+      itemCount: filteredCategories.isEmpty ? 2 : filteredCategories.length + 1,
       itemBuilder: (context, index) {
-        final category = categories[index];
+        if (index == 0) {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            child: SearchInput(
+              controller: _searchController,
+              hintText: 'ابحث في الاذكار',
+              onChanged: (value) {
+                setState(() => _searchQuery = value);
+              },
+            ),
+          );
+        }
+
+        if (filteredCategories.isEmpty) {
+          return _buildEmptySearchResult();
+        }
+
+        final category = filteredCategories[index - 1];
         return Card(
           color: AppColors.primary2,
           margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -59,6 +94,33 @@ class AzkarList extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  List<Category> _filterCategories(List<Category> categories) {
+    final query = normalizeSearchText(_searchQuery);
+    if (query.isEmpty) {
+      return categories;
+    }
+
+    return categories.where((category) {
+      final title = normalizeSearchText(category.category);
+      final hasMatchingZikr = category.array.any(
+        (item) => normalizeSearchText(item.text).contains(query),
+      );
+      return title.contains(query) || hasMatchingZikr;
+    }).toList();
+  }
+
+  Widget _buildEmptySearchResult() {
+    return Padding(
+      padding: EdgeInsets.only(top: 80.h),
+      child: Center(
+        child: Text(
+          'لا توجد نتائج مطابقة',
+          style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+        ),
+      ),
     );
   }
 
