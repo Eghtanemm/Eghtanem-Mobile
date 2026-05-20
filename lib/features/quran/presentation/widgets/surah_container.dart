@@ -195,7 +195,6 @@ class _SurahContainerState extends State<SurahContainer> {
                 surah.name,
                 style: AppTextStyles.white22sbold.copyWith(
                   color: Colors.white,
-                  fontFamily: 'hafs',
                 ),
               ),
               trailing: Icon(
