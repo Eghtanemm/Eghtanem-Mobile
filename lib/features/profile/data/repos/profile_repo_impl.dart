@@ -26,7 +26,10 @@ class ProfileRepoImpl extends ProfileRepo {
       required String video,
       String? image}) async {
     try {
-      final header = {'Accept': 'application/json', 'Authorization': token};
+      final header = {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token'
+      };
 
       FormData formData = FormData.fromMap({
         "title": title,
@@ -42,7 +45,7 @@ class ProfileRepoImpl extends ProfileRepo {
 
       return right(response.data['message']);
     } catch (e) {
-     // if (e is DioException) return left(AppException(e.message ?? 'there was an error ${e.toString()}' ));
+      if (e is DioException) return left(AppException(_messageFromDio(e)));
       return left(AppException(e.toString()));
     }
   }
@@ -51,7 +54,10 @@ class ProfileRepoImpl extends ProfileRepo {
   Future<Either<AppException, List<VideoModel>>> getMyVideos(
       {required String token}) async {
     try {
-      final header = {'Accept': 'application/json', 'Authorization': token};
+      final header = {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token'
+      };
       var response = await _apiService.get(
           endPoint: ApiEndpoints.myVideos, headers: header);
 
@@ -61,8 +67,17 @@ class ProfileRepoImpl extends ProfileRepo {
       }
       return right(videos);
     } catch (e) {
-      if (e is DioException) return left(AppException(e.message!));
+      if (e is DioException) return left(AppException(_messageFromDio(e)));
       return left(AppException(e.toString()));
     }
+  }
+
+  String _messageFromDio(DioException exception) {
+    final data = exception.response?.data;
+    if (data is Map<String, dynamic> && data['message'] is String) {
+      return data['message'] as String;
+    }
+
+    return exception.message ?? 'حدث خطأ أثناء الاتصال بالخادم';
   }
 }

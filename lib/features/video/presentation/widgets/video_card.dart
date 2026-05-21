@@ -1,4 +1,6 @@
 import 'dart:developer';
+import 'package:egtanem_application/core/constants/deep_links.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
@@ -10,6 +12,7 @@ import 'package:egtanem_application/features/video/presentation/widgets/comment_
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:visibility_detector/visibility_detector.dart';
@@ -186,12 +189,12 @@ class _InteractionPanel extends StatelessWidget {
       child: Column(
         children: [
           _InteractionButton(
-            icon:  AppImages.likeOffIcon  ,
+            icon: AppImages.likeOffIcon,
             count: video.engagementOverview?.likes ?? 0,
             onPressed: canToggle
                 ? () => context.read<VideoCubit>().likeVideo(video.id!)
                 : null,
-            iconColor: liked ? AppColors.primary0:null  ,
+            iconColor: liked ? AppColors.primary0 : null,
             labelColor: liked ? AppColors.primary0 : null,
           ),
           SizedBox(height: 16.h),
@@ -201,13 +204,53 @@ class _InteractionPanel extends StatelessWidget {
             onPressed: () => _showComments(context),
           ),
           SizedBox(height: 16.h),
-          const _InteractionButton(
+          _InteractionButton(
             icon: AppImages.share,
             label: 'مشاركة',
+            onPressed: () => _shareVideo(),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _shareVideo() async {
+    final title = _clean(video.title) ?? 'فيديو من إغتنم';
+    final description = _clean(video.description);
+    final deepLink = _buildDeepLink();
+
+    final text = [
+      'أرشح لك هذا المقطع من تطبيق إغتنم',
+      '',
+      'العنوان: $title',
+      if (description != null && description != title) description,
+      '',
+      'افتح المقطع من هنا:',
+      deepLink,
+    ].join('\n');
+
+    await SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: title,
+      ),
+    );
+  }
+
+  Uri _buildDeepLink() {
+    return Uri(
+      scheme: DeepLinks.customScheme,
+      host: DeepLinks.customHost,
+      path: video.id == null
+          ? Routes.navigationBarView
+          : '${Routes.watchVideo}/${video.id}',
+    );
+  }
+
+  String? _clean(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
   }
 
   void _showComments(BuildContext context) {

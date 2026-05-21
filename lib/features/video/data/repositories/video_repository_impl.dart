@@ -69,18 +69,32 @@ class VideoRepositoryImpl implements VideoRepository {
 
   dynamic _handleDioError(DioException e) {
     final statusCode = e.response?.statusCode;
-    final errorData = e.response?.data as Map<String, dynamic>?;
+    final errorData = _errorData(e.response?.data);
 
     if (statusCode == 422) {
       final errors = errorData?['errors'] ?? 'Validation error';
-      throw ValidationException(errors);
+      if (errors is Map<String, dynamic>) {
+        throw ValidationException(errors);
+      }
+      throw ValidationException(null, errors.toString());
     }
 
     final message = errorData?['message'] ?? 'Failed to connect to server';
+
+    if (statusCode == 401) {
+      throw UnauthorizedException(message);
+    }
+
     throw ServerException(
       message: message,
       statusCode: statusCode,
       dioException: e,
     );
+  }
+
+  Map<String, dynamic>? _errorData(dynamic data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return null;
   }
 }

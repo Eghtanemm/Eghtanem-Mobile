@@ -1,11 +1,11 @@
+import 'package:egtanem_application/core/routing/extension.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
 import '../../core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/theme/app_text_styles.dart';
-import '../../core/widgets/custom_page_transition.dart';
-import 'onboarding_two.dart';
 
 class FirstPage extends StatefulWidget {
   const FirstPage({super.key});
@@ -132,9 +132,7 @@ class FirstPageState extends State<FirstPage> {
                       height: 50.h,
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context).pushReplacement(
-                            createRoute(const SecondPage()),
-                          );
+                          context.pushReplacementNamed(Routes.onBoarding2);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary0,

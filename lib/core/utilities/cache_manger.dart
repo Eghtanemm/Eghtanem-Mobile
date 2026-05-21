@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 

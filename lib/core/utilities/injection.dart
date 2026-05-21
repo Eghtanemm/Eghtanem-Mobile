@@ -5,6 +5,7 @@ import 'package:egtanem_application/features/profile/data/repos/profile_repo_imp
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:get_it/get_it.dart';
@@ -22,9 +23,9 @@ setupDependencies() {
     ..interceptors.add(AuthInterceptor()) // Add auth interceptor FIRST
     ..interceptors.add(PrettyDioLogger(
       request: true,
-      requestHeader: true,
-      requestBody: true,
-      responseBody: true,
+      requestHeader: false,
+      requestBody: false,
+      responseBody: false,
       responseHeader: false,
       error: true,
       compact: true,
@@ -61,5 +62,33 @@ class AuthInterceptor extends Interceptor {
       options.headers['Authorization'] = 'Bearer $token';
     }
     super.onRequest(options, handler);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    if (err.response?.statusCode == 401 &&
+        !_isHandledByAuthScreen(err.requestOptions)) {
+      await SessionManager.handleUnauthorized();
+    }
+
+    super.onError(err, handler);
+  }
+
+  bool _isHandledByAuthScreen(RequestOptions options) {
+    final path = options.uri.path;
+    const authPaths = [
+      '/login',
+      '/register',
+      '/verify-otp',
+      '/refresh-otp',
+      '/forgot-password',
+      '/verify-reset-code',
+      '/reset-password',
+    ];
+
+    return authPaths.any(path.endsWith);
   }
 }

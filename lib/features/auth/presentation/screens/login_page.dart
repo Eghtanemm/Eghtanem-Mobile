@@ -1,11 +1,6 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
-import 'package:egtanem_application/core/utilities/injection.dart';
-import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
-import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/screens/register_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,8 +8,6 @@ import 'package:egtanem_application/features/auth/presentation/manager/login_cub
 import 'package:logger/logger.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/custom_page_transition.dart';
-import '../../../home/presentation/screens/navigation_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -60,18 +53,9 @@ class LoginPageState extends State<LoginPage> {
 
   void _navigateToMainScreen() {
     _logger.i('Navigating to main screen');
-    Navigator.pushAndRemoveUntil(
-      context,
-      createRoute(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => getIt<NavigationCubit>()),
-            BlocProvider(create: (context) => getIt<VideoCubit>()),
-          ],
-          child: const AppNavigationBar(),
-        ),
-      ),
-      (route) => false,
+    context.pushNamedAndRemoveUntil(
+      Routes.navigationBarView,
+      predicate: (route) => false,
     );
   }
 
@@ -303,15 +287,7 @@ class LoginPageState extends State<LoginPage> {
 
   Widget _buildRegisterButton() {
     return TextButton(
-      onPressed: () => Navigator.push(
-        context,
-        createRoute(
-          BlocProvider(
-            create: (context) => getIt<RegistrationCubit>(),
-            child: const RegistrationPage(),
-          ),
-        ),
-      ),
+      onPressed: () => context.pushNamed(Routes.signUp),
       child: Text(
         "ليس لديك حساب؟ إنشاء حساب جديد",
         style: AppTextStyles.white14s400w.copyWith(color: Colors.white),

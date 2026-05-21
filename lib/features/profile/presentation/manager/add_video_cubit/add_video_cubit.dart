@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
+import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo.dart';
 import 'package:equatable/equatable.dart';
 
@@ -21,8 +22,19 @@ class AddVideoCubit extends Cubit<AddVideoState> {
       String? image}) async {
     emit(AddVideoLoading());
     String? token = await SecureStorage.getAccessToken();
+    if (token == null || token.isEmpty) {
+      await SessionManager.handleUnauthorized();
+      emit(const AddVideoFailure(errMess: 'يرجى تسجيل الدخول مرة أخرى'));
+      return;
+    }
+
+    if (videoPath == null || videoPath!.isEmpty) {
+      emit(const AddVideoFailure(errMess: 'يرجى اختيار فيديو أولاً'));
+      return;
+    }
+
     var result = await _profileRepo.addVideo(
-        token: token!,
+        token: token,
         title: title,
         description: description,
         video: videoPath!,

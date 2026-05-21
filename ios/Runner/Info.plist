@@ -23,6 +23,18 @@
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>egtanem</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>egtanem</string>
+			</array>
+		</dict>
+	</array>
+
 	<!-- Added for Share Plus plugin support -->
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
