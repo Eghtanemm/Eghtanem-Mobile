@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'dart:developer';
 import 'package:egtanem_application/core/constants/deep_links.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
@@ -102,8 +103,28 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
         child: Stack(
           children: [
             _buildVideoContent(),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 250.h,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.7),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             if (_isSpeedUp) const _SpeedIndicator(),
-            if (!_isPlaying) const _PlayButton(),
+            _PlayButton(isPlaying: _isPlaying),
             _InteractionPanel(
               video: widget.video,
             ),
@@ -146,28 +167,61 @@ class _SpeedIndicator extends StatelessWidget {
     return Positioned(
       top: 40.h,
       left: 16.w,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-        decoration: BoxDecoration(
-          color: Colors.black54,
-          borderRadius: BorderRadius.circular(4.r),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20.r),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.fast_forward_rounded, color: Colors.white, size: 16.sp),
+                SizedBox(width: 4.w),
+                Text('2x speed', style: AppTextStyles.white14s400w.copyWith(fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
         ),
-        child: Text('2x speed', style: AppTextStyles.white14s400w),
       ),
     );
   }
 }
 
 class _PlayButton extends StatelessWidget {
-  const _PlayButton();
+  final bool isPlaying;
+  const _PlayButton({required this.isPlaying});
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Icon(
-        Icons.play_arrow,
-        size: 80.sp,
-        color: Colors.white.withValues(alpha: 0.8),
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: isPlaying ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          child: AnimatedScale(
+            scale: isPlaying ? 1.5 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutBack,
+            child: Container(
+              padding: EdgeInsets.all(12.w),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.4),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.play_arrow_rounded,
+                size: 60.sp,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -325,7 +379,19 @@ class _VideoCaption extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: Text(
           caption,
-          style: AppTextStyles.white12s400w.copyWith(color: Colors.white),
+          style: AppTextStyles.white12s400w.copyWith(
+            color: Colors.white,
+            height: 1.4,
+            shadows: [
+              Shadow(
+                color: Colors.black.withValues(alpha: 0.8),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );

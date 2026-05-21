@@ -20,68 +20,121 @@ class CategoriesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary1,
-        toolbarHeight: 100,
-        title: Text(
-          'اغتنم وقتك',
-          style: AppTextStyles.white22sbold.copyWith(color: Colors.white),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-      ),
-      body: GridView(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisSpacing: 9.w,
-          mainAxisSpacing: 9.h,
-          crossAxisCount: 2,
-        ),
-        children: <Widget>[
-          CustomCard(
-            imagePath: AppImages.hadithImage,
-            cardName: 'أحاديث',
-            pageBuilder: () => const HadithPage(),
-          ),
-          CustomCard(
-              imagePath: AppImages.quranImage,
-              cardName: 'قرآن كريم',
-              onTap: () async {
-                var sura = await SharedPrefHelper.getString(Constants.sura);
-                var page = await SharedPrefHelper.getInt(Constants.page);
-
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => QuranSubCat(
-                        title: 'قرآن كريم',
-                        sura: sura,
-                        page: page,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            backgroundColor: AppColors.primary1,
+            expandedHeight: 180.h,
+            pinned: true,
+            elevation: 0,
+            flexibleSpace: FlexibleSpaceBar(
+              title: Text(
+                'اغتنم وقتك',
+                style: AppTextStyles.white22sbold.copyWith(
+                  color: Colors.white,
+                  shadows: [
+                    const Shadow(
+                      color: Colors.black87,
+                      blurRadius: 10,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+              centerTitle: true,
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    AppImages.islamicBg,
+                    fit: BoxFit.cover,
+                  ),
+                  Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0.4, 1.0],
+                        colors: [
+                          Colors.transparent,
+                          AppColors.primary1,
+                        ],
                       ),
                     ),
-                  );
-                });
-              }),
-          CustomCard(
-            imagePath: AppImages.propheticBiographyImage,
-            cardName: 'السيرة النبوية',
-            pageBuilder: () => const PropheticBiography(),
+                  ),
+                ],
+              ),
+            ),
           ),
-          CustomCard(
-            imagePath: AppImages.tafseerImage,
-            cardName: 'التفسير',
-            pageBuilder: () => const Tafseer(),
-          ),
-          CustomCard(
-            imagePath: AppImages.prophetStoriesImage,
-            cardName: 'قصص الانبياء',
-            pageBuilder: () => const ProphetsStories(),
-          ),
-          CustomCard(
-            imagePath: AppImages.azkarImage,
-            cardName: 'الأدعية والأذكار',
-            pageBuilder: () => const AzkarPage(),
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate(
+                [
+                  SizedBox(
+                    height: 180.h,
+                    child: CustomCard(
+                      imagePath: AppImages.quranImage,
+                      cardName: 'قرآن كريم',
+                      onTap: () async {
+                        var sura = await SharedPrefHelper.getString(Constants.sura);
+                        var page = await SharedPrefHelper.getInt(Constants.page);
+
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => QuranSubCat(
+                                title: 'قرآن كريم',
+                                sura: sura,
+                                page: page,
+                              ),
+                            ),
+                          );
+                        });
+                      },
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16.w,
+                    mainAxisSpacing: 16.h,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    childAspectRatio: 0.85,
+                    children: [
+                      CustomCard(
+                        imagePath: AppImages.hadithImage,
+                        cardName: 'أحاديث',
+                        pageBuilder: () => const HadithPage(),
+                      ),
+                      CustomCard(
+                        imagePath: AppImages.azkarImage,
+                        cardName: 'الأدعية والأذكار',
+                        pageBuilder: () => const AzkarPage(),
+                      ),
+                      CustomCard(
+                        imagePath: AppImages.tafseerImage,
+                        cardName: 'التفسير',
+                        pageBuilder: () => const Tafseer(),
+                      ),
+                      CustomCard(
+                        imagePath: AppImages.propheticBiographyImage,
+                        cardName: 'السيرة النبوية',
+                        pageBuilder: () => const PropheticBiography(),
+                      ),
+                      CustomCard(
+                        imagePath: AppImages.prophetStoriesImage,
+                        cardName: 'قصص الانبياء',
+                        pageBuilder: () => const ProphetsStories(),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 30.h),
+                ],
+              ),
+            ),
           ),
         ],
       ),
