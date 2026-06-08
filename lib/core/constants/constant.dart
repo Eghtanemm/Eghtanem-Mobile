@@ -2,6 +2,12 @@ class Constants {
   static const String onboarding = "onBoardingCompleted";
   static const String sura = "suraTag";
   static const String page = "pageTag";
+  static const String quranFontSize = "quranFontSize";
+  static const String quranLastSurah = "quranLastSurah";
+  static const String quranLastAyah = "quranLastAyah";
+  static const String quranDefaultReciter = "quranDefaultReciter";
+  static const String quranReaderLayout = "quranReaderLayout";
+  static const String quranFavoriteAyahs = "quranFavoriteAyahs";
   static const String shardName = "shardName";
   static const String shardEmail = "shardEmail";
   static const String accessToken = "shardToken";
