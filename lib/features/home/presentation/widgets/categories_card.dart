@@ -113,7 +113,8 @@ class _CustomCardState extends State<CustomCard> with SingleTickerProviderStateM
                   padding: EdgeInsets.only(bottom: 12.h, left: 8.w, right: 8.w),
                   child: Text(
                     widget.cardName,
-                    style: AppTextStyles.white20sbold.copyWith(
+                    style: AppTextStyles.white20sbold(context).copyWith(
+                      color: Colors.white,
                       shadows: [
                         Shadow(
                           color: Colors.black.withValues(alpha: 0.5),

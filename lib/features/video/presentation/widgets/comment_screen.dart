@@ -173,7 +173,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           textDirection: TextDirection.rtl,
           child: Text(
             'تعذّر إرسال التعليق. تحقق من الاتصال وحاول مرة أخرى.',
-            style: AppTextStyles.white14s400w,
+            style: AppTextStyles.white14s400w(context),
           ),
         ),
         backgroundColor: Colors.red.shade800,
@@ -211,7 +211,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primary1.withValues(alpha: 0.75),
+                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.75),
                   border: Border(
                     top: BorderSide(
                       color: Colors.white.withValues(alpha: 0.1),
@@ -234,7 +234,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                       textDirection: TextDirection.rtl,
                       child: Row(
                         children: [
-                          Text('التعليقات', style: AppTextStyles.white16s4w.copyWith(fontWeight: FontWeight.bold)),
+                          Text('التعليقات', style: AppTextStyles.white16s4w(context).copyWith(fontWeight: FontWeight.bold)),
                           SizedBox(width: 8.w),
                           Container(
                             padding: EdgeInsets.symmetric(
@@ -242,12 +242,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
                               vertical: 2.h,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primary0.withValues(alpha: 0.2),
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               '${_comments.length}',
-                              style: AppTextStyles.white12s400w.copyWith(color: AppColors.primary0, fontWeight: FontWeight.bold),
+                              style: AppTextStyles.white12s400w(context).copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -292,7 +292,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               Text(
                 'تعذّر تحميل التعليقات',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.white14s400w.copyWith(
+                style: AppTextStyles.white14s400w(context).copyWith(
                   color: Colors.white70,
                 ),
               ),
@@ -301,7 +301,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 onPressed: _loadComments,
                 child: Text(
                   'إعادة المحاولة',
-                  style: AppTextStyles.white14s400w,
+                  style: AppTextStyles.white14s400w(context),
                 ),
               ),
             ],
@@ -317,7 +317,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           child: Text(
             'لا توجد تعليقات بعد.\nكن أول من يعلّق',
             textAlign: TextAlign.center,
-            style: AppTextStyles.white14s400w.copyWith(
+            style: AppTextStyles.white14s400w(context).copyWith(
               color: Colors.white70,
             ),
           ),
@@ -338,10 +338,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ),
           leading: CircleAvatar(
             radius: 20.r,
-            backgroundColor: AppColors.primary0.withValues(alpha: 0.2),
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
             child: Text(
               _avatarInitial(c.user?.name),
-              style: AppTextStyles.white14s400w.copyWith(color: AppColors.primary0, fontWeight: FontWeight.bold),
+              style: AppTextStyles.white14s400w(context).copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
             ),
           ),
           title: Row(
@@ -349,7 +349,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
             children: [
               Text(
                 c.user?.name ?? 'مستخدم',
-                style: AppTextStyles.white12s400w.copyWith(
+                style: AppTextStyles.white12s400w(context).copyWith(
                   fontWeight: FontWeight.bold,
                   color: Colors.white70,
                 ),
@@ -357,7 +357,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               if (timeLabel != null)
                 Text(
                   timeLabel,
-                  style: AppTextStyles.white10s400w.copyWith(
+                  style: AppTextStyles.white10s400w(context).copyWith(
                     color: Colors.white54,
                   ),
                 ),
@@ -367,7 +367,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
             padding: EdgeInsets.only(top: 6.h),
             child: Text(
               c.content ?? '',
-              style: AppTextStyles.white14s400w.copyWith(height: 1.4),
+              style: AppTextStyles.white14s400w(context).copyWith(height: 1.4),
             ),
           ),
         );
@@ -392,7 +392,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           minLines: 1,
           maxLines: 4,
           textInputAction: TextInputAction.send,
-          style: AppTextStyles.white14s400w.copyWith(
+          style: AppTextStyles.white14s400w(context).copyWith(
             fontFamily: AppFonts.almarai,
           ),
           onFieldSubmitted: (_) => _submit(),
@@ -434,7 +434,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                         child: IconButton(
                           onPressed: _canSend ? _submit : null,
                           style: IconButton.styleFrom(
-                            backgroundColor: _canSend ? AppColors.primary0 : Colors.transparent,
+                            backgroundColor: _canSend ? Theme.of(context).colorScheme.primary : Colors.transparent,
                             foregroundColor: _canSend ? Colors.white : Colors.white54,
                             padding: EdgeInsets.all(8.r),
                           ),

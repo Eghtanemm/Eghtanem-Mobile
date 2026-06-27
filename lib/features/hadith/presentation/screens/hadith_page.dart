@@ -3,6 +3,7 @@ import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utils/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/core/widgets/search_input.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:egtanem_application/features/hadith/data/models/chapter_model.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_state.dart';
@@ -60,22 +61,14 @@ class _HadithViewState extends State<_HadithView> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0.0,
-        toolbarHeight: 100.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        shadowColor: AppColors.primary1,
-        foregroundColor: AppColors.primary1,
-        title: Text("الاحاديث", style: AppTextStyles.white24sbold),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: CustomAppBar(
+        title: "الاحاديث",
         leading: IconButton(
           icon: const Icon(Icons.favorite, color: Colors.red),
           onPressed: () => _navigateToLikedHadiths(context),
         ),
-        actions: [
-          CustomBackButton(),
-        ],
+        actions: const [CustomBackButton()],
       ),
       body: BlocConsumer<HadithCubit, HadithState>(
         listener: (context, state) {
@@ -124,7 +117,7 @@ class _HadithViewState extends State<_HadithView> {
                   itemBuilder: (context, index) {
                     final chapter = filteredChapters[index];
                     return Card(
-                      color: AppColors.primary2,
+                      color: Theme.of(context).colorScheme.surfaceContainer,
                       margin: EdgeInsets.symmetric(vertical: 8.h),
                       child: ListTile(
                         contentPadding: EdgeInsets.symmetric(
@@ -134,7 +127,7 @@ class _HadithViewState extends State<_HadithView> {
                         title: Text(
                           textDirection: TextDirection.rtl,
                           chapter.arabic,
-                          style: AppTextStyles.white20sbold.copyWith(
+                          style: AppTextStyles.white20sbold(context).copyWith(
                             color: Colors.white,
                           ),
                         ),
@@ -175,7 +168,7 @@ class _HadithViewState extends State<_HadithView> {
       child: Center(
         child: Text(
           'لا توجد نتائج مطابقة',
-          style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+          style: AppTextStyles.white16s4w(context).copyWith(color: Colors.white70),
         ),
       ),
     );
@@ -203,7 +196,7 @@ class _HadithViewState extends State<_HadithView> {
         baseColor: Colors.grey[800]!,
         highlightColor: Colors.grey[700]!,
         child: Card(
-          color: AppColors.primary2,
+          color: Theme.of(context).colorScheme.surfaceContainer,
           margin: EdgeInsets.symmetric(vertical: 8.h),
           child: Container(
             height: 80.h,

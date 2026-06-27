@@ -72,7 +72,7 @@ class _AzkarListState extends State<AzkarList> {
 
         final category = filteredCategories[index - 1];
         return Card(
-          color: AppColors.primary2,
+          color: Theme.of(context).colorScheme.surfaceContainer,
           margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
           child: ListTile(
             contentPadding:
@@ -80,7 +80,7 @@ class _AzkarListState extends State<AzkarList> {
             title: Text(
               textDirection: TextDirection.rtl,
               category.category,
-              style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
+              style: AppTextStyles.white20sbold(context).copyWith(color: Colors.white),
             ),
             leading: Transform.flip(
               flipX: true,
@@ -118,7 +118,7 @@ class _AzkarListState extends State<AzkarList> {
       child: Center(
         child: Text(
           'لا توجد نتائج مطابقة',
-          style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+          style: AppTextStyles.white16s4w(context).copyWith(color: Colors.white70),
         ),
       ),
     );
@@ -132,7 +132,7 @@ class _AzkarListState extends State<AzkarList> {
         baseColor: Colors.grey[800]!,
         highlightColor: Colors.grey[700]!,
         child: Card(
-          color: AppColors.primary2,
+          color: Theme.of(context).colorScheme.surfaceContainer,
           margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
           child: SizedBox(
             height: 60.h,

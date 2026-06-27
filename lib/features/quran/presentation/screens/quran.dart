@@ -1,5 +1,6 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:egtanem_application/core/utils/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
@@ -80,7 +81,9 @@ class _QuranSubCatState extends State<QuranSubCat> {
       ),
     ).then((_) {
       if (mounted) {
-        setState(() => _homeFuture = _loadHomeData());
+        setState(() {
+          _homeFuture = _loadHomeData();
+        });
       }
     });
   }
@@ -88,13 +91,9 @@ class _QuranSubCatState extends State<QuranSubCat> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        toolbarHeight: 62.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        title: Text(widget.title, style: AppTextStyles.white24sbold),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: CustomAppBar(
+        title: widget.title,
         leading: const SizedBox.shrink(),
         actions: const [CustomBackButton()],
       ),
@@ -111,7 +110,9 @@ class _QuranSubCatState extends State<QuranSubCat> {
               return _ErrorState(
                 message: 'تعذر تحميل بيانات القرآن',
                 onRetry: () {
-                  setState(() => _homeFuture = _loadHomeData());
+                  setState(() {
+                    _homeFuture = _loadHomeData();
+                  });
                 },
               );
             }
@@ -188,31 +189,37 @@ class _SurahListView extends StatelessWidget {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: AppColors.primary0.withValues(alpha: 0.14),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .primary
+                      .withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(8.r),
                   border: Border.all(
-                    color: AppColors.primary0.withValues(alpha: 0.35),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.bookmark_added_outlined,
-                      color: AppColors.primary0,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     SizedBox(width: 10.w),
                     Expanded(
                       child: Text(
                         'آخر قراءة: ${lastSurah.nameAr} - آية ${data.settings.lastAyah}',
-                        style: AppTextStyles.white14s400w.copyWith(
-                          color: Colors.white,
+                        style: AppTextStyles.white14s400w(context).copyWith(
+                          color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black87,
                         ),
                       ),
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
                       size: 15.w,
-                      color: Colors.white70,
+                      color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
                     ),
                   ],
                 ),
@@ -316,14 +323,15 @@ class _SurahSearchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text(surah.nameAr, style: AppTextStyles.white18sbold),
+      title: Text(surah.nameAr, style: AppTextStyles.white18sbold(context)),
       subtitle: Text(
         '${surah.ayahCount} آية - ${surah.revelationType}',
-        style: AppTextStyles.white12s400w.copyWith(color: Colors.white60),
+        style:
+            AppTextStyles.white12s400w(context).copyWith(color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black54),
       ),
       trailing: Icon(
         Icons.arrow_forward_ios,
-        color: Colors.white60,
+        color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black38,
         size: 15.w,
       ),
       onTap: onTap,
@@ -354,8 +362,8 @@ class _AyahSearchTile extends StatelessWidget {
           children: [
             Text(
               '${surah.nameAr} - آية ${ayah.ayahNumber}',
-              style: AppTextStyles.white14s400w.copyWith(
-                color: AppColors.primary0,
+              style: AppTextStyles.white14s400w(context).copyWith(
+                color: Theme.of(context).colorScheme.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -364,7 +372,7 @@ class _AyahSearchTile extends StatelessWidget {
               ayah.text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.white18sbold.copyWith(
+              style: AppTextStyles.white18sbold(context).copyWith(
                 fontFamily: 'Uthmanic',
                 height: 1.8,
               ),
@@ -387,8 +395,8 @@ class _SectionTitle extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 6.h),
       child: Text(
         title,
-        style: AppTextStyles.white16s4w.copyWith(
-          color: Colors.white70,
+        style: AppTextStyles.white16s4w(context).copyWith(
+          color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -411,7 +419,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, style: AppTextStyles.errorStyle),
+          Text(message, style: AppTextStyles.errorStyle(context)),
           SizedBox(height: 12.h),
           TextButton(
             onPressed: onRetry,
@@ -433,7 +441,10 @@ class _EmptyState extends StatelessWidget {
     return Center(
       child: Text(
         message,
-        style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+        style:
+            AppTextStyles.white16s4w(context).copyWith(
+                color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+            ),
       ),
     );
   }

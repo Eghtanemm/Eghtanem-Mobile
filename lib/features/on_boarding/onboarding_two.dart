@@ -48,12 +48,12 @@ class SecondPage extends StatelessWidget {
                 children: [
                   Text('زكاة الوقت تأديته في مرضاة الله',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.white24sbold),
+                      style: AppTextStyles.white24sbold(context)),
                   SizedBox(height: 25.h),
                   Text(
                     'استمتع بمشاهدة و سماع ما ينفعك في دنياك و اخرتك',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.white22sbold,
+                    style: AppTextStyles.white22sbold(context),
                   ),
                   SizedBox(height: 120.h),
                   // Button
@@ -69,11 +69,11 @@ class SecondPage extends StatelessWidget {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary0,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                       ),
                       child: Text(
                         'ابدأ المشاهدة',
-                        style: AppTextStyles.white22sbold,
+                        style: AppTextStyles.white22sbold(context),
                       ),
                     ),
                   ),

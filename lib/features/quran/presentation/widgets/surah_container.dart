@@ -23,7 +23,9 @@ class SurahContainer extends StatelessWidget {
         padding: EdgeInsets.only(bottom: 28.h),
         itemCount: surahs.length,
         separatorBuilder: (context, index) => Divider(
-          color: Colors.white.withValues(alpha: 0.08),
+          color: Theme.of(context).brightness == Brightness.dark 
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.05),
           height: 1.h,
         ),
         itemBuilder: (context, index) {
@@ -34,22 +36,20 @@ class SurahContainer extends StatelessWidget {
             leading: _SurahNumber(number: surah.id),
             title: Text(
               surah.nameAr,
-              style: AppTextStyles.white22sbold.copyWith(
-                color: Colors.white,
-              ),
+              style: AppTextStyles.white22sbold(context),
             ),
             subtitle: Padding(
               padding: EdgeInsets.only(top: 4.h),
               child: Text(
                 '${surah.ayahCount} آية - ${surah.revelationType}',
-                style: AppTextStyles.white14s400w.copyWith(
-                  color: Colors.white60,
+                style: AppTextStyles.white14s400w(context).copyWith(
+                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black54,
                 ),
               ),
             ),
             trailing: Icon(
               Icons.arrow_forward_ios,
-              color: Colors.white.withValues(alpha: 0.55),
+              color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.55) : Colors.black.withValues(alpha: 0.3),
               size: 16.w,
             ),
             onTap: () => onSurahTap(surah),
@@ -71,17 +71,17 @@ class _SurahNumber extends StatelessWidget {
       width: 42.w,
       height: 42.w,
       decoration: BoxDecoration(
-        color: AppColors.primary0.withValues(alpha: 0.18),
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
         shape: BoxShape.circle,
         border: Border.all(
-          color: AppColors.primary0.withValues(alpha: 0.45),
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.45),
         ),
       ),
       alignment: Alignment.center,
       child: Text(
         number.toString(),
-        style: AppTextStyles.white16s4w.copyWith(
-          color: AppColors.primary0,
+        style: AppTextStyles.white16s4w(context).copyWith(
+          color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w700,
         ),
       ),

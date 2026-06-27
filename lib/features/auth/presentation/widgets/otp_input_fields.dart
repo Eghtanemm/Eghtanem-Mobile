@@ -84,7 +84,7 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 maxLength: 1,
-                style: AppTextStyles.white24sbold,
+                style: AppTextStyles.white24sbold(context),
                 decoration: InputDecoration(
                   counterText: '',
                   filled: true,
@@ -97,8 +97,8 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary0,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
                       width: 2,
                     ),
                   ),

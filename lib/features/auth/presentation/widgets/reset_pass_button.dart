@@ -58,7 +58,7 @@ class _ResetPassButtonState extends State<ResetPassButton> {
                   child: CircularProgressIndicator(color: Colors.white))
               : ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary0,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.r),
                     ),
@@ -81,7 +81,7 @@ class _ResetPassButtonState extends State<ResetPassButton> {
                         },
                   child: Text(
                     'تغيير كلمة المرور',
-                    style: AppTextStyles.white20sbold
+                    style: AppTextStyles.white20sbold(context)
                         .copyWith(color: Colors.white),
                   ),
                 ),

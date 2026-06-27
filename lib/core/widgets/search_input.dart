@@ -17,43 +17,50 @@ class SearchInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconColor = isDark ? Colors.white70 : Colors.black54;
+    final hintColor = isDark ? Colors.white54 : Colors.black45;
+    final bgColor = isDark ? Colors.black.withValues(alpha: 0.3) : Colors.grey.withValues(alpha: 0.1);
+    final borderColor = isDark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.1);
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: TextField(
         controller: controller,
-        cursorColor: AppColors.primary0,
-        style: AppTextStyles.white14s400w,
+        cursorColor: Theme.of(context).colorScheme.primary,
+        style: AppTextStyles.white14s400w(context),
         textInputAction: TextInputAction.search,
         onChanged: onChanged,
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: AppTextStyles.white14s400w.copyWith(
-            color: Colors.white54,
+          hintStyle: AppTextStyles.white14s400w(context).copyWith(
+            color: hintColor,
           ),
-          prefixIcon: const Icon(Icons.search, color: Colors.white70),
+          prefixIcon: Icon(Icons.search, color: iconColor),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'مسح البحث',
-                  icon: const Icon(Icons.close, color: Colors.white70),
+                  icon: Icon(Icons.close, color: iconColor),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
                   },
                 ),
           filled: true,
-          fillColor: Colors.black.withValues(alpha: 0.3),
+          fillColor: bgColor,
           contentPadding:
               EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: BorderSide(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: borderColor,
             ),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
-            borderSide: const BorderSide(color: AppColors.primary0),
+            borderSide:
+                BorderSide(color: Theme.of(context).colorScheme.primary),
           ),
         ),
       ),

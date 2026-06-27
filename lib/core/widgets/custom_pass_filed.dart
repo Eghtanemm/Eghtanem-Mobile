@@ -39,14 +39,15 @@ class _CustomPassFiledState extends State<CustomPassFiled> {
       obscuringCharacter: '#',
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
-      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: widget.hint,
         hintTextDirection: TextDirection.rtl,
-        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+        hintStyle:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.primary0),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),

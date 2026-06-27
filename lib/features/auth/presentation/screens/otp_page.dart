@@ -14,11 +14,11 @@ class OTPScreen extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColors.primary1,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold),
+          title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold(context)),
           centerTitle: true,
-          backgroundColor: AppColors.primary1,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
           foregroundColor: Colors.white,
         ),
@@ -34,20 +34,20 @@ class OTPScreen extends StatelessWidget {
                 Icon(
                   Icons.security,
                   size: 80.h,
-                  color: AppColors.primary0,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(height: 24),
 
                 Text(
                   'أدخل رمز التحقق',
-                  style: AppTextStyles.white22sbold,
+                  style: AppTextStyles.white22sbold(context),
                 ),
                 SizedBox(height: 8.h),
 
                 Text(
                   'لقد أرسلنا رمز التحقق إلى\n$email',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.white14s400w
+                  style: AppTextStyles.white14s400w(context)
                       .copyWith(color: Colors.white54),
                 ),
                 SizedBox(height: 30.h),
@@ -72,7 +72,7 @@ class OTPScreen extends StatelessWidget {
                 Text(
                   'من خلال التحقق، فإنك توافق على الشروط والأحكام',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.white10s400w
+                  style: AppTextStyles.white10s400w(context)
                       .copyWith(color: Colors.white54),
                 ),
               ],

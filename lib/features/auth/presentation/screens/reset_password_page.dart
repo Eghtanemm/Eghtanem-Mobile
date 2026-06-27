@@ -19,7 +19,7 @@ final String resetToken;
       textDirection: TextDirection.rtl,
       child: SafeArea(
         child: Scaffold(
-          backgroundColor: AppColors.primary1,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           appBar: _buildAppBar(context),
           body: Form(
             key: context.read<ResetPaswordCubit>().formKey,
@@ -30,7 +30,7 @@ final String resetToken;
                   padding: EdgeInsets.only(right: 28.w, bottom: 12.h, top: 40.h),
                   child: Text(
                     'كلمة المرور الجديدة',
-                    style: AppTextStyles.white18sbold,
+                    style: AppTextStyles.white18sbold(context),
                   ),
                 ),
                 ResetPassTextField(
@@ -46,7 +46,7 @@ final String resetToken;
                   padding: EdgeInsets.only(right: 28.w, bottom: 12.h, top: 20.h),
                   child: Text(
                     'تاكيد كلمة المرور',
-                    style: AppTextStyles.white18sbold,
+                    style: AppTextStyles.white18sbold(context),
                   ),
                 ),
                 ResetPassTextField(
@@ -81,7 +81,7 @@ final String resetToken;
       ),
       title: Text(
         'اعادة تعيين كلمة المرور',
-        style: AppTextStyles.white18sbold.copyWith(color: Colors.white),
+        style: AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
       ),
     );
   }

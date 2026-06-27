@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:egtanem_application/core/utilities/functions.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/features/tafseer/data/models/tafseer_model.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -162,21 +163,10 @@ class TafseerState extends State<Tafseer> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0.0,
-        toolbarHeight: 100.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        shadowColor: AppColors.primary1,
-        foregroundColor: AppColors.primary1,
-        title: Text("التفسير", style: AppTextStyles.white24sbold),
-        leading: const SizedBox(width: 0.0),
-        actions: [
-          Row(
-            children: [CustomBackButton()],
-          ),
-        ],
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: const CustomAppBar(
+        title: "التفسير",
+        actions: [CustomBackButton()],
       ),
       body: Directionality(
         textDirection: TextDirection.rtl,
@@ -196,7 +186,7 @@ class TafseerState extends State<Tafseer> {
               onTap: () {
                 if (suraInterpretations.isNotEmpty) {
                   showModalBottomSheet(
-                    backgroundColor: AppColors.primary1,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
                     context: context,
                     shape: const RoundedRectangleBorder(
                       borderRadius:
@@ -219,7 +209,7 @@ class TafseerState extends State<Tafseer> {
                         Padding(
                           padding: const EdgeInsets.all(10.0),
                           child: Text(suraNames[index],
-                              style: AppTextStyles.white22sbold),
+                              style: AppTextStyles.white22sbold(context)),
                         ),
                         // Interpretations List
                         Expanded(
@@ -231,10 +221,10 @@ class TafseerState extends State<Tafseer> {
                                 return ListTile(
                                   title: Text(
                                       'الايه ${convertToArabicNumeral(suraInterpretations[index].aya)}',
-                                      style: AppTextStyles.white18sbold),
+                                      style: AppTextStyles.white18sbold(context)),
                                   subtitle: Text(
                                       suraInterpretations[index].text,
-                                      style: AppTextStyles.white16s4w
+                                      style: AppTextStyles.white16s4w(context)
                                           .copyWith(height: 1.8)),
                                 );
                               },
@@ -254,7 +244,7 @@ class TafseerState extends State<Tafseer> {
                 alignment: Alignment.center,
                 child: Text(suraNames[index], // Display sura name and number
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.white16s4w),
+                    style: AppTextStyles.white16s4w(context)),
               ),
             );
           },

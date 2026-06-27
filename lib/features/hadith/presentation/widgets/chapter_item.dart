@@ -11,14 +11,14 @@ class ChapterItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.primary2,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       margin: EdgeInsets.symmetric(vertical: 8.h),
       child: ListTile(
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         title: Text(
           textDirection: TextDirection.rtl,
           name,
-          style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
+          style: AppTextStyles.white20sbold(context).copyWith(color: Colors.white),
         ),
         leading: Transform.flip(
           flipX: true,

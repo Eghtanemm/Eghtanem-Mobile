@@ -22,21 +22,21 @@ class TafseerBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildHandle(),
+          _buildHandle(context),
           _buildHeader(context),
-          _buildInterpretationsList(),
+          _buildInterpretationsList(context),
         ],
       ),
     );
   }
 
-  Widget _buildHandle() {
+  Widget _buildHandle(BuildContext context) {
     return Container(
       width: 40.w,
       height: 5.h,
       margin: EdgeInsets.symmetric(vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.primary0,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(10.r),
       ),
     );
@@ -47,12 +47,12 @@ class TafseerBottomSheet extends StatelessWidget {
       padding: EdgeInsets.all(16.r),
       child: Text(
         suraName,
-        style: AppTextStyles.white20sbold,
+        style: AppTextStyles.white20sbold(context),
       ),
     );
   }
 
-  Widget _buildInterpretationsList() {
+  Widget _buildInterpretationsList(BuildContext context) {
     return Expanded(
       child: Directionality(
         textDirection: TextDirection.rtl,
@@ -60,7 +60,7 @@ class TafseerBottomSheet extends StatelessWidget {
           padding: EdgeInsets.only(bottom: 20.h),
           itemCount: interpretations.length,
           separatorBuilder: (_, __) => Divider(
-            color: AppColors.primary0,
+            color: Theme.of(context).colorScheme.primary,
             height: 24.h,
           ),
           itemBuilder: (context, index) {
@@ -69,11 +69,11 @@ class TafseerBottomSheet extends StatelessWidget {
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
               title: Text(
                 'الآية ${convertToArabicNumeral(interpretation.aya)}',
-                style: AppTextStyles.white18sbold,
+                style: AppTextStyles.white18sbold(context),
               ),
               subtitle: Text(
                 interpretation.text,
-                style: AppTextStyles.white20sbold,
+                style: AppTextStyles.white20sbold(context),
               ),
             );
           },

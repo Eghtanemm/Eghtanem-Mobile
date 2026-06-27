@@ -1,5 +1,7 @@
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/core/utils/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/search_input.dart';
 import 'package:egtanem_application/features/hadith/data/models/chapter_model.dart';
@@ -65,28 +67,15 @@ class _HadithListScreenState extends State<HadithListScreen> {
       },
       child: Scaffold(
         extendBody: true,
-        backgroundColor: AppColors.primary1,
-        appBar: AppBar(
-          scrolledUnderElevation: 0.0,
-          toolbarHeight: 100.h,
-          centerTitle: true,
-          backgroundColor: AppColors.primary1,
-          shadowColor: AppColors.primary1,
-          foregroundColor: AppColors.primary1,
-          title: Text(widget.chapter.arabic, style: AppTextStyles.white24sbold),
-          leading: const SizedBox(width: 0.0),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: CustomAppBar(
+          title: widget.chapter.arabic,
           actions: [
-            Row(
-              children: [
-                IconButton(
-                  icon: SvgPicture.asset("assets/icons/back_button.svg"),
-                  onPressed: () {
-                    context.read<HadithCubit>().showChapters();
-                    Navigator.pop(context);
-                  },
-                ),
-                SizedBox(width: 35.w),
-              ],
+            CustomBackButton(
+              onPressed: () {
+                context.read<HadithCubit>().showChapters();
+                Navigator.pop(context);
+              },
             ),
           ],
         ),
@@ -99,7 +88,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
               return Center(
                 child: Text(
                   'حدث خطأ: ${state.message}',
-                  style: AppTextStyles.errorStyle,
+                  style: AppTextStyles.errorStyle(context),
                 ),
               );
             }
@@ -199,7 +188,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
                 Text(
                   hadith.arabic,
                   textDirection: TextDirection.rtl,
-                  style: AppTextStyles.white18sbold.copyWith(height: 1.8),
+                  style: AppTextStyles.white18sbold(context).copyWith(height: 1.8),
                 ),
               ],
             ),
@@ -237,7 +226,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
                   child: Text(
                     hadith.arabic,
                     textDirection: TextDirection.rtl,
-                    style: AppTextStyles.white18sbold.copyWith(height: 1.8),
+                    style: AppTextStyles.white18sbold(context).copyWith(height: 1.8),
                   ),
                 ),
               ),
@@ -250,7 +239,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
           child: Center(
             child: Text(
               '${currentIndex + 1} / ${hadiths.length}',
-              style: AppTextStyles.white18sbold.copyWith(
+              style: AppTextStyles.white18sbold(context).copyWith(
                 fontSize: 13.sp,
                 color: Colors.white70,
               ),
@@ -329,7 +318,7 @@ class _HadithListScreenState extends State<HadithListScreen> {
     return Center(
       child: Text(
         'لا توجد نتائج مطابقة',
-        style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+        style: AppTextStyles.white16s4w(context).copyWith(color: Colors.white70),
       ),
     );
   }

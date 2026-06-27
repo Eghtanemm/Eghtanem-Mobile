@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:egtanem_application/features/azkar/data/models/azkar_json.dart';
 
 class AzkarView extends StatefulWidget {
@@ -85,17 +86,10 @@ class _AzkarViewState extends State<AzkarView> {
 
     return Scaffold(
       extendBody: true,
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0.0,
-        toolbarHeight: 100.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        title:
-            Text(widget.category.category, style: AppTextStyles.white22sbold),
-        actions: [
-          CustomBackButton(),
-        ],
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: CustomAppBar(
+        title: widget.category.category,
+        actions: const [CustomBackButton()],
       ),
       body: Column(
         children: [
@@ -148,7 +142,7 @@ class _AzkarViewState extends State<AzkarView> {
                   child: Text(
                     item.text,
                     textDirection: TextDirection.rtl,
-                    style: AppTextStyles.white18sbold
+                    style: AppTextStyles.white18sbold(context)
                         .copyWith(height: 1.8, color: Colors.white),
                   ),
                 ),
@@ -161,7 +155,7 @@ class _AzkarViewState extends State<AzkarView> {
           left: 30.h,
           child: Text(
             '${currentIndex + 1} / $total',
-            style: AppTextStyles.white18sbold
+            style: AppTextStyles.white18sbold(context)
                 .copyWith(fontSize: 13.sp, color: Colors.white70),
           ),
         ),
@@ -269,7 +263,7 @@ class _AzkarViewState extends State<AzkarView> {
     return Center(
       child: Text(
         'لا توجد نتائج مطابقة',
-        style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+        style: AppTextStyles.white16s4w(context).copyWith(color: Colors.white70),
       ),
     );
   }

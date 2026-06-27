@@ -2,7 +2,8 @@ import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 
 class ProphetsStories extends StatefulWidget {
   const ProphetsStories({super.key});
@@ -205,21 +206,10 @@ class ProphetsStoriesState extends State<ProphetsStories> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0.0,
-        toolbarHeight: 100.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        shadowColor: AppColors.primary1,
-        foregroundColor: AppColors.primary1,
-        title: Text('قصص الأنبياء', style: AppTextStyles.white24sbold),
-        leading: const SizedBox(width: 0.0),
-        actions: [
-          Row(
-            children: [CustomBackButton()],
-          ),
-        ],
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: const CustomAppBar(
+        title: 'قصص الأنبياء',
+        actions: [CustomBackButton()],
       ),
     );
   }

@@ -2,6 +2,8 @@ import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
+import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/core/widgets/search_input.dart';
 import 'package:egtanem_application/features/hadith/data/models/hadith_model.dart';
 import 'package:egtanem_application/features/hadith/presentation/manager/hadith_cubit.dart/hadith_cubit.dart';
@@ -38,29 +40,16 @@ class _LikedHadithsState extends State<LikedHadiths> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppColors.primary1,
-      appBar: AppBar(
-        scrolledUnderElevation: 0.0,
-        toolbarHeight: 100.h,
-        centerTitle: true,
-        backgroundColor: AppColors.primary1,
-        shadowColor: AppColors.primary1,
-        foregroundColor: AppColors.primary1,
-        title: Text("الأحاديث المفضلة", style: AppTextStyles.white24sbold),
-        leading: const SizedBox(width: 0.0),
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      appBar: CustomAppBar(
+        title: "الأحاديث المفضلة",
         actions: [
-          Row(
-            children: [
-              IconButton(
-                icon: SvgPicture.asset(AppImages.backIcon),
-                onPressed: () {
-                  context.read<HadithCubit>().showChapters();
-                  Navigator.pop(context);
-                },
-              ),
-              SizedBox(width: 35.w),
-            ],
-          )
+          CustomBackButton(
+            onPressed: () {
+              context.read<HadithCubit>().showChapters();
+              Navigator.pop(context);
+            },
+          ),
         ],
       ),
       body: _buildContent(),
@@ -80,7 +69,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
           return Center(
             child: Text(
               state.message,
-              style: AppTextStyles.white22sbold,
+              style: AppTextStyles.white22sbold(context),
             ),
           );
         }
@@ -95,7 +84,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
             return Center(
               child: Text(
                 'لا يوجد أحاديث مفضلة',
-                style: AppTextStyles.white22sbold,
+                style: AppTextStyles.white22sbold(context),
               ),
             );
           }
@@ -161,7 +150,7 @@ class _LikedHadithsState extends State<LikedHadiths> {
       child: Center(
         child: Text(
           'لا توجد نتائج مطابقة',
-          style: AppTextStyles.white16s4w.copyWith(color: Colors.white70),
+          style: AppTextStyles.white16s4w(context).copyWith(color: Colors.white70),
         ),
       ),
     );
@@ -196,13 +185,13 @@ class _LikedHadithsState extends State<LikedHadiths> {
             Text(
               hadith.arabic,
               textDirection: TextDirection.rtl,
-              style: AppTextStyles.white18sbold.copyWith(height: 1.8),
+              style: AppTextStyles.white18sbold(context).copyWith(height: 1.8),
             ),
             SizedBox(height: 10.h),
             Text(
               hadith.english.text,
               textDirection: TextDirection.rtl,
-              style: AppTextStyles.white16s4w.copyWith(height: 1.8),
+              style: AppTextStyles.white16s4w(context).copyWith(height: 1.8),
             ),
           ],
         ),

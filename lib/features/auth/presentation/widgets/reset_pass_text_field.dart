@@ -26,7 +26,7 @@ class _ResetPassTextFieldState extends State<ResetPassTextField> {
           textDirection: TextDirection.ltr,
           decoration: InputDecoration(
             hintText: widget.hintText,
-            hintStyle: AppTextStyles.white14s400w,
+            hintStyle: AppTextStyles.white14s400w(context),
             suffixIcon: IconButton(
               icon: Icon(
                 isObscure ? Icons.visibility_off : Icons.visibility,

@@ -51,7 +51,7 @@ class _MyVideoListState extends State<MyVideoList> {
             return Center(
               child: Text(
                 state.errMess,
-                style: AppTextStyles.white14s400w,
+                style: AppTextStyles.white14s400w(context),
               ),
             );
           } else {

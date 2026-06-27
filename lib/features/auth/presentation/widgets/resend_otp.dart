@@ -17,12 +17,12 @@ class ResendOTP extends StatelessWidget {
           child: Text(
             'إرسال مرة أخرى',
             style:
-                AppTextStyles.white10s400w.copyWith(color: AppColors.primary0),
+                AppTextStyles.white10s400w(context).copyWith(color: Theme.of(context).colorScheme.primary),
           ),
         ),
         Text(
           "لم تستلم الرمز؟ ",
-          style: AppTextStyles.white10s400w,
+          style: AppTextStyles.white10s400w(context),
         ),
       ],
     );

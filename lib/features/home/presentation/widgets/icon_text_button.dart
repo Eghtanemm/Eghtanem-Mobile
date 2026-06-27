@@ -89,7 +89,7 @@ class _IconTextButtonState extends State<IconTextButton> with SingleTickerProvid
             SizedBox(height: 6.h),
             Text(
               widget.label,
-              style: AppTextStyles.white12s400w.copyWith(
+              style: AppTextStyles.white12s400w(context).copyWith(
                 color: textColor,
                 shadows: [
                   Shadow(

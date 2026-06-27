@@ -183,7 +183,7 @@ class _SpeedIndicator extends StatelessWidget {
               children: [
                 Icon(Icons.fast_forward_rounded, color: Colors.white, size: 16.sp),
                 SizedBox(width: 4.w),
-                Text('2x speed', style: AppTextStyles.white14s400w.copyWith(fontWeight: FontWeight.bold)),
+                Text('2x speed', style: AppTextStyles.white14s400w(context).copyWith(fontWeight: FontWeight.bold)),
               ],
             ),
           ),
@@ -248,8 +248,8 @@ class _InteractionPanel extends StatelessWidget {
             onPressed: canToggle
                 ? () => context.read<VideoCubit>().likeVideo(video.id!)
                 : null,
-            iconColor: liked ? AppColors.primary0 : null,
-            labelColor: liked ? AppColors.primary0 : null,
+            iconColor: liked ? Theme.of(context).colorScheme.primary : null,
+            labelColor: liked ? Theme.of(context).colorScheme.primary : null,
           ),
           SizedBox(height: 16.h),
           _InteractionButton(
@@ -379,7 +379,7 @@ class _VideoCaption extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: Text(
           caption,
-          style: AppTextStyles.white12s400w.copyWith(
+          style: AppTextStyles.white12s400w(context).copyWith(
             color: Colors.white,
             height: 1.4,
             shadows: [

@@ -8,7 +8,7 @@ class CustomLoadingIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
         child: CircularProgressIndicator(
-      color: AppColors.primary0,
+      color: Theme.of(context).colorScheme.primary,
     ));
   }
 }

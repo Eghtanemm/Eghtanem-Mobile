@@ -15,7 +15,7 @@ editPassSheet({
             height: 300.h,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
             decoration: BoxDecoration(
-              color: AppColors.primary1,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -23,7 +23,7 @@ editPassSheet({
               children: [
                 Text(
                   'تعديل كلمة المرور',
-                  style: AppTextStyles.white20sbold,
+                  style: AppTextStyles.white20sbold(context),
                 ),
                 SizedBox(height: 30),
                 CustomPassFiled(hint: 'ادخل كلمة المرور القديمة'),
@@ -35,12 +35,12 @@ editPassSheet({
                 ElevatedButton(
                     style: ButtonStyle(
                       backgroundColor:
-                          WidgetStateProperty.all(AppColors.primary0),
+                          WidgetStateProperty.all(Theme.of(context).colorScheme.primary),
                     ),
                     onPressed: () {},
                     child: Text(
                       'تاكيد',
-                      style: AppTextStyles.white16s4w,
+                      style: AppTextStyles.white16s4w(context),
                     ))
               ],
             )),

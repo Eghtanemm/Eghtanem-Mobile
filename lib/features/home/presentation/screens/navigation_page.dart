@@ -1,7 +1,10 @@
 import 'dart:developer';
 
+import 'dart:ui';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
@@ -20,19 +23,15 @@ class AppNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.primary1,
+        extendBody: true,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         body: BlocBuilder<NavigationCubit, AppTab>(
           builder: (context, activeTab) {
             return _getActiveScreen(activeTab);
           },
         ),
-        bottomNavigationBar: Theme(
-          data: Theme.of(context).copyWith(
-            highlightColor: Colors.transparent,
-            splashFactory: NoSplash.splashFactory,
-          ),
-          child: _buildBottomNavBar(context),
-        ));
+        bottomNavigationBar: _buildBottomNavBar(context),
+      );
   }
 
   Widget _getActiveScreen(AppTab tab) {
@@ -46,57 +45,158 @@ class AppNavigationBar extends StatelessWidget {
   Widget _buildBottomNavBar(BuildContext context) {
     return BlocBuilder<NavigationCubit, AppTab>(
       builder: (context, activeTab) {
-        return BottomNavigationBar(
-          currentIndex: activeTab.index,
-          onTap: (index) => context.read<NavigationCubit>().navigateTo(
-                AppTab.values[index],
-              ),
-          selectedItemColor: AppColors.primary0,
-          unselectedItemColor: Colors.grey,
-          backgroundColor: AppColors.primary1,
-          items: [
-            _buildProfileItem(activeTab),
-            _buildCategoryItem(activeTab),
-            _buildHomeItem(activeTab),
-          ],
+        final isHomeTab = activeTab == AppTab.shorts;
+        // Make the nav bar distinct: very dark if home, pure white with strong shadow if light mode, dark if dark mode.
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final bgColor = isHomeTab ? AppColors.primary1 : (isDark ? AppColors.primary2 : Colors.white);
+
+        return Padding(
+          padding: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
+          child: Container(
+            height: 70,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(35),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 8),
+                )
+              ],
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final tabWidth = constraints.maxWidth / 3;
+
+                return Stack(
+                  children: [
+                    // Sliding Pill Background
+                    AnimatedPositionedDirectional(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.fastOutSlowIn,
+                      top: 10,
+                      bottom: 10,
+                      start: activeTab.index * tabWidth,
+                      width: tabWidth,
+                      child: Center(
+                        child: Container(
+                          width: tabWidth * 0.8, // Slightly smaller than the full slot
+                          decoration: BoxDecoration(
+                            color: isHomeTab
+                                ? AppColors.primary0.withValues(alpha: 0.2)
+                                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Icons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _NavBarIcon(
+                          label: 'الملف الشخصي',
+                          selectedIcon: AppImages.profileSelectedIcon,
+                          unselectedIcon: AppImages.profileIcon,
+                          isSelected: activeTab == AppTab.profile,
+                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.profile),
+                          isHomeTab: isHomeTab,
+                        ),
+                        _NavBarIcon(
+                          label: 'اغتنم وقتك',
+                          selectedIcon: AppImages.categorySelectedIcon,
+                          unselectedIcon: AppImages.categoryIcon,
+                          isSelected: activeTab == AppTab.categories,
+                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.categories),
+                          isHomeTab: isHomeTab,
+                        ),
+                        _NavBarIcon(
+                          label: 'الرئيسية',
+                          selectedIcon: AppImages.homeSelectedIcon,
+                          unselectedIcon: AppImages.homeIcon,
+                          isSelected: activeTab == AppTab.shorts,
+                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.shorts),
+                          isHomeTab: isHomeTab,
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         );
       },
     );
   }
+}
 
-  BottomNavigationBarItem _buildProfileItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.profile;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.profileSelectedIcon : AppImages.profileIcon,
-        width: 24,
-        height: 24,
-      ),
-      label: 'الملف الشخصي',
-    );
-  }
+class _NavBarIcon extends StatelessWidget {
+  final String label;
+  final String selectedIcon;
+  final String unselectedIcon;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final bool isHomeTab;
 
-  BottomNavigationBarItem _buildCategoryItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.categories;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.categorySelectedIcon : AppImages.categoryIcon,
-        width: 24,
-        height: 24,
-      ),
-      label: 'اغتنم وقتك',
-    );
-  }
+  const _NavBarIcon({
+    required this.label,
+    required this.selectedIcon,
+    required this.unselectedIcon,
+    required this.isSelected,
+    required this.onTap,
+    required this.isHomeTab,
+  });
 
-  BottomNavigationBarItem _buildHomeItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.shorts;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.homeSelectedIcon : AppImages.homeIcon,
-        width: 24,
-        height: 24,
+  @override
+  Widget build(BuildContext context) {
+    final selectedColor = isHomeTab ? AppColors.primary0 : Theme.of(context).colorScheme.primary;
+    final unselectedColor = Colors.grey.shade500;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return ScaleTransition(
+                  scale: Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutBack,
+                  )),
+                  child: child,
+                );
+              },
+              child: SvgPicture.asset(
+                isSelected ? selectedIcon : unselectedIcon,
+                key: ValueKey<bool>(isSelected),
+                width: 24,
+                height: 24,
+                colorFilter: isSelected ? null : ColorFilter.mode(unselectedColor, BlendMode.srcIn),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              height: isSelected ? 4 : 0,
+            ),
+            if (isSelected)
+              Text(
+                label,
+                style: AppTextStyles.white10s400w(context).copyWith(
+                  color: selectedColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
       ),
-      label: 'الرئيسية',
     );
   }
 }
@@ -106,21 +206,26 @@ class ShortsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VideoCubit, VideoState>(
-      builder: (context, state) {
-        log('state: $state');
-        if (state is VideoInitial) {
-          context.read<VideoCubit>().loadVideos();
-          return const CustomLoadingIndicator();
-        }
-        return switch (state) {
-        
-          VideoLoading() => const CustomLoadingIndicator(),
-          VideoError(message: final message) => _ErrorDisplay(message: message),
-          VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
-          _ => const SizedBox.shrink(),
-        };
-      },
+    return Theme(
+      data: AppThemes.darkTheme,
+      child: Container(
+        color: AppThemes.darkTheme.scaffoldBackgroundColor,
+        child: BlocBuilder<VideoCubit, VideoState>(
+          builder: (context, state) {
+            log('state: \$state');
+            if (state is VideoInitial) {
+              context.read<VideoCubit>().loadVideos();
+              return const CustomLoadingIndicator();
+            }
+            return switch (state) {
+              VideoLoading() => const CustomLoadingIndicator(),
+              VideoError(message: final message) => _ErrorDisplay(message: message),
+              VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
+              _ => const SizedBox.shrink(),
+            };
+          },
+        ),
+      ),
     );
   }
 }

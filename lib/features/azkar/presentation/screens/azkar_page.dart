@@ -1,3 +1,4 @@
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/features/azkar/data/models/azkar_json.dart';
 import 'package:egtanem_application/features/azkar/presentation/widgets/azkar_list.dart';
@@ -16,19 +17,10 @@ class AzkarPage extends StatelessWidget {
     return BlocProvider(
         create: (_) => AzkarCubit(AzkarService())..loadAzkar(),
         child: Scaffold(
-            backgroundColor: AppColors.primary1,
-            appBar: AppBar(
-              scrolledUnderElevation: 0.0,
-              toolbarHeight: 100.h,
-              centerTitle: true,
-              backgroundColor: AppColors.primary1,
-              title:
-                  Text('الادعية و الاذكار', style: AppTextStyles.white24sbold),
-              actions: [
-                Row(
-                  children: [CustomBackButton()],
-                ),
-              ],
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            appBar: const CustomAppBar(
+              title: 'الادعية و الاذكار',
+              actions: [CustomBackButton()],
             ),
             body: AzkarList()));
   }

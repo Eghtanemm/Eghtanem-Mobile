@@ -38,24 +38,25 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      cursorColor: AppColors.primary0,
+      cursorColor: Theme.of(context).colorScheme.primary,
       controller: controller,
       keyboardType: widget.keyboardType,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       autofillHints: widget.autofillHints,
-      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintTextDirection: TextDirection.rtl,
-        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+        hintStyle:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
-          borderSide: const BorderSide(color: AppColors.primary0),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
         ),
         filled: true,
         fillColor: Colors.black.withValues(alpha: 0.3),

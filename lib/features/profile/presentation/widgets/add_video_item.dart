@@ -38,7 +38,7 @@ class AddVideoItem extends StatelessWidget {
             ),
             Text(
               'اضافة مقطع',
-              style: AppTextStyles.white12s400w,
+              style: AppTextStyles.white12s400w(context),
             ),
           ],
         ),

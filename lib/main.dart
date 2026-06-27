@@ -10,6 +10,9 @@ import 'package:egtanem_application/features/auth/data/repositories/auth_reposit
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:egtanem_application/core/theme/app_themes.dart';
+import 'package:egtanem_application/core/theme/theme_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/utilities/injection.dart';
 
 bool isLoggedIn = false;
@@ -29,7 +32,12 @@ Future<void> main() async {
   );
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(const MyApp());
+  runApp(
+    BlocProvider(
+      create: (_) => ThemeCubit(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -50,14 +58,20 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MaterialApp.router(
-          themeMode: ThemeMode.dark,
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
-          routerConfig: router,
-          builder: (context, child) {
-            return SafeArea(
-              child: child ?? const SizedBox.shrink(),
+        return BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            return MaterialApp.router(
+              themeMode: themeMode,
+              theme: AppThemes.lightTheme,
+              darkTheme: AppThemes.darkTheme,
+              debugShowCheckedModeBanner: false,
+              scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
+              routerConfig: router,
+              builder: (context, child) {
+                return SafeArea(
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
             );
           },
         );

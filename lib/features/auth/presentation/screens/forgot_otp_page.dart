@@ -16,11 +16,12 @@ class ForgotOtpPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColors.primary1,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold),
+          title: Text('التحقق من الرمز',
+              style: AppTextStyles.white24sbold(context)),
           centerTitle: true,
-          backgroundColor: AppColors.primary1,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
           foregroundColor: Colors.white,
         ),
@@ -36,20 +37,20 @@ class ForgotOtpPage extends StatelessWidget {
                 Icon(
                   Icons.security,
                   size: 80.h,
-                  color: AppColors.primary0,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(height: 24),
 
                 Text(
                   'أدخل رمز التحقق',
-                  style: AppTextStyles.white22sbold,
+                  style: AppTextStyles.white22sbold(context),
                 ),
                 SizedBox(height: 8.h),
 
                 Text(
                   'لقد أرسلنا رمز التحقق إلى\n$email',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.white14s400w
+                  style: AppTextStyles.white14s400w(context)
                       .copyWith(color: Colors.white54),
                 ),
                 SizedBox(height: 30.h),
@@ -70,7 +71,7 @@ class ForgotOtpPage extends StatelessWidget {
                 Text(
                   'من خلال التحقق، فإنك توافق على الشروط والأحكام',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.white10s400w
+                  style: AppTextStyles.white10s400w(context)
                       .copyWith(color: Colors.white54),
                 ),
               ],
@@ -160,7 +161,7 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 maxLength: 1,
-                style: AppTextStyles.white24sbold,
+                style: AppTextStyles.white24sbold(context),
                 decoration: InputDecoration(
                   counterText: '',
                   filled: true,
@@ -173,8 +174,8 @@ class _OTPInputFieldsState extends State<OTPInputFields> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary0,
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
                       width: 2,
                     ),
                   ),
@@ -252,14 +253,14 @@ class _VerifyButtonState extends State<VerifyButton> {
             context.read<VerifyForgetOtpCubit>().verifyOtp(email: widget.email);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary0,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
           child: isLoading
               ? const CircularProgressIndicator(color: Colors.white)
-              : Text('تأكيد الرمز', style: AppTextStyles.white16s4w),
+              : Text('تأكيد الرمز', style: AppTextStyles.white16s4w(context)),
         ),
       ),
     );

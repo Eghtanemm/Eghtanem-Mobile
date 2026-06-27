@@ -8,6 +8,7 @@ import 'package:egtanem_application/features/tafseer/presentation/widgets/surah_
 import 'package:egtanem_application/features/tafseer/presentation/widgets/tafseer_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TafseerScreen extends StatelessWidget {
@@ -19,12 +20,9 @@ class TafseerScreen extends StatelessWidget {
       create: (_) => TafseerCubit(TafseerRepositoryImpl()),
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        backgroundColor: AppColors.primary1,
-        appBar: AppBar(
-          scrolledUnderElevation: 0.0,
-          toolbarHeight: 100.h,
-          title: const Text("التفسير"),
-          leading: const SizedBox(),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: const CustomAppBar(
+          title: "التفسير",
           actions: [CustomBackButton()],
         ),
         body: const TafseerGrid(),
@@ -80,7 +78,7 @@ extension BottomSheetExtension on TafseerCubit {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.primary1,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (_) => TafseerBottomSheet(
         suraName: Constants.suraNames[suraIndex],
         interpretations: suraInterpretations,

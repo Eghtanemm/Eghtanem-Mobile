@@ -21,14 +21,14 @@ class SurahCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.primary1,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(10.r),
         ),
         alignment: Alignment.center,
         child: Text(
           Constants.suraNames[suraIndex],
           textAlign: TextAlign.center,
-          style: AppTextStyles.white20sbold,
+          style: AppTextStyles.white20sbold(context),
         ),
       ),
     );

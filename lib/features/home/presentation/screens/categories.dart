@@ -19,29 +19,29 @@ class CategoriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary1,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            backgroundColor: AppColors.primary1,
-            expandedHeight: 180.h,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            expandedHeight: 110.h,
             pinned: true,
             elevation: 0,
             flexibleSpace: FlexibleSpaceBar(
+              centerTitle: true,
               title: Text(
                 'اغتنم وقتك',
-                style: AppTextStyles.white22sbold.copyWith(
-                  color: Colors.white,
+                style: AppTextStyles.white22sbold(context).copyWith(
+                  color: Theme.of(context).colorScheme.primary,
                   shadows: [
-                    const Shadow(
-                      color: Colors.black87,
-                      blurRadius: 10,
-                      offset: Offset(0, 2),
+                    Shadow(
+                      color: Colors.black.withOpacity(0.5),
+                      offset: const Offset(1, 1),
+                      blurRadius: 3,
                     ),
                   ],
                 ),
               ),
-              centerTitle: true,
               background: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -50,14 +50,14 @@ class CategoriesPage extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                   Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        stops: [0.4, 1.0],
+                        stops: const [0.4, 1.0],
                         colors: [
                           Colors.transparent,
-                          AppColors.primary1,
+                          Theme.of(context).colorScheme.surface,
                         ],
                       ),
                     ),
@@ -77,8 +77,10 @@ class CategoriesPage extends StatelessWidget {
                       imagePath: AppImages.quranImage,
                       cardName: 'قرآن كريم',
                       onTap: () async {
-                        var sura = await SharedPrefHelper.getString(Constants.sura);
-                        var page = await SharedPrefHelper.getInt(Constants.page);
+                        var sura =
+                            await SharedPrefHelper.getString(Constants.sura);
+                        var page =
+                            await SharedPrefHelper.getInt(Constants.page);
 
                         WidgetsBinding.instance.addPostFrameCallback((_) {
                           Navigator.push(

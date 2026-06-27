@@ -112,7 +112,7 @@ class FirstPageState extends State<FirstPage> {
                     Text(
                       '!مرحباً بك في إغتنم',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.white24sbold,
+                      style: AppTextStyles.white24sbold(context),
                     ),
                     SizedBox(
                       height: 15.h,
@@ -123,7 +123,7 @@ class FirstPageState extends State<FirstPage> {
                       child: Text(
                         'قال رسولُ اللهِ صلَّى اللهُ عليه وسلَّم لرجلٍ وهو يَعِظُه : اغتنِمْ خمسًا قبل خمسٍ : شبابَك قبل هَرَمِك، وصِحَّتَك قبل سَقَمِك، وغناك قبل فقرِك، وفراغَك قبل شُغلِك، وحياتَك قبل موتِك',
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.white22sbold,
+                        style: AppTextStyles.white22sbold(context),
                       ),
                     ),
                     SizedBox(height: 0.12.sh),
@@ -135,10 +135,10 @@ class FirstPageState extends State<FirstPage> {
                           context.pushReplacementNamed(Routes.onBoarding2);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary0,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
                         ),
                         child:
-                            Text('إستمرار', style: AppTextStyles.white20sbold),
+                            Text('إستمرار', style: AppTextStyles.white20sbold(context)),
                       ),
                     ),
                     SizedBox(height: 60.h),

@@ -23,16 +23,16 @@ class EditItem extends StatelessWidget {
       height: 120.h,
       width: double.infinity,
       decoration: BoxDecoration(
-          color: AppColors.primary0,
+          color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(12),
-          border: BoxBorder.all(color: AppColors.primary2)),
+          border: BoxBorder.all(color: Theme.of(context).colorScheme.surfaceContainer)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             title,
             style:
-                AppTextStyles.white20sbold.copyWith(color: AppColors.primary1),
+                AppTextStyles.white20sbold(context).copyWith(color: Theme.of(context).colorScheme.surface),
           ),
           Spacer(),
           Row(
@@ -42,20 +42,20 @@ class EditItem extends StatelessWidget {
                   onPressed: changeFn,
                   child: Text(
                     'تغير',
-                    style: AppTextStyles.white18sbold
-                        .copyWith(color: AppColors.primary2),
+                    style: AppTextStyles.white18sbold(context)
+                        .copyWith(color: Theme.of(context).colorScheme.surfaceContainer),
                   )),
               Spacer(),
               isPass
                   ? Text(
                       '##########',
-                      style: AppTextStyles.white16s4w,
+                      style: AppTextStyles.white16s4w(context),
                     )
                   : FutureBuilder(
                       future: SharedPrefHelper.getString(data!),
                       builder: (context, snapshot) => Text(
                         snapshot.data.toString(),
-                        style: AppTextStyles.white18sbold,
+                        style: AppTextStyles.white18sbold(context),
                       ),
                     ),
             ],

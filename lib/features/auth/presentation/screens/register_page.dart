@@ -93,7 +93,7 @@ class RegistrationPageState extends State<RegistrationPage> {
       ),
       title: Text(
         'إنشاء حساب جديد',
-        style: AppTextStyles.white18sbold.copyWith(color: Colors.white),
+        style: AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
       ),
     );
   }
@@ -194,10 +194,10 @@ class RegistrationPageState extends State<RegistrationPage> {
       textDirection: TextDirection.rtl,
       textAlign: TextAlign.center,
       autofillHints: const [AutofillHints.newPassword],
-      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: 'أدخل كلمة المرور',
-        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+        hintStyle: AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -233,11 +233,11 @@ class RegistrationPageState extends State<RegistrationPage> {
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
       autofillHints: autofillHints,
-      style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+      style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: hintText,
         hintTextDirection: TextDirection.rtl,
-        hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+        hintStyle: AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -261,7 +261,7 @@ class RegistrationPageState extends State<RegistrationPage> {
           ? const Center(child: CircularProgressIndicator(color: Colors.white))
           : ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary0,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
                 ),
@@ -279,7 +279,7 @@ class RegistrationPageState extends State<RegistrationPage> {
                     },
               child: Text(
                 'تسجيل',
-                style: AppTextStyles.white20sbold.copyWith(color: Colors.white),
+                style: AppTextStyles.white20sbold(context).copyWith(color: Colors.white),
               ),
             ),
     );
