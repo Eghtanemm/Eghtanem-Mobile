@@ -79,7 +79,7 @@ class Video {
 
 @JsonSerializable()
 class EngagementOverview {
-  int likes;
+  final int likes;
   final int comments;
   final int views;
 

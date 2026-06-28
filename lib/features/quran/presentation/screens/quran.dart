@@ -1,7 +1,6 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
-import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/utilities/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/core/widgets/search_input.dart';
@@ -212,14 +211,18 @@ class _SurahListView extends StatelessWidget {
                       child: Text(
                         'آخر قراءة: ${lastSurah.nameAr} - آية ${data.settings.lastAyah}',
                         style: AppTextStyles.white14s400w(context).copyWith(
-                          color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black87,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Colors.black87,
                         ),
                       ),
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
                       size: 15.w,
-                      color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white70
+                          : Colors.black54,
                     ),
                   ],
                 ),
@@ -326,12 +329,16 @@ class _SurahSearchTile extends StatelessWidget {
       title: Text(surah.nameAr, style: AppTextStyles.white18sbold(context)),
       subtitle: Text(
         '${surah.ayahCount} آية - ${surah.revelationType}',
-        style:
-            AppTextStyles.white12s400w(context).copyWith(color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black54),
+        style: AppTextStyles.white12s400w(context).copyWith(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.white60
+                : Colors.black54),
       ),
       trailing: Icon(
         Icons.arrow_forward_ios,
-        color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black38,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Colors.white60
+            : Colors.black38,
         size: 15.w,
       ),
       onTap: onTap,
@@ -396,7 +403,9 @@ class _SectionTitle extends StatelessWidget {
       child: Text(
         title,
         style: AppTextStyles.white16s4w(context).copyWith(
-          color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white70
+              : Colors.black54,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -441,10 +450,11 @@ class _EmptyState extends StatelessWidget {
     return Center(
       child: Text(
         message,
-        style:
-            AppTextStyles.white16s4w(context).copyWith(
-                color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
-            ),
+        style: AppTextStyles.white16s4w(context).copyWith(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white70
+              : Colors.black54,
+        ),
       ),
     );
   }

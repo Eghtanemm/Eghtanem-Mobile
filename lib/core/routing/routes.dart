@@ -11,7 +11,5 @@ class Routes {
   static const String forgotPassword = '/forgotPassword';
   static const String resetPassword = '/resetPassword';
   static const String verifyForgetOtp = '/verifyForgetOtp';
-  static const String likedHadiths = '/likedHadiths';
   static const String editProfilePage = '/editProfilePage';
-  static const String videoPreviewPage = '/videoPreviewPage';
 }

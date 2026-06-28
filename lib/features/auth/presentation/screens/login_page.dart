@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:logger/logger.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class LoginPage extends StatefulWidget {
@@ -30,25 +29,6 @@ class LoginPageState extends State<LoginPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _logger.i('LoginPage dependencies changed');
-    _precacheImages(context);
-  }
-
-  void _precacheImages(BuildContext context) {
-    _logger.d('Starting image precaching');
-    final images = [
-      'assets/cards_photos/احاديث.webp',
-      'assets/cards_photos/المصحف.webp',
-      'assets/cards_photos/السيره النبويه.webp',
-      'assets/cards_photos/عقيده.webp',
-      'assets/cards_photos/الأخلاق الإسلامية.webp',
-      'assets/cards_photos/الأدعية والأذكار.webp',
-    ];
-
-    for (final imagePath in images) {
-      _logger.t('Precaching image: $imagePath');
-      precacheImage(AssetImage(imagePath), context);
-    }
-    _logger.d('Image precaching completed');
   }
 
   void _navigateToMainScreen() {

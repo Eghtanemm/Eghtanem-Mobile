@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/utilities/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_ayah.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_page_map.dart';
@@ -36,7 +36,6 @@ class SuraPage extends StatefulWidget {
 
 class _SuraPageState extends State<SuraPage> {
   final QuranRepository _repository = QuranRepository();
-  late final StreamSubscription<bool> _audioSubscription;
   final _decoratedMushafKey = GlobalKey<DecoratedMushafLayoutState>();
   final ScrollController _scrollController = ScrollController();
   final Map<int, GlobalKey> _ayahKeys = {};
@@ -419,8 +418,10 @@ class _SuraPageState extends State<SuraPage> {
                               divisions: 18,
                               activeColor:
                                   Theme.of(context).colorScheme.primary,
-                              inactiveColor:
-                                  Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.1),
+                              inactiveColor: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Colors.white.withValues(alpha: 0.2)
+                                  : Colors.black.withValues(alpha: 0.1),
                               value: draftSize.clamp(18, 36).toDouble(),
                               onChanged: (value) {
                                 setSheetState(() => draftSize = value);
@@ -489,19 +490,32 @@ class _SuraPageState extends State<SuraPage> {
                             style: AppTextStyles.white14s400w(context),
                             decoration: InputDecoration(
                               hintText: 'ابحث داخل السورة',
-                              hintStyle: AppTextStyles.white14s400w(context).copyWith(
-                                color: Theme.of(context).brightness == Brightness.dark ? Colors.white54 : Colors.black45,
+                              hintStyle:
+                                  AppTextStyles.white14s400w(context).copyWith(
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white54
+                                    : Colors.black45,
                               ),
                               prefixIcon: Icon(
                                 Icons.search,
-                                color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white70
+                                    : Colors.black54,
                               ),
                               filled: true,
-                              fillColor: Theme.of(context).brightness == Brightness.dark ? Colors.black.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.05),
+                              fillColor: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? Colors.black.withValues(alpha: 0.25)
+                                  : Colors.black.withValues(alpha: 0.05),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8.r),
                                 borderSide: BorderSide(
-                                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.1),
+                                  color: Theme.of(context).brightness ==
+                                          Brightness.dark
+                                      ? Colors.white.withValues(alpha: 0.18)
+                                      : Colors.black.withValues(alpha: 0.1),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -531,7 +545,10 @@ class _SuraPageState extends State<SuraPage> {
                                       'اكتب كلمة للبحث',
                                       style: AppTextStyles.white14s400w(context)
                                           .copyWith(
-                                        color: Theme.of(context).brightness == Brightness.dark ? Colors.white60 : Colors.black54,
+                                        color: Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? Colors.white60
+                                            : Colors.black54,
                                       ),
                                     ),
                                   )
@@ -612,7 +629,9 @@ class _SuraPageState extends State<SuraPage> {
               decoration: InputDecoration(
                 hintText: 'من 1 إلى ${payload.surah.ayahCount}',
                 hintStyle: AppTextStyles.white14s400w(context).copyWith(
-                  color: Theme.of(context).brightness == Brightness.dark ? Colors.white54 : Colors.black45,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white54
+                      : Colors.black45,
                 ),
                 focusedBorder: UnderlineInputBorder(
                   borderSide:
@@ -675,7 +694,9 @@ class _SuraPageState extends State<SuraPage> {
                       child: Text(
                         'لا توجد آيات مفضلة في هذه السورة',
                         style: AppTextStyles.white14s400w(context).copyWith(
-                          color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black54,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white70
+                              : Colors.black54,
                         ),
                       ),
                     )
@@ -805,9 +826,11 @@ class _SuraPageState extends State<SuraPage> {
                           slivers: [
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: EdgeInsets.fromLTRB(18.w, 90.h, 18.w, 92.h),
+                                padding:
+                                    EdgeInsets.fromLTRB(18.w, 90.h, 18.w, 92.h),
                                 child: switch (_readerLayout) {
-                                  QuranReaderLayout.mushaf => MushafReadingLayout(
+                                  QuranReaderLayout.mushaf =>
+                                    MushafReadingLayout(
                                       payload: payload,
                                       fontSize: _fontSize,
                                       pageKeys: _pageKeys,
@@ -837,7 +860,8 @@ class _SuraPageState extends State<SuraPage> {
                   right: 0,
                   child: SafeArea(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(35.r),
                         child: BackdropFilter(
@@ -845,9 +869,10 @@ class _SuraPageState extends State<SuraPage> {
                           child: Container(
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).brightness == Brightness.dark 
-                                ? AppColors.primary2.withValues(alpha: 0.85) 
-                                : Colors.white.withValues(alpha: 0.85),
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.primary2.withValues(alpha: 0.85)
+                                  : Colors.white.withValues(alpha: 0.85),
                               borderRadius: BorderRadius.circular(35.r),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.1),
@@ -855,7 +880,11 @@ class _SuraPageState extends State<SuraPage> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.3 : 0.08),
+                                  color: Colors.black.withValues(
+                                      alpha: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? 0.3
+                                          : 0.08),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                   offset: const Offset(0, 8),
@@ -867,13 +896,20 @@ class _SuraPageState extends State<SuraPage> {
                               children: [
                                 IconButton(
                                   tooltip: 'رجوع',
-                                  icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.primary),
+                                  icon: Icon(Icons.arrow_back,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary),
                                   onPressed: () => Navigator.pop(context),
                                 ),
                                 Text(
                                   payload.surah.nameAr,
-                                  style: AppTextStyles.white22sbold(context).copyWith(
-                                    color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Theme.of(context).colorScheme.primary,
+                                  style: AppTextStyles.white22sbold(context)
+                                      .copyWith(
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : Theme.of(context).colorScheme.primary,
                                   ),
                                 ),
                                 Row(
@@ -881,19 +917,27 @@ class _SuraPageState extends State<SuraPage> {
                                   children: [
                                     IconButton(
                                       tooltip: 'حجم الخط',
-                                      icon: Icon(Icons.format_size, color: Theme.of(context).colorScheme.primary),
+                                      icon: Icon(Icons.format_size,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary),
                                       onPressed: _showFontSheet,
                                     ),
                                     PopupMenuButton<QuranReaderLayout>(
                                       tooltip: 'طريقة العرض',
                                       initialValue: _readerLayout,
-                                      color: Theme.of(context).colorScheme.surface,
+                                      color:
+                                          Theme.of(context).colorScheme.surface,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20.r),
+                                        borderRadius:
+                                            BorderRadius.circular(20.r),
                                       ),
                                       elevation: 12,
                                       position: PopupMenuPosition.under,
-                                      icon: Icon(_readerLayoutIcon, color: Theme.of(context).colorScheme.primary),
+                                      icon: Icon(_readerLayoutIcon,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary),
                                       onSelected: _changeReaderLayout,
                                       itemBuilder: (context) => [
                                         PopupMenuItem(
@@ -901,7 +945,8 @@ class _SuraPageState extends State<SuraPage> {
                                           child: _LayoutMenuItem(
                                             icon: Icons.view_agenda_outlined,
                                             title: 'آية وتفسير',
-                                            isSelected: _readerLayout == QuranReaderLayout.tafsir,
+                                            isSelected: _readerLayout ==
+                                                QuranReaderLayout.tafsir,
                                           ),
                                         ),
                                         PopupMenuItem(
@@ -909,15 +954,19 @@ class _SuraPageState extends State<SuraPage> {
                                           child: _LayoutMenuItem(
                                             icon: Icons.menu_book,
                                             title: 'قراءة صفحات',
-                                            isSelected: _readerLayout == QuranReaderLayout.mushaf,
+                                            isSelected: _readerLayout ==
+                                                QuranReaderLayout.mushaf,
                                           ),
                                         ),
                                         PopupMenuItem(
-                                          value: QuranReaderLayout.decoratedMushaf,
+                                          value:
+                                              QuranReaderLayout.decoratedMushaf,
                                           child: _LayoutMenuItem(
                                             icon: Icons.auto_stories,
                                             title: 'مصحف كلاسيكي',
-                                            isSelected: _readerLayout == QuranReaderLayout.decoratedMushaf,
+                                            isSelected: _readerLayout ==
+                                                QuranReaderLayout
+                                                    .decoratedMushaf,
                                           ),
                                         ),
                                       ],
@@ -958,8 +1007,8 @@ class _LayoutMenuItem extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
       decoration: BoxDecoration(
-        color: isSelected 
-            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1) 
+        color: isSelected
+            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12.r),
       ),
@@ -970,15 +1019,15 @@ class _LayoutMenuItem extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: isSelected 
-                    ? Theme.of(context).colorScheme.primary 
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
                     : (isDark ? Colors.grey[800] : Colors.grey[100]),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                icon, 
-                color: isSelected 
-                    ? Colors.white 
+                icon,
+                color: isSelected
+                    ? Colors.white
                     : (isDark ? Colors.white70 : Colors.black54),
                 size: 20.w,
               ),
@@ -986,10 +1035,10 @@ class _LayoutMenuItem extends StatelessWidget {
             SizedBox(width: 14.w),
             Expanded(
               child: Text(
-                title, 
+                title,
                 style: AppTextStyles.white14s400w(context).copyWith(
-                  color: isSelected 
-                      ? Theme.of(context).colorScheme.primary 
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primary
                       : (isDark ? Colors.white : Colors.black87),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 15.sp,

@@ -1,5 +1,8 @@
 class ApiEndpoints {
-  static const String baseUrl = 'http://185.177.73.30/api';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://185.177.73.30/api',
+  );
 
   static const String register = '$baseUrl/register';
   static const String login = '$baseUrl/login';
@@ -11,4 +14,5 @@ class ApiEndpoints {
   static String videoDetails(int id) => '$baseUrl/videos/$id';
   static String videoComments(int id) => '$baseUrl/videos/$id/comments';
   static String videoLikes(int id) => '$baseUrl/videos/$id/like';
+  static String videoStream(int id) => '$baseUrl/videos/$id/stream';
 }

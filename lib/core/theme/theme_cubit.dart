@@ -12,6 +12,7 @@ class ThemeCubit extends Cubit<ThemeMode> {
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     final isDark = prefs.getBool(_themePrefKey) ?? true;
+    if (isClosed) return;
     emit(isDark ? ThemeMode.dark : ThemeMode.light);
   }
 
@@ -19,7 +20,7 @@ class ThemeCubit extends Cubit<ThemeMode> {
     final isCurrentlyDark = state == ThemeMode.dark;
     final newMode = isCurrentlyDark ? ThemeMode.light : ThemeMode.dark;
     emit(newMode);
-    
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_themePrefKey, newMode == ThemeMode.dark);
   }

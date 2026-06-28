@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/core/utils/search_normalizer.dart';
+import 'package:egtanem_application/core/utilities/search_normalizer.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_ayah.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_settings.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_surah.dart';

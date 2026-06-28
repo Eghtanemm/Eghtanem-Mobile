@@ -1,8 +1,6 @@
-import 'dart:ui';
 import 'dart:developer';
 import 'package:egtanem_application/core/constants/deep_links.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
@@ -33,7 +31,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
   VideoPlayerController? _videoController;
   bool _isInitialized = false;
   bool _isPlaying = true;
-  bool _isSpeedUp = false;
 
   @override
   void initState() {
@@ -55,7 +52,8 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
       if (mounted) {
         setState(() => _isInitialized = true);
         _videoController
-          ?..play()
+          ?..setPlaybackSpeed(1.0)
+          ..play()
           ..setLooping(true);
       }
     } catch (e) {
@@ -65,10 +63,8 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
 
   @override
   void dispose() {
-    if (_isInitialized) {
-      _videoController?.pause();
-      _videoController?.dispose();
-    }
+    _videoController?.pause();
+    _videoController?.dispose();
     super.dispose();
   }
 
@@ -77,13 +73,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
     if (!mounted) return;
     setState(() => _isPlaying = !_isPlaying);
     _isPlaying ? _videoController?.play() : _videoController?.pause();
-  }
-
-  void _handleSpeedChange(bool speedUp) {
-    _videoController?.setPlaybackSpeed(speedUp ? 2.0 : 1.0);
-    if (mounted) {
-      setState(() => _isSpeedUp = speedUp);
-    }
   }
 
   @override
@@ -98,8 +87,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
       },
       child: GestureDetector(
         onTap: _togglePlayback,
-        onLongPressStart: (_) => _handleSpeedChange(true),
-        onLongPressEnd: (_) => _handleSpeedChange(false),
         child: Stack(
           children: [
             _buildVideoContent(),
@@ -123,7 +110,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
                 ),
               ),
             ),
-            if (_isSpeedUp) const _SpeedIndicator(),
             _PlayButton(isPlaying: _isPlaying),
             _InteractionPanel(
               video: widget.video,
@@ -155,40 +141,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
                 strokeWidth: 2,
               ),
             ),
-    );
-  }
-}
-
-class _SpeedIndicator extends StatelessWidget {
-  const _SpeedIndicator();
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      top: 40.h,
-      left: 16.w,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.fast_forward_rounded, color: Colors.white, size: 16.sp),
-                SizedBox(width: 4.w),
-                Text('2x speed', style: AppTextStyles.white14s400w(context).copyWith(fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -11,7 +11,7 @@ part 'auth_service.g.dart';
 @RestApi(baseUrl: ApiEndpoints.baseUrl)
 abstract class AuthService {
   factory AuthService(Dio dio) = _AuthService;
- @POST("/refresh-token")
+  @POST("/refresh-token")
   @FormUrlEncoded()
   Future<RefreshTokenModel> refreshToken(
     @Field('refresh_token') String refreshToken,
@@ -32,7 +32,6 @@ abstract class AuthService {
     @Field('password') String password,
   );
 
- 
   @POST("/verify-otp")
   @FormUrlEncoded()
   Future<AuthResponse> verifyOtp(
@@ -48,29 +47,28 @@ abstract class AuthService {
 
   @POST("/forgot-password")
   @FormUrlEncoded()
-  Future<void> forgotPassword (
+  Future<void> forgotPassword(
     @Field('email') String email,
   );
 
   @POST("/reset-password")
   @FormUrlEncoded()
-  Future<void> resetPassword (
+  Future<void> resetPassword(
     @Field('email') String email,
     @Field('password') String password,
     @Field('reset_token') String resetToken,
-    @Field('password_confirmation') String passwordConfirmation
+    @Field('password_confirmation') String passwordConfirmation,
   );
 
   @POST("/verify-reset-code")
   @FormUrlEncoded()
-  Future<ForgotOtpResponse> verifyResetCode (
+  Future<ForgotOtpResponse> verifyResetCode(
     @Field('email') String email,
     @Field('code') String code,
   );
 
   @POST("/logout")
-  @FormUrlEncoded()
-  Future<void> logout (
+  Future<void> logout(
     @Header('Authorization') String token,
   );
 }

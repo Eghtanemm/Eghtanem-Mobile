@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,29 +8,35 @@ class CustomTextField extends StatefulWidget {
       this.keyboardType,
       required this.hintText,
       this.autofillHints,
-      this.validator});
+      this.validator,
+      this.controller,
+      this.onChanged});
 
   final TextInputType? keyboardType;
   final String hintText;
   final List<String>? autofillHints;
   final String? Function(String?)? validator;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
-  late TextEditingController controller;
+  late final TextEditingController _controller;
 
   @override
   void initState() {
-    controller = TextEditingController();
     super.initState();
+    _controller = widget.controller ?? TextEditingController();
   }
 
   @override
   void dispose() {
-    controller.dispose();
+    if (widget.controller == null) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -39,7 +44,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
   Widget build(BuildContext context) {
     return TextFormField(
       cursorColor: Theme.of(context).colorScheme.primary,
-      controller: controller,
+      controller: _controller,
       keyboardType: widget.keyboardType,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
@@ -62,6 +67,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         fillColor: Colors.black.withValues(alpha: 0.3),
       ),
       validator: widget.validator,
+      onChanged: widget.onChanged,
     );
   }
 }

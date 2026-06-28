@@ -10,8 +10,10 @@ class Constants {
   static const String quranFavoriteAyahs = "quranFavoriteAyahs";
   static const String shardName = "shardName";
   static const String shardEmail = "shardEmail";
-  static const String accessToken = "shardToken";
-  static const String shardRefreshToken = "shardRefreshToken";
+  static const String accessTokenExpiresAt = "accessTokenExpiresAt";
+  static const String refreshTokenExpiresAt = "refreshTokenExpiresAt";
+  static const String legacyAccessTokenExpiresAt = "shardToken";
+  static const String legacyRefreshTokenExpiresAt = "shardRefreshToken";
 
   static const List<String> suraNames = [
     "الفاتحة",

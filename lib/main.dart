@@ -6,7 +6,7 @@ import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/core/utilities/shred_pref.dart';
-import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,14 +15,12 @@ import 'package:egtanem_application/core/theme/theme_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/utilities/injection.dart';
 
-bool isLoggedIn = false;
-bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await setupDependencies();
-  await getTokens();
-  isOnBoardingCompleted =
-      await SharedPrefHelper.getBool(Constants.onboarding) ?? false;
+  final isLoggedIn = await restoreSession();
+  final isOnBoardingCompleted =
+      await SharedPrefHelper.getBool(Constants.onboarding);
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -35,22 +33,28 @@ Future<void> main() async {
   runApp(
     BlocProvider(
       create: (_) => ThemeCubit(),
-      child: const MyApp(),
+      child: MyApp(
+        initialLocation: _initialLocation(
+          isLoggedIn: isLoggedIn,
+          isOnBoardingCompleted: isOnBoardingCompleted,
+        ),
+      ),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({
+    super.key,
+    required this.initialLocation,
+  });
+
+  final String initialLocation;
 
   @override
   Widget build(BuildContext context) {
     final router = AppRouter.createRouter(
-      initialLocation: isLoggedIn
-          ? Routes.navigationBarView
-          : isOnBoardingCompleted
-              ? Routes.signIn
-              : Routes.onBoarding1,
+      initialLocation: initialLocation,
     );
 
     return ScreenUtilInit(
@@ -68,9 +72,7 @@ class MyApp extends StatelessWidget {
               scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
               routerConfig: router,
               builder: (context, child) {
-                return SafeArea(
-                  child: child ?? const SizedBox.shrink(),
-                );
+                return child ?? const SizedBox.shrink();
               },
             );
           },
@@ -80,60 +82,77 @@ class MyApp extends StatelessWidget {
   }
 }
 
-Future<void> getTokens() async {
+String _initialLocation({
+  required bool isLoggedIn,
+  required bool isOnBoardingCompleted,
+}) {
+  if (isLoggedIn) return Routes.navigationBarView;
+  if (isOnBoardingCompleted) return Routes.signIn;
+  return Routes.onBoarding1;
+}
+
+Future<bool> restoreSession() async {
   final accessToken = await SecureStorage.getAccessToken();
   final refreshToken = await SecureStorage.getRefreshToken();
-  final accessTokenExpiresAt =
-      await SharedPrefHelper.getString(Constants.accessToken);
-  final refreshTokenExpiresAt =
-      await SharedPrefHelper.getString(Constants.shardRefreshToken);
+  final accessTokenExpiresAt = await _readPreferenceFallback(
+    Constants.accessTokenExpiresAt,
+    Constants.legacyAccessTokenExpiresAt,
+  );
+  final refreshTokenExpiresAt = await _readPreferenceFallback(
+    Constants.refreshTokenExpiresAt,
+    Constants.legacyRefreshTokenExpiresAt,
+  );
 
   if (refreshToken == null ||
       refreshToken.isEmpty ||
-      refreshTokenExpiresAt == null ||
       refreshTokenExpiresAt.isEmpty) {
     await SecureStorage.clear();
-    isLoggedIn = false;
     SessionManager.isAuthenticated = false;
-    return;
+    return false;
   }
 
   final now = DateTime.now();
   final refreshTokenExpireAt = DateTime.tryParse(refreshTokenExpiresAt);
   if (refreshTokenExpireAt == null) {
     await SecureStorage.clear();
-    isLoggedIn = false;
     SessionManager.isAuthenticated = false;
-    return;
+    return false;
   }
 
-  if (now.isAfter(refreshTokenExpireAt) ||
-      refreshTokenExpireAt.difference(now).inDays < 1) {
+  if (_expiresWithin(refreshTokenExpireAt, now, const Duration(minutes: 5))) {
     await SecureStorage.clear();
-    isLoggedIn = false;
     SessionManager.isAuthenticated = false;
-    return;
+    return false;
   }
 
-  final accessTokenExpireAt = DateTime.tryParse(accessTokenExpiresAt ?? '');
+  final accessTokenExpireAt = DateTime.tryParse(accessTokenExpiresAt);
   final shouldRefreshAccessToken = accessToken == null ||
       accessToken.isEmpty ||
       accessTokenExpireAt == null ||
-      now.isAfter(accessTokenExpireAt) ||
-      accessTokenExpireAt.difference(now).inDays < 1;
+      _expiresWithin(accessTokenExpireAt, now, const Duration(minutes: 30));
 
   if (shouldRefreshAccessToken) {
     try {
-      await AuthRepositoryImpl().refreshToken(refreshToken: refreshToken);
+      await getIt<AuthRepository>().refreshToken(refreshToken: refreshToken);
     } catch (e) {
       log('Failed to refresh access token: $e');
       await SecureStorage.clear();
-      isLoggedIn = false;
       SessionManager.isAuthenticated = false;
-      return;
+      return false;
     }
   }
 
-  isLoggedIn = true;
   SessionManager.isAuthenticated = true;
+  return true;
+}
+
+Future<String> _readPreferenceFallback(
+    String primaryKey, String legacyKey) async {
+  final primary = await SharedPrefHelper.getString(primaryKey);
+  if (primary.isNotEmpty) return primary;
+  return SharedPrefHelper.getString(legacyKey);
+}
+
+bool _expiresWithin(DateTime expiry, DateTime now, Duration threshold) {
+  return !expiry.isAfter(now.add(threshold));
 }

@@ -1,6 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_pasword_cubit/reset_pasword_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo_impl.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -17,7 +23,7 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 final GetIt getIt = GetIt.instance;
 
 // Update injection.dart
-setupDependencies() {
+Future<void> setupDependencies() async {
   // Dio with interceptors
   final dio = Dio()
     ..interceptors.add(AuthInterceptor()) // Add auth interceptor FIRST
@@ -37,6 +43,9 @@ setupDependencies() {
   getIt.registerSingleton<VideoService>(VideoService(dio));
   getIt.registerSingleton<ApiService>(ApiService(dio));
 
+  getIt.registerSingleton<AuthRepository>(
+    AuthRepositoryImpl(getIt<AuthService>()),
+  );
   getIt.registerSingleton<VideoRepository>(
       VideoRepositoryImpl(getIt<VideoService>()));
 
@@ -44,8 +53,12 @@ setupDependencies() {
       ProfileRepoImpl(getIt.get<ApiService>()));
 
   // Cubits
-  getIt.registerFactory(() => LoginCubit());
-  getIt.registerFactory(() => RegistrationCubit());
+  getIt.registerFactory(() => LoginCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => RegistrationCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => VerifyOtpCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => ForgetPasswordCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => VerifyForgetOtpCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => ResetPaswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VideoCubit(getIt<VideoRepository>()));
   getIt.registerFactory(() => NavigationCubit());
 }

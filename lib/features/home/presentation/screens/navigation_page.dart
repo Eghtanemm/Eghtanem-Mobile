@@ -1,6 +1,4 @@
 import 'dart:developer';
-
-import 'dart:ui';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
@@ -11,7 +9,6 @@ import 'package:egtanem_application/features/video/data/models/video_model.dart'
 import 'package:egtanem_application/core/utilities/cache_manger.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
-import 'package:egtanem_application/features/home/presentation/screens/categories.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,21 +20,21 @@ class AppNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        extendBody: true,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        body: BlocBuilder<NavigationCubit, AppTab>(
-          builder: (context, activeTab) {
-            return _getActiveScreen(activeTab);
-          },
-        ),
-        bottomNavigationBar: _buildBottomNavBar(context),
-      );
+      extendBody: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: BlocBuilder<NavigationCubit, AppTab>(
+        builder: (context, activeTab) {
+          return _getActiveScreen(activeTab);
+        },
+      ),
+      bottomNavigationBar: _buildBottomNavBar(context),
+    );
   }
 
   Widget _getActiveScreen(AppTab tab) {
     return switch (tab) {
       AppTab.profile => const ProfilePage(),
-      AppTab.categories => const CategoriesPage(),
+      // AppTab.categories => const CategoriesPage(),
       AppTab.shorts => const ShortsScreen(),
     };
   }
@@ -48,7 +45,9 @@ class AppNavigationBar extends StatelessWidget {
         final isHomeTab = activeTab == AppTab.shorts;
         // Make the nav bar distinct: very dark if home, pure white with strong shadow if light mode, dark if dark mode.
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final bgColor = isHomeTab ? AppColors.primary1 : (isDark ? AppColors.primary2 : Colors.white);
+        final bgColor = isHomeTab
+            ? AppColors.primary1
+            : (isDark ? AppColors.primary2 : Colors.white);
 
         return Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
@@ -68,7 +67,7 @@ class AppNavigationBar extends StatelessWidget {
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final tabWidth = constraints.maxWidth / 3;
+                final tabWidth = constraints.maxWidth / 2;
 
                 return Stack(
                   children: [
@@ -82,11 +81,15 @@ class AppNavigationBar extends StatelessWidget {
                       width: tabWidth,
                       child: Center(
                         child: Container(
-                          width: tabWidth * 0.8, // Slightly smaller than the full slot
+                          width: tabWidth *
+                              0.8, // Slightly smaller than the full slot
                           decoration: BoxDecoration(
                             color: isHomeTab
                                 ? AppColors.primary0.withValues(alpha: 0.2)
-                                : Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(25),
                           ),
                         ),
@@ -102,23 +105,30 @@ class AppNavigationBar extends StatelessWidget {
                           selectedIcon: AppImages.profileSelectedIcon,
                           unselectedIcon: AppImages.profileIcon,
                           isSelected: activeTab == AppTab.profile,
-                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.profile),
+                          onTap: () => context
+                              .read<NavigationCubit>()
+                              .navigateTo(AppTab.profile),
                           isHomeTab: isHomeTab,
                         ),
-                        _NavBarIcon(
-                          label: 'اغتنم وقتك',
-                          selectedIcon: AppImages.categorySelectedIcon,
-                          unselectedIcon: AppImages.categoryIcon,
-                          isSelected: activeTab == AppTab.categories,
-                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.categories),
-                          isHomeTab: isHomeTab,
-                        ),
+                        // Categories tab is disabled temporarily.
+                        // _NavBarIcon(
+                        //   label: 'اغتنم وقتك',
+                        //   selectedIcon: AppImages.categorySelectedIcon,
+                        //   unselectedIcon: AppImages.categoryIcon,
+                        //   isSelected: activeTab == AppTab.categories,
+                        //   onTap: () => context
+                        //       .read<NavigationCubit>()
+                        //       .navigateTo(AppTab.categories),
+                        //   isHomeTab: isHomeTab,
+                        // ),
                         _NavBarIcon(
                           label: 'الرئيسية',
                           selectedIcon: AppImages.homeSelectedIcon,
                           unselectedIcon: AppImages.homeIcon,
                           isSelected: activeTab == AppTab.shorts,
-                          onTap: () => context.read<NavigationCubit>().navigateTo(AppTab.shorts),
+                          onTap: () => context
+                              .read<NavigationCubit>()
+                              .navigateTo(AppTab.shorts),
                           isHomeTab: isHomeTab,
                         ),
                       ],
@@ -153,7 +163,8 @@ class _NavBarIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectedColor = isHomeTab ? AppColors.primary0 : Theme.of(context).colorScheme.primary;
+    final selectedColor =
+        isHomeTab ? AppColors.primary0 : Theme.of(context).colorScheme.primary;
     final unselectedColor = Colors.grey.shade500;
 
     return Expanded(
@@ -167,7 +178,8 @@ class _NavBarIcon extends StatelessWidget {
               duration: const Duration(milliseconds: 300),
               transitionBuilder: (child, animation) {
                 return ScaleTransition(
-                  scale: Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(
+                  scale: Tween<double>(begin: 0.8, end: 1.0)
+                      .animate(CurvedAnimation(
                     parent: animation,
                     curve: Curves.easeOutBack,
                   )),
@@ -179,7 +191,9 @@ class _NavBarIcon extends StatelessWidget {
                 key: ValueKey<bool>(isSelected),
                 width: 24,
                 height: 24,
-                colorFilter: isSelected ? null : ColorFilter.mode(unselectedColor, BlendMode.srcIn),
+                colorFilter: isSelected
+                    ? null
+                    : ColorFilter.mode(unselectedColor, BlendMode.srcIn),
               ),
             ),
             AnimatedContainer(
@@ -214,13 +228,14 @@ class ShortsScreen extends StatelessWidget {
           builder: (context, state) {
             log('state: \$state');
             if (state is VideoInitial) {
-              context.read<VideoCubit>().loadVideos();
               return const CustomLoadingIndicator();
             }
             return switch (state) {
               VideoLoading() => const CustomLoadingIndicator(),
-              VideoError(message: final message) => _ErrorDisplay(message: message),
-              VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
+              VideoError(message: final message) =>
+                _ErrorDisplay(message: message),
+              VideoLoaded(videos: final videos) =>
+                _VideoContent(videos: videos),
               _ => const SizedBox.shrink(),
             };
           },

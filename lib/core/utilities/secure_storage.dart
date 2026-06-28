@@ -16,8 +16,10 @@ class SecureStorage {
   }
 
   static Future<void> clear() async {
-    await SharedPrefHelper.removeData(Constants.accessToken);
-    await SharedPrefHelper.removeData(Constants.shardRefreshToken);
+    await SharedPrefHelper.removeData(Constants.accessTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.refreshTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.legacyAccessTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.legacyRefreshTokenExpiresAt);
     await SharedPrefHelper.removeData(Constants.shardName);
     await SharedPrefHelper.removeData(Constants.shardEmail);
     await _storage.deleteAll();

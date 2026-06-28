@@ -16,18 +16,5 @@ class AppImages {
   static const String comment = 'assets/icons/Comment.svg';
   static const String share = 'assets/icons/Share.svg';
 
-  // categories
-  static const String quranImage = 'assets/cards_photos/المصحف.webp';
-  static const String hadithImage = 'assets/cards_photos/احاديث.webp';
-  static const String tafseerImage = 'assets/cards_photos/عقيده.webp';
-  static const String azkarImage = 'assets/cards_photos/الأدعية والأذكار.webp';
-  static const String propheticBiographyImage =
-      'assets/cards_photos/السيره النبويه.webp';
-  static const String prophetStoriesImage =
-      'assets/cards_photos/الأخلاق الإسلامية.webp';
-
-  // quran
-  static const String basmallah = 'assets/images/basmallah.png';
   static const String islamicBg = 'assets/images/islamic_bg.jpeg';
-  static const String suraBar = 'assets/images/sura_bar.png';
 }

@@ -6,12 +6,10 @@ abstract class ProfileRepo {
   Future<String?> pickVideo();
 
   Future<Either<AppException, String>> addVideo(
-      {required String token,
-      required String title,
+      {required String title,
       required String description,
       required String video,
       String? image});
 
-  Future<Either<AppException, List<VideoModel>>> getMyVideos(
-      {required String token});
+  Future<Either<AppException, List<VideoModel>>> getMyVideos();
 }

@@ -13,7 +13,6 @@ import 'package:egtanem_application/features/auth/presentation/screens/login_pag
 import 'package:egtanem_application/features/auth/presentation/screens/otp_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/register_page.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/reset_password_page.dart';
-import 'package:egtanem_application/features/hadith/presentation/screens/liked_hadith.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/home/presentation/screens/navigation_page.dart';
 import 'package:egtanem_application/features/on_boarding/onboarding_one.dart';
@@ -78,7 +77,7 @@ class AppRouter {
         _route(
           Routes.otpPage,
           (state) => BlocProvider(
-            create: (_) => VerifyOtpCubit(),
+            create: (_) => getIt<VerifyOtpCubit>(),
             child: OTPScreen(
               email: _stringExtra(
                 state,
@@ -91,14 +90,14 @@ class AppRouter {
         _route(
           Routes.forgotPassword,
           (_) => BlocProvider(
-            create: (_) => ForgetPasswordCubit(),
+            create: (_) => getIt<ForgetPasswordCubit>(),
             child: const ForgotPassword(),
           ),
         ),
         _route(
           Routes.verifyForgetOtp,
           (state) => BlocProvider(
-            create: (_) => VerifyForgetOtpCubit(),
+            create: (_) => getIt<VerifyForgetOtpCubit>(),
             child: ForgotOtpPage(
               email: _stringExtra(
                 state,
@@ -122,13 +121,13 @@ class AppRouter {
 
             if (resetToken == null || resetToken.isEmpty) {
               return BlocProvider(
-                create: (_) => ForgetPasswordCubit(),
+                create: (_) => getIt<ForgetPasswordCubit>(),
                 child: const ForgotPassword(),
               );
             }
 
             return BlocProvider(
-              create: (_) => ResetPaswordCubit(),
+              create: (_) => getIt<ResetPaswordCubit>(),
               child: ResetPasswordPage(
                 email: email,
                 resetToken: resetToken,
@@ -137,7 +136,6 @@ class AppRouter {
           },
         ),
         _route(Routes.editProfilePage, (_) => EditProfilePage()),
-        _route(Routes.likedHadiths, (_) => LikedHadiths()),
       ],
     );
   }
@@ -146,15 +144,13 @@ class AppRouter {
     Routes.navigationBarView,
     Routes.legacyNavigationBarView,
     Routes.editProfilePage,
-    Routes.likedHadiths,
-    Routes.videoPreviewPage,
   };
 
   static Widget _navigationPage() {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => getIt<NavigationCubit>()),
-        BlocProvider(create: (_) => getIt<VideoCubit>()),
+        BlocProvider(create: (_) => getIt<VideoCubit>()..loadVideos()),
       ],
       child: const AppNavigationBar(),
     );
