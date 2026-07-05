@@ -2,7 +2,7 @@ import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/features/auth/presentation/manager/reset_pasword_cubit/reset_pasword_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,9 +18,9 @@ class _ResetPassButtonState extends State<ResetPassButton> {
   bool _isLoading = false;
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ResetPaswordCubit, ResetPaswordState>(
+    return BlocListener<ResetPasswordCubit, ResetPasswordState>(
       listener: (context, state)async {
-        if (state is ResetPaswordSuccess) {
+        if (state is ResetPasswordSuccess) {
           setState(() {
             _isLoading = false;
           });
@@ -34,7 +34,7 @@ class _ResetPassButtonState extends State<ResetPassButton> {
             context.pushNamedAndRemoveUntil(Routes.signIn,
                 predicate: (route) => false);
           }
-        } else if (state is ResetPaswordError) {
+        } else if (state is ResetPasswordError) {
           setState(() {
             _isLoading = false;
           });
@@ -43,7 +43,7 @@ class _ResetPassButtonState extends State<ResetPassButton> {
             backgroundColor: Colors.redAccent.shade400,
           );
           ScaffoldMessenger.of(context).showSnackBar(snackBar);
-        } else if (state is ResetPaswordLoading) {
+        } else if (state is ResetPasswordLoading) {
           setState(() {
             _isLoading = true;
           });
@@ -67,16 +67,16 @@ class _ResetPassButtonState extends State<ResetPassButton> {
                       ? null
                       : () {
                           if (context
-                                      .read<ResetPaswordCubit>()
+                                      .read<ResetPasswordCubit>()
                                       .formKey
                                       .currentState !=
                                   null &&
                               context
-                                  .read<ResetPaswordCubit>()
+                                  .read<ResetPasswordCubit>()
                                   .formKey
                                   .currentState!
                                   .validate()) {
-                            context.read<ResetPaswordCubit>().resetPassword();
+                            BlocProvider.of<ResetPasswordCubit>(context).resetPassword();
                           }
                         },
                   child: Text(

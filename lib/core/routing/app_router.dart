@@ -4,7 +4,7 @@ import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/manager/reset_pasword_cubit/reset_pasword_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/forgot_otp_page.dart';

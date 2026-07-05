@@ -15,7 +15,14 @@ class AuthAwareHttpFileService extends HttpFileService {
   Future<FileServiceResponse> get(String url,
       {Map<String, String>? headers}) async {
     final token = await SecureStorage.getAccessToken();
-    return super.get(ApiEndpoints.videoStream(int.parse(url)), headers: {
+    final videoId = int.tryParse(url);
+    if (videoId == null) {
+      return super.get(url, headers: {
+        ...?headers,
+        if (token != null) 'Authorization': 'Bearer $token',
+      });
+    }
+    return super.get(ApiEndpoints.videoStream(videoId), headers: {
       ...?headers,
       if (token != null) 'Authorization': 'Bearer $token',
     });

@@ -4,9 +4,10 @@ import 'package:egtanem_application/features/auth/data/repositories/auth_reposit
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/manager/reset_pasword_cubit/reset_pasword_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
+import 'package:egtanem_application/features/profile/data/repos/profile_repo.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo_impl.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
@@ -49,7 +50,7 @@ Future<void> setupDependencies() async {
   getIt.registerSingleton<VideoRepository>(
       VideoRepositoryImpl(getIt<VideoService>()));
 
-  getIt.registerSingleton<ProfileRepoImpl>(
+  getIt.registerSingleton<ProfileRepo>(
       ProfileRepoImpl(getIt.get<ApiService>()));
 
   // Cubits
@@ -58,7 +59,7 @@ Future<void> setupDependencies() async {
   getIt.registerFactory(() => VerifyOtpCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => ForgetPasswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VerifyForgetOtpCubit(getIt<AuthRepository>()));
-  getIt.registerFactory(() => ResetPaswordCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(() => ResetPasswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VideoCubit(getIt<VideoRepository>()));
   getIt.registerFactory(() => NavigationCubit());
 }

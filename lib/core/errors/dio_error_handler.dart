@@ -16,6 +16,13 @@ class DioErrorHandler {
       return ValidationException(null, errors.toString());
     }
 
+    if (exception.type == DioExceptionType.connectionTimeout ||
+        exception.type == DioExceptionType.sendTimeout ||
+        exception.type == DioExceptionType.receiveTimeout ||
+        exception.type == DioExceptionType.connectionError) {
+      return NetworkException('لا يوجد اتصال بالإنترنت أو الخادم لا يستجيب');
+    }
+
     final message = _message(errorData, exception);
 
     return switch (statusCode) {

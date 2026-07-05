@@ -3,10 +3,10 @@ import 'package:egtanem_application/features/auth/data/repositories/auth_reposit
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-part 'reset_pasword_state.dart';
+part 'reset_password_state.dart';
 
-class ResetPaswordCubit extends Cubit<ResetPaswordState> {
-  ResetPaswordCubit(this._authRepository) : super(ResetPaswordInitial());
+class ResetPasswordCubit extends Cubit<ResetPasswordState> {
+  ResetPasswordCubit(this._authRepository) : super(ResetPasswordInitial());
 
   final AuthRepository _authRepository;
   final passwordController = TextEditingController();
@@ -18,16 +18,16 @@ class ResetPaswordCubit extends Cubit<ResetPaswordState> {
   Future<void> resetPassword() async {
     if (!formKey.currentState!.validate()) return;
     if (email == null || resetToken == null) return;
-    emit(ResetPaswordLoading());
+    emit(ResetPasswordLoading());
     try {
       await _authRepository.resetPassword(
         email: email!,
         password: passwordController.text,
         resetToken: resetToken!,
       );
-      emit(ResetPaswordSuccess());
+      emit(ResetPasswordSuccess());
     } on Exception catch (e) {
-      emit(ResetPaswordError(e.toString()));
+      emit(ResetPasswordError(e.toString()));
     }
   }
 

@@ -5,7 +5,7 @@ import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +43,7 @@ Future<void> main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({
     super.key,
     required this.initialLocation,
@@ -52,11 +52,16 @@ class MyApp extends StatelessWidget {
   final String initialLocation;
 
   @override
-  Widget build(BuildContext context) {
-    final router = AppRouter.createRouter(
-      initialLocation: initialLocation,
-    );
+  State<MyApp> createState() => _MyAppState();
+}
 
+class _MyAppState extends State<MyApp> {
+  late final _router = AppRouter.createRouter(
+    initialLocation: widget.initialLocation,
+  );
+
+  @override
+  Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(360, 690),
       minTextAdapt: true,
@@ -70,7 +75,7 @@ class MyApp extends StatelessWidget {
               darkTheme: AppThemes.darkTheme,
               debugShowCheckedModeBanner: false,
               scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
-              routerConfig: router,
+              routerConfig: _router,
               builder: (context, child) {
                 return child ?? const SizedBox.shrink();
               },

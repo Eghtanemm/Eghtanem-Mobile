@@ -6,7 +6,7 @@ import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
-import 'package:egtanem_application/core/utilities/cache_manger.dart';
+import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';

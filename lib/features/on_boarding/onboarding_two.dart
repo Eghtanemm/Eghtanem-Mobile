@@ -1,7 +1,7 @@
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

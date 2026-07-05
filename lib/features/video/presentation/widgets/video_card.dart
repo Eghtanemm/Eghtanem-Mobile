@@ -4,7 +4,7 @@ import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
-import 'package:egtanem_application/core/utilities/cache_manger.dart';
+import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/widgets/icon_text_button.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/comment_screen.dart';
@@ -68,11 +68,22 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
     super.dispose();
   }
 
-  // In _VideoPlayerCardState
   void _togglePlayback() {
     if (!mounted) return;
     setState(() => _isPlaying = !_isPlaying);
     _isPlaying ? _videoController?.play() : _videoController?.pause();
+  }
+
+  void _showSettings() {
+    if (_videoController == null) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
+      ),
+      builder: (context) => _VideoSettingsSheet(controller: _videoController!),
+    );
   }
 
   @override
@@ -111,10 +122,20 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
               ),
             ),
             _PlayButton(isPlaying: _isPlaying),
-            _InteractionPanel(
-              video: widget.video,
+            Positioned(
+              left: 16.w,
+              bottom: 80.h,
+              child: _InteractionPanel(
+                video: widget.video,
+                onSettingsPressed: _showSettings,
+              ),
             ),
-            _VideoCaption(caption: widget.video.description ?? ''),
+            Positioned(
+              left: 16.w,
+              right: 16.w,
+              bottom: 30.h,
+              child: _VideoCaption(caption: widget.video.description ?? ''),
+            ),
           ],
         ),
       ),
@@ -181,19 +202,17 @@ class _PlayButton extends StatelessWidget {
 
 class _InteractionPanel extends StatelessWidget {
   final Video video;
+  final VoidCallback onSettingsPressed;
 
-  const _InteractionPanel({required this.video});
+  const _InteractionPanel({required this.video, required this.onSettingsPressed});
 
   @override
   Widget build(BuildContext context) {
     final liked = video.isLikedByViewer == true;
     final canToggle = video.id != null;
 
-    return Positioned(
-      left: 16.w,
-      bottom: 80.h,
-      child: Column(
-        children: [
+    return Column(
+      children: [
           _InteractionButton(
             icon: AppImages.likeOffIcon,
             count: video.engagementOverview?.likes ?? 0,
@@ -215,8 +234,25 @@ class _InteractionPanel extends StatelessWidget {
             label: 'مشاركة',
             onPressed: () => _shareVideo(),
           ),
-        ],
-      ),
+          SizedBox(height: 16.h),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Icon(Icons.more_vert, color: Colors.white, size: 30.sp),
+                onPressed: onSettingsPressed,
+              ),
+              Text(
+                'إعدادات',
+                style: AppTextStyles.white12s400w(context).copyWith(
+                  shadows: [
+                    Shadow(color: Colors.black.withValues(alpha: 0.8), blurRadius: 4, offset: const Offset(0, 1)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -323,11 +359,7 @@ class _VideoCaption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      left: 16.w,
-      right: 16.w,
-      bottom: 30.h,
-      child: Directionality(
+    return Directionality(
         textDirection: TextDirection.rtl,
         child: Text(
           caption,
@@ -345,6 +377,50 @@ class _VideoCaption extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
+    );
+  }
+}
+
+class _VideoSettingsSheet extends StatefulWidget {
+  final VideoPlayerController controller;
+  const _VideoSettingsSheet({required this.controller});
+
+  @override
+  State<_VideoSettingsSheet> createState() => _VideoSettingsSheetState();
+}
+
+class _VideoSettingsSheetState extends State<_VideoSettingsSheet> {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 16.w),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('إعدادات الفيديو', style: AppTextStyles.white18sbold(context)),
+          SizedBox(height: 20.h),
+          Text('سرعة التشغيل', style: AppTextStyles.white16s4w(context)),
+          SizedBox(height: 10.h),
+          Wrap(
+            spacing: 10.w,
+            children: [0.5, 1.0, 1.25, 1.5, 2.0].map((speed) {
+              final isSelected = widget.controller.value.playbackSpeed == speed;
+              return ChoiceChip(
+                label: Text('${speed}x', style: TextStyle(color: isSelected ? Colors.white : Colors.black)),
+                selected: isSelected,
+                selectedColor: Theme.of(context).colorScheme.primary,
+                onSelected: (selected) {
+                  if (selected) {
+                    widget.controller.setPlaybackSpeed(speed);
+                    setState(() {});
+                  }
+                },
+              );
+            }).toList(),
+          ),
+          SizedBox(height: 20.h),
+        ],
       ),
     );
   }

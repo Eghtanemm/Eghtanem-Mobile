@@ -13,4 +13,12 @@ final class ForgetPasswordLoading extends ForgetPasswordState {}
 
 final class ForgetPasswordSuccess extends ForgetPasswordState {}
 
-final class ForgetPasswordError extends ForgetPasswordState {}
+final class ForgetPasswordError extends ForgetPasswordState {
+  const ForgetPasswordError(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+

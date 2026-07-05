@@ -1,6 +1,6 @@
 // lib/services/secure_storage.dart
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorage {

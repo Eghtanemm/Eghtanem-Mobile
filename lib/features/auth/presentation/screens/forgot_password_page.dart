@@ -48,7 +48,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                     isLoading = false;
                   });
                   final snackBar = SnackBar(
-                    content: Text('هناك خطأ ما'),
+                    content: Text(state.message),
                     backgroundColor: Colors.redAccent.shade400,
                   );
                   ScaffoldMessenger.of(context).showSnackBar(snackBar);

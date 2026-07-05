@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/errors/dio_error_handler.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/models/refresh_token_model.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
@@ -36,15 +36,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     try {
       final response = await _authService.login(email, password);
-      await SharedPrefHelper.setData(Constants.shardName, response.user.name);
-      await SharedPrefHelper.setData(Constants.shardEmail, response.user.email);
-      await SecureStorage.storeAccessToken(response.token);
-      await SecureStorage.storeRefreshToken(response.refreshToken);
-      await SharedPrefHelper.setData(
-          Constants.refreshTokenExpiresAt, response.refreshTokenExpireAt);
-      await SharedPrefHelper.setData(
-          Constants.accessTokenExpiresAt, response.tokenExpireAt);
-      SessionManager.isAuthenticated = true;
+      await _saveSession(response);
       return response;
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
@@ -58,15 +50,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     try {
       final response = await _authService.verifyOtp(email, otpCode);
-      await SharedPrefHelper.setData(Constants.shardName, response.user.name);
-      await SharedPrefHelper.setData(Constants.shardEmail, response.user.email);
-      await SecureStorage.storeAccessToken(response.token);
-      await SecureStorage.storeRefreshToken(response.refreshToken);
-      await SharedPrefHelper.setData(
-          Constants.refreshTokenExpiresAt, response.refreshTokenExpireAt);
-      await SharedPrefHelper.setData(
-          Constants.accessTokenExpiresAt, response.tokenExpireAt);
-      SessionManager.isAuthenticated = true;
+      await _saveSession(response);
       return response;
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
@@ -142,5 +126,17 @@ class AuthRepositoryImpl implements AuthRepository {
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
     }
+  }
+
+  Future<void> _saveSession(AuthResponse response) async {
+    await SharedPrefHelper.setData(Constants.shardName, response.user.name);
+    await SharedPrefHelper.setData(Constants.shardEmail, response.user.email);
+    await SecureStorage.storeAccessToken(response.token);
+    await SecureStorage.storeRefreshToken(response.refreshToken);
+    await SharedPrefHelper.setData(
+        Constants.refreshTokenExpiresAt, response.refreshTokenExpireAt);
+    await SharedPrefHelper.setData(
+        Constants.accessTokenExpiresAt, response.tokenExpireAt);
+    SessionManager.isAuthenticated = true;
   }
 }
