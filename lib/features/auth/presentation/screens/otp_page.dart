@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/otp_input_fields.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/resend_otp.dart';
@@ -16,7 +15,8 @@ class OTPScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
-          title: Text('التحقق من الرمز', style: AppTextStyles.white24sbold(context)),
+          title: Text('التحقق من الرمز',
+              style: AppTextStyles.white24sbold(context)),
           centerTitle: true,
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,

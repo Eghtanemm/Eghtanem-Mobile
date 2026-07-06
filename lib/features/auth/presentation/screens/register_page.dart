@@ -1,6 +1,5 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_state.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:flutter/material.dart';
@@ -93,7 +92,8 @@ class RegistrationPageState extends State<RegistrationPage> {
       ),
       title: Text(
         'إنشاء حساب جديد',
-        style: AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
+        style:
+            AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
       ),
     );
   }
@@ -197,7 +197,8 @@ class RegistrationPageState extends State<RegistrationPage> {
       style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       decoration: InputDecoration(
         hintText: 'أدخل كلمة المرور',
-        hintStyle: AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
+        hintStyle:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -237,7 +238,8 @@ class RegistrationPageState extends State<RegistrationPage> {
       decoration: InputDecoration(
         hintText: hintText,
         hintTextDirection: TextDirection.rtl,
-        hintStyle: AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
+        hintStyle:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.r),
           borderSide: const BorderSide(color: Colors.white),
@@ -279,7 +281,8 @@ class RegistrationPageState extends State<RegistrationPage> {
                     },
               child: Text(
                 'تسجيل',
-                style: AppTextStyles.white20sbold(context).copyWith(color: Colors.white),
+                style: AppTextStyles.white20sbold(context)
+                    .copyWith(color: Colors.white),
               ),
             ),
     );

@@ -1,6 +1,5 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import '../../core/theme/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -135,10 +134,11 @@ class FirstPageState extends State<FirstPage> {
                           context.pushReplacementNamed(Routes.onBoarding2);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
                         ),
-                        child:
-                            Text('إستمرار', style: AppTextStyles.white20sbold(context)),
+                        child: Text('إستمرار',
+                            style: AppTextStyles.white20sbold(context)),
                       ),
                     ),
                     SizedBox(height: 60.h),

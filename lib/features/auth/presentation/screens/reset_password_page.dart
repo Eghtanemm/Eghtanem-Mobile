@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/widgets/reset_pass_button.dart';
@@ -8,7 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ResetPasswordPage extends StatelessWidget {
-  const ResetPasswordPage({super.key, required this.email, required this.resetToken});
+  const ResetPasswordPage(
+      {super.key, required this.email, required this.resetToken});
   final String email;
   final String resetToken;
   @override
@@ -27,7 +27,8 @@ class ResetPasswordPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(right: 28.w, bottom: 12.h, top: 40.h),
+                  padding:
+                      EdgeInsets.only(right: 28.w, bottom: 12.h, top: 40.h),
                   child: Text(
                     'كلمة المرور الجديدة',
                     style: AppTextStyles.white18sbold(context),
@@ -35,7 +36,8 @@ class ResetPasswordPage extends StatelessWidget {
                 ),
                 ResetPassTextField(
                   hintText: 'ادخل كلمة المرور الجديدة',
-                  controller: context.read<ResetPasswordCubit>().passwordController,
+                  controller:
+                      context.read<ResetPasswordCubit>().passwordController,
                   validator: (value) {
                     if (value!.isEmpty) {
                       return 'الرجاء ادخال كلمة المرور الجديدة';
@@ -44,7 +46,8 @@ class ResetPasswordPage extends StatelessWidget {
                   },
                 ),
                 Padding(
-                  padding: EdgeInsets.only(right: 28.w, bottom: 12.h, top: 20.h),
+                  padding:
+                      EdgeInsets.only(right: 28.w, bottom: 12.h, top: 20.h),
                   child: Text(
                     'تاكيد كلمة المرور',
                     style: AppTextStyles.white18sbold(context),
@@ -52,11 +55,17 @@ class ResetPasswordPage extends StatelessWidget {
                 ),
                 ResetPassTextField(
                   hintText: 'تاكيد كلمة المرور الجديدة',
-                  controller: context.read<ResetPasswordCubit>().confirmPasswordController,
+                  controller: context
+                      .read<ResetPasswordCubit>()
+                      .confirmPasswordController,
                   validator: (value) {
                     if (value!.isEmpty) {
                       return 'الرجاء ادخال كلمة المرور الجديدة';
-                    } else if (value != context.read<ResetPasswordCubit>().passwordController.text) {
+                    } else if (value !=
+                        context
+                            .read<ResetPasswordCubit>()
+                            .passwordController
+                            .text) {
                       return 'كلمة المرور غير متطابقة';
                     }
                     return null;
@@ -83,7 +92,8 @@ class ResetPasswordPage extends StatelessWidget {
       ),
       title: Text(
         'اعادة تعيين كلمة المرور',
-        style: AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
+        style:
+            AppTextStyles.white18sbold(context).copyWith(color: Colors.white),
       ),
     );
   }

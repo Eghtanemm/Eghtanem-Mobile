@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/widgets/custom_pass_field.dart';
 import 'package:flutter/material.dart';
@@ -34,8 +33,8 @@ editPassSheet({
                 SizedBox(height: 15),
                 ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor:
-                          WidgetStateProperty.all(Theme.of(context).colorScheme.primary),
+                      backgroundColor: WidgetStateProperty.all(
+                          Theme.of(context).colorScheme.primary),
                     ),
                     onPressed: () {},
                     child: Text(

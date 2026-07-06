@@ -1,6 +1,5 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:flutter/material.dart';
@@ -19,12 +18,12 @@ class _ResetPassButtonState extends State<ResetPassButton> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<ResetPasswordCubit, ResetPasswordState>(
-      listener: (context, state)async {
+      listener: (context, state) async {
         if (state is ResetPasswordSuccess) {
           setState(() {
             _isLoading = false;
           });
-           final snackBar = SnackBar(
+          final snackBar = SnackBar(
             content: Text('تم تغيير كلمة المرور بنجاح'),
             backgroundColor: Colors.green.shade400,
           );
@@ -76,7 +75,8 @@ class _ResetPassButtonState extends State<ResetPassButton> {
                                   .formKey
                                   .currentState!
                                   .validate()) {
-                            BlocProvider.of<ResetPasswordCubit>(context).resetPassword();
+                            BlocProvider.of<ResetPasswordCubit>(context)
+                                .resetPassword();
                           }
                         },
                   child: Text(

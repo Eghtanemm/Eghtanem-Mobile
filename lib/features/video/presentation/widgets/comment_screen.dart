@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 /// Temporary id for optimistic comments before the server responds.
@@ -211,7 +210,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.75),
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.75),
                   border: Border(
                     top: BorderSide(
                       color: Colors.white.withValues(alpha: 0.1),
@@ -234,7 +236,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
                       textDirection: TextDirection.rtl,
                       child: Row(
                         children: [
-                          Text('التعليقات', style: AppTextStyles.white16s4w(context).copyWith(fontWeight: FontWeight.bold)),
+                          Text('التعليقات',
+                              style: AppTextStyles.white16s4w(context)
+                                  .copyWith(fontWeight: FontWeight.bold)),
                           SizedBox(width: 8.w),
                           Container(
                             padding: EdgeInsets.symmetric(
@@ -242,12 +246,19 @@ class _CommentsScreenState extends State<CommentsScreen> {
                               vertical: 2.h,
                             ),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primary
+                                  .withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               '${_comments.length}',
-                              style: AppTextStyles.white12s400w(context).copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+                              style: AppTextStyles.white12s400w(context)
+                                  .copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -338,10 +349,13 @@ class _CommentsScreenState extends State<CommentsScreen> {
           ),
           leading: CircleAvatar(
             radius: 20.r,
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+            backgroundColor:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
             child: Text(
               _avatarInitial(c.user?.name),
-              style: AppTextStyles.white14s400w(context).copyWith(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold),
+              style: AppTextStyles.white14s400w(context).copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold),
             ),
           ),
           title: Row(
@@ -434,8 +448,11 @@ class _CommentsScreenState extends State<CommentsScreen> {
                         child: IconButton(
                           onPressed: _canSend ? _submit : null,
                           style: IconButton.styleFrom(
-                            backgroundColor: _canSend ? Theme.of(context).colorScheme.primary : Colors.transparent,
-                            foregroundColor: _canSend ? Colors.white : Colors.white54,
+                            backgroundColor: _canSend
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.transparent,
+                            foregroundColor:
+                                _canSend ? Colors.white : Colors.white54,
                             padding: EdgeInsets.all(8.r),
                           ),
                           icon: Icon(Icons.send_rounded, size: 20.sp),

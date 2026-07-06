@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_ayah.dart';
 import 'package:egtanem_application/features/quran/data/models/quran_surah.dart';

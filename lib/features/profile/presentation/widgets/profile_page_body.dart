@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/my_videos_list.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_details.dart';

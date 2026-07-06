@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter/material.dart';
@@ -25,14 +24,15 @@ class EditItem extends StatelessWidget {
       decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(12),
-          border: BoxBorder.all(color: Theme.of(context).colorScheme.surfaceContainer)),
+          border: BoxBorder.all(
+              color: Theme.of(context).colorScheme.surfaceContainer)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
             title,
-            style:
-                AppTextStyles.white20sbold(context).copyWith(color: Theme.of(context).colorScheme.surface),
+            style: AppTextStyles.white20sbold(context)
+                .copyWith(color: Theme.of(context).colorScheme.surface),
           ),
           Spacer(),
           Row(
@@ -42,8 +42,8 @@ class EditItem extends StatelessWidget {
                   onPressed: changeFn,
                   child: Text(
                     'تغير',
-                    style: AppTextStyles.white18sbold(context)
-                        .copyWith(color: Theme.of(context).colorScheme.surfaceContainer),
+                    style: AppTextStyles.white18sbold(context).copyWith(
+                        color: Theme.of(context).colorScheme.surfaceContainer),
                   )),
               Spacer(),
               isPass
