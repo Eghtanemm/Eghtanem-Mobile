@@ -47,7 +47,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
   late final FocusNode _focusNode;
   late final ScrollController _scrollController;
   late List<Comment> _comments;
-  bool _isLoadingComments = true;
+  // If we already have a comment to show (e.g. the feed's last_comment),
+  // show it immediately instead of hiding it behind a spinner while the
+  // full list loads in the background.
+  late bool _isLoadingComments;
   bool _isSubmitting = false;
   String? _loadError;
 
@@ -57,11 +60,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
   void initState() {
     super.initState();
     _comments = List<Comment>.from(widget.initialComments);
+    _isLoadingComments = _comments.isEmpty;
     _controller = TextEditingController();
     _focusNode = FocusNode();
     _scrollController = ScrollController();
     _controller.addListener(() => setState(() {}));
-    _loadComments();
+    _loadComments(showLoading: _comments.isEmpty);
   }
 
   @override
@@ -92,15 +96,17 @@ class _CommentsScreenState extends State<CommentsScreen> {
     }
 
     try {
-      final comments = await context.read<VideoCubit>().getComments(
-            widget.videoId,
-          );
+      final cubit = context.read<VideoCubit>();
+      final comments = await cubit.getComments(widget.videoId);
       if (!mounted) return;
       setState(() {
         _comments = comments;
         _isLoadingComments = false;
         _loadError = null;
       });
+      // Keep the feed's comment badge in sync with the real total instead
+      // of just the +1 from the viewer's own optimistic comment.
+      cubit.setCommentCount(widget.videoId, comments.length);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -401,7 +407,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
         child: TextFormField(
           controller: _controller,
           focusNode: _focusNode,
-          enabled: !_isSubmitting,
+          // Keep the field enabled while submitting — disabling it here
+          // used to close the keyboard and drop focus mid-send. The send
+          // button (below) is what actually guards against double-submits.
           textDirection: TextDirection.rtl,
           minLines: 1,
           maxLines: 4,

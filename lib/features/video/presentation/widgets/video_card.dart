@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/constants/deep_links.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
@@ -27,42 +28,100 @@ class VideoPlayerCard extends StatefulWidget {
   State<VideoPlayerCard> createState() => _VideoPlayerCardState();
 }
 
-class _VideoPlayerCardState extends State<VideoPlayerCard> {
+class _VideoPlayerCardState extends State<VideoPlayerCard>
+    with WidgetsBindingObserver {
   VideoPlayerController? _videoController;
   bool _isInitialized = false;
   bool _isPlaying = true;
+  bool _hasError = false;
+
+  /// True only when the *user* explicitly paused via tap. Distinguishes an
+  /// intentional pause from the automatic pause/resume driven by
+  /// [VisibilityDetector] and app lifecycle changes, so we never resume a
+  /// video the user chose to stop.
+  bool _userPaused = false;
+
+  /// Whether playback was active right before the app went to the
+  /// background, so we know whether to resume it in [didChangeAppLifecycleState].
+  bool _wasPlayingBeforeBackground = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _initializeVideo();
   }
 
-  // Update _initializeVideo method
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final controller = _videoController;
+    if (controller == null) return;
+
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        _wasPlayingBeforeBackground = _isPlaying;
+        if (_isPlaying) {
+          controller.pause();
+          setState(() => _isPlaying = false);
+        }
+        break;
+      case AppLifecycleState.resumed:
+        if (_wasPlayingBeforeBackground && !_userPaused) {
+          controller.play();
+          setState(() => _isPlaying = true);
+        }
+        break;
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  /// Downloads (or reads from cache) and initializes the video, then starts
+  /// playback. Every `await` is followed by a `mounted` check: if the widget
+  /// was disposed while we were waiting (e.g. the user swiped past this card
+  /// quickly), we discard/dispose whatever we just created instead of
+  /// assigning it to `_videoController`, which previously leaked a decoder
+  /// per fast swipe.
   Future<void> _initializeVideo() async {
+    setState(() {
+      _hasError = false;
+      _isInitialized = false;
+    });
+
     try {
-      log(widget.video.id.toString());
       final videoFile = await customVideoCacheManager
           .getSingleFile(widget.video.id.toString());
+      if (!mounted) return;
 
-      _videoController = VideoPlayerController.file(videoFile);
-
-      await _videoController?.initialize();
-
-      if (mounted) {
-        setState(() => _isInitialized = true);
-        _videoController
-          ?..setPlaybackSpeed(1.0)
-          ..play()
-          ..setLooping(true);
+      final controller = VideoPlayerController.file(videoFile);
+      await controller.initialize();
+      if (!mounted) {
+        controller.dispose();
+        return;
       }
+
+      _videoController = controller;
+      setState(() => _isInitialized = true);
+      controller
+        ..setPlaybackSpeed(1.0)
+        ..play()
+        ..setLooping(true);
     } catch (e) {
-      if (mounted) setState(() => _isInitialized = false);
+      log('Failed to initialize video ${widget.video.id}: $e');
+      if (mounted) {
+        setState(() {
+          _isInitialized = false;
+          _hasError = true;
+        });
+      }
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _videoController?.pause();
     _videoController?.dispose();
     super.dispose();
@@ -70,8 +129,30 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
 
   void _togglePlayback() {
     if (!mounted) return;
-    setState(() => _isPlaying = !_isPlaying);
+    setState(() {
+      _isPlaying = !_isPlaying;
+      _userPaused = !_isPlaying;
+    });
     _isPlaying ? _videoController?.play() : _videoController?.pause();
+  }
+
+  /// Driven by [VisibilityDetector]: pauses once the card is mostly
+  /// scrolled off screen and resumes once it's mostly back in view — unless
+  /// the user explicitly paused it themselves.
+  void _onVisibilityChanged(double visibleFraction) {
+    if (!mounted || _videoController == null) return;
+
+    if (visibleFraction <= 0.3) {
+      if (_isPlaying) {
+        setState(() => _isPlaying = false);
+        _videoController?.pause();
+      }
+    } else if (visibleFraction >= 0.7) {
+      if (!_isPlaying && !_userPaused) {
+        setState(() => _isPlaying = true);
+        _videoController?.play();
+      }
+    }
   }
 
   void _showSettings() {
@@ -90,12 +171,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
   Widget build(BuildContext context) {
     return VisibilityDetector(
       key: Key('video_${widget.video.id}'),
-      onVisibilityChanged: (info) {
-        if (!mounted) return;
-        if (info.visibleFraction == 0 && _isPlaying) {
-          _togglePlayback();
-        }
-      },
+      onVisibilityChanged: (info) => _onVisibilityChanged(info.visibleFraction),
       child: GestureDetector(
         onTap: _togglePlayback,
         child: Stack(
@@ -124,7 +200,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
             _PlayButton(isPlaying: _isPlaying),
             Positioned(
               left: 16.w,
-              bottom: 80.h,
+              bottom: _clearFloatingNavBar(context, 80.h),
               child: _InteractionPanel(
                 video: widget.video,
                 onSettingsPressed: _showSettings,
@@ -133,7 +209,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
             Positioned(
               left: 16.w,
               right: 16.w,
-              bottom: 30.h,
+              bottom: _clearFloatingNavBar(context, 30.h),
               child: _VideoCaption(caption: widget.video.description ?? ''),
             ),
           ],
@@ -142,13 +218,33 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
     );
   }
 
+  /// [base] plus enough clearance to sit above the floating bottom nav bar
+  /// (and the device's own gesture-bar/home-indicator inset) — those
+  /// bottom-anchored offsets previously ignored both, so the caption and
+  /// action buttons ended up partially covered by the nav bar on most
+  /// devices.
+  double _clearFloatingNavBar(BuildContext context, double base) {
+    final safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
+    return base + AppDimensions.navBarTotalHeight + safeAreaBottom;
+  }
+
   Widget _buildVideoContent() {
     return Container(
       color: Colors.black,
       width: double.infinity,
       height: double.infinity,
-      child: _isInitialized
-          ? FittedBox(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (!_isInitialized && widget.video.thumbnailUrl != null)
+            Image.network(
+              widget.video.thumbnailUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) =>
+                  const SizedBox.shrink(),
+            ),
+          if (_isInitialized)
+            FittedBox(
               fit: BoxFit.contain,
               child: SizedBox(
                 width: _videoController!.value.size.width,
@@ -156,12 +252,51 @@ class _VideoPlayerCardState extends State<VideoPlayerCard> {
                 child: VideoPlayer(_videoController!),
               ),
             )
-          : const Center(
+          else if (_hasError)
+            _VideoErrorState(onRetry: _initializeVideo)
+          else
+            const Center(
               child: CircularProgressIndicator(
                 color: Colors.white,
                 strokeWidth: 2,
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoErrorState extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _VideoErrorState({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.wifi_off_rounded, color: Colors.white70, size: 40.sp),
+          SizedBox(height: 12.h),
+          Text(
+            'تعذّر تحميل الفيديو',
+            style: AppTextStyles.white14s400w(context).copyWith(color: Colors.white70),
+          ),
+          SizedBox(height: 12.h),
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            child: Text(
+              'إعادة المحاولة',
+              style: AppTextStyles.white14s400w(context).copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -214,7 +349,7 @@ class _InteractionPanel extends StatelessWidget {
     return Column(
       children: [
           _InteractionButton(
-            icon: AppImages.likeOffIcon,
+            icon: liked ? AppImages.likeOnIcon : AppImages.likeOffIcon,
             count: video.engagementOverview?.likes ?? 0,
             onPressed: canToggle
                 ? () => context.read<VideoCubit>().likeVideo(video.id!)
@@ -279,10 +414,13 @@ class _InteractionPanel extends StatelessWidget {
     );
   }
 
+  /// Uses the verified https App Link (not the custom `egtanem://` scheme)
+  /// so the shared link is actually clickable inside WhatsApp, Telegram,
+  /// and other apps that strip or ignore custom URI schemes.
   Uri _buildDeepLink() {
     return Uri(
-      scheme: DeepLinks.customScheme,
-      host: DeepLinks.customHost,
+      scheme: DeepLinks.scheme,
+      host: DeepLinks.host,
       path: video.id == null
           ? Routes.navigationBarView
           : '${Routes.watchVideo}/${video.id}',

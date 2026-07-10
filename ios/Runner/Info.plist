@@ -43,6 +43,27 @@
 		<string>instagram</string>
 	</array>
 
+	<!--
+	  Stop-gap only: the production API is still served over plain HTTP.
+	  ATS blocks insecure loads by default, which would otherwise silently
+	  break API calls and video streaming. Scoped to the one known API host
+	  instead of NSAllowsArbitraryLoads app-wide.
+	  TODO: remove once the backend serves HTTPS.
+	-->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>185.177.73.30</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
+		</dict>
+	</dict>
+
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

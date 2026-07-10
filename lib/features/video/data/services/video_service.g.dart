@@ -56,7 +56,7 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/video/${id}/stream',
+            '/videos/${id}',
             queryParameters: queryParameters,
             data: _data,
           )

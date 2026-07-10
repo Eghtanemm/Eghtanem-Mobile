@@ -1,4 +1,4 @@
-import 'dart:developer';
+import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
@@ -15,7 +15,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 class AppNavigationBar extends StatelessWidget {
-  const AppNavigationBar({super.key});
+  const AppNavigationBar({super.key, this.initialVideoId});
+
+  /// Video to jump to when opened from a shared deep link
+  /// (e.g. `/watch/42`). Only consumed once, on the initial build.
+  final int? initialVideoId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class AppNavigationBar extends StatelessWidget {
     return switch (tab) {
       AppTab.profile => const ProfilePage(),
       // AppTab.categories => const CategoriesPage(),
-      AppTab.shorts => const ShortsScreen(),
+      AppTab.shorts => ShortsScreen(initialVideoId: initialVideoId),
     };
   }
 
@@ -50,9 +54,13 @@ class AppNavigationBar extends StatelessWidget {
             : (isDark ? AppColors.primary2 : Colors.white);
 
         return Padding(
-          padding: const EdgeInsets.only(left: 20, right: 20, bottom: 24),
+          padding: const EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: AppDimensions.navBarBottomMargin,
+          ),
           child: Container(
-            height: 70,
+            height: AppDimensions.navBarHeight,
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(35),
@@ -216,7 +224,9 @@ class _NavBarIcon extends StatelessWidget {
 }
 
 class ShortsScreen extends StatelessWidget {
-  const ShortsScreen({super.key});
+  const ShortsScreen({super.key, this.initialVideoId});
+
+  final int? initialVideoId;
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +236,6 @@ class ShortsScreen extends StatelessWidget {
         color: AppThemes.darkTheme.scaffoldBackgroundColor,
         child: BlocBuilder<VideoCubit, VideoState>(
           builder: (context, state) {
-            log('state: \$state');
             if (state is VideoInitial) {
               return const CustomLoadingIndicator();
             }
@@ -234,8 +243,10 @@ class ShortsScreen extends StatelessWidget {
               VideoLoading() => const CustomLoadingIndicator(),
               VideoError(message: final message) =>
                 _ErrorDisplay(message: message),
-              VideoLoaded(videos: final videos) =>
-                _VideoContent(videos: videos),
+              VideoLoaded(videos: final videos) => _VideoContent(
+                  videos: videos,
+                  initialVideoId: initialVideoId,
+                ),
               _ => const SizedBox.shrink(),
             };
           },
@@ -251,39 +262,103 @@ class _ErrorDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text('خطأ في تحميل الفيديوهات: $message'));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, color: Colors.white70, size: 44),
+            const SizedBox(height: 12),
+            Text(
+              'خطأ في تحميل الفيديوهات: $message',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => context.read<VideoCubit>().loadVideos(),
+              child: const Text(
+                'إعادة المحاولة',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-class _VideoContent extends StatelessWidget {
+class _VideoContent extends StatefulWidget {
   final List<Video> videos;
-  const _VideoContent({required this.videos});
+  final int? initialVideoId;
+  const _VideoContent({required this.videos, this.initialVideoId});
+
+  @override
+  State<_VideoContent> createState() => _VideoContentState();
+}
+
+class _VideoContentState extends State<_VideoContent> {
+  late final PageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController(initialPage: _resolveInitialPage());
+  }
+
+  /// A deep-linked [initialVideoId] wins. Otherwise resume from wherever the
+  /// user last was in the feed (e.g. before switching to the profile tab)
+  /// instead of always restarting at the top.
+  int _resolveInitialPage() {
+    if (widget.initialVideoId != null) {
+      final index =
+          widget.videos.indexWhere((v) => v.id == widget.initialVideoId);
+      if (index >= 0) return index;
+    }
+
+    final remembered = context.read<VideoCubit>().currentPageIndex;
+    if (remembered >= 0 && remembered < widget.videos.length) {
+      return remembered;
+    }
+    return 0;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final videos = widget.videos;
     if (videos.isEmpty) return const _EmptyContent();
 
     return PageView.builder(
+      controller: _controller,
       scrollDirection: Axis.vertical,
       itemCount: videos.length,
       onPageChanged: (index) {
-        if (index < videos.length - 2) {
-          _preloadNextVideos(videos, index);
-        }
+        context.read<VideoCubit>().updateCurrentPage(index);
+        _preloadNextVideo(videos, index);
       },
       itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
     );
   }
 
-  void _preloadNextVideos(List<Video> videos, int currentIndex) {
-    for (var i = 1; i <= 2; i++) {
-      final nextIndex = currentIndex + i;
-      if (nextIndex < videos.length) {
-        final videoUrl = videos[nextIndex].id.toString();
-        if (videoUrl.isNotEmpty) {
-          customVideoCacheManager.downloadFile(videoUrl);
-        }
-      }
+  /// Preloads only the single next video, not the next two. Preloading
+  /// further ahead meant every page change kicked off downloads that then
+  /// competed on bandwidth with whichever video the user actually landed on
+  /// next, especially when skipping through the feed quickly.
+  void _preloadNextVideo(List<Video> videos, int currentIndex) {
+    final nextIndex = currentIndex + 1;
+    if (nextIndex >= videos.length) return;
+
+    final id = videos[nextIndex].id;
+    if (id != null) {
+      customVideoCacheManager.downloadFile(id.toString());
     }
   }
 }

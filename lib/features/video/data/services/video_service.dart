@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
@@ -18,7 +16,11 @@ abstract class VideoService {
   @GET("/videos")
   Future<VideosResponse> getAllVideos();
 
-  @GET("/video/{id}/stream")
+  // Was "/video/{id}/stream" (wrong: singular "video" + returns raw video
+  // bytes, not JSON). Single-video metadata lives at the same "/videos/{id}"
+  // shape as the rest of this API; the byte stream itself is fetched
+  // separately by the cache manager via ApiEndpoints.videoStream.
+  @GET("/videos/{id}")
   Future<Video> getOneVideo(@Path("id") int id);
 
   @GET("/videos/{id}/comments")
@@ -33,39 +35,4 @@ abstract class VideoService {
 
   @POST("/videos/{id}/toggle-like")
   Future<LikeResponse> likeVideo(@Path("id") int videoId);
-}
-
-class VideoServiceImplementation implements VideoService {
-  final Dio dio;
-  late final VideoService _videoService;
-
-  VideoServiceImplementation(this.dio) {
-    _videoService = _VideoService(dio); // Initialize the actual service
-  }
-
-  @override
-  Future<VideosResponse> getAllVideos() {
-    return _videoService.getAllVideos();
-  }
-
-  @override
-  Future<Video> getOneVideo(int id) {
-    log('getOneVideo called with id: $id');
-    return _videoService.getOneVideo(id);
-  }
-
-  @override
-  Future<CommentsResponse> getComments(int videoId) {
-    return _videoService.getComments(videoId);
-  }
-
-  @override
-  Future<Comment> addComment(int videoId, String comment) {
-    return _videoService.addComment(videoId, comment);
-  }
-
-  @override
-  Future<LikeResponse> likeVideo(int videoId) {
-    return _videoService.likeVideo(videoId);
-  }
 }

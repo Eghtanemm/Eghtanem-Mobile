@@ -4,6 +4,7 @@ import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/screens/forgot_otp_page.dart';
@@ -55,7 +56,9 @@ class AppRouter {
         ),
         _route(
           '${Routes.watchVideo}/:videoId',
-          (_) => _navigationPage(),
+          (state) => _navigationPage(
+            focusVideoId: int.tryParse(state.pathParameters['videoId'] ?? ''),
+          ),
         ),
         _route(Routes.onBoarding1, (_) => const FirstPage()),
         _route(Routes.onBoarding2, (_) => const SecondPage()),
@@ -126,7 +129,7 @@ class AppRouter {
             }
 
             return BlocProvider(
-              create: (_) => getIt<ResetPaswordCubit>(),
+              create: (_) => getIt<ResetPasswordCubit>(),
               child: ResetPasswordPage(
                 email: email,
                 resetToken: resetToken,
@@ -145,13 +148,16 @@ class AppRouter {
     Routes.editProfilePage,
   };
 
-  static Widget _navigationPage() {
+  static Widget _navigationPage({int? focusVideoId}) {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => getIt<NavigationCubit>()),
-        BlocProvider(create: (_) => getIt<VideoCubit>()..loadVideos()),
+        BlocProvider(
+          create: (_) =>
+              getIt<VideoCubit>()..loadVideos(focusVideoId: focusVideoId),
+        ),
       ],
-      child: const AppNavigationBar(),
+      child: AppNavigationBar(initialVideoId: focusVideoId),
     );
   }
 

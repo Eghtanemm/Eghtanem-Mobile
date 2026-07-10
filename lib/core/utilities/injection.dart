@@ -26,9 +26,10 @@ final GetIt getIt = GetIt.instance;
 // Update injection.dart
 Future<void> setupDependencies() async {
   // Dio with interceptors
-  final dio = Dio()
-    ..interceptors.add(AuthInterceptor()) // Add auth interceptor FIRST
-    ..interceptors.add(PrettyDioLogger(
+  final dio = Dio();
+  dio.interceptors.addAll([
+    AuthInterceptor(dio), // Add auth interceptor FIRST
+    PrettyDioLogger(
       request: true,
       requestHeader: false,
       requestBody: false,
@@ -37,7 +38,8 @@ Future<void> setupDependencies() async {
       error: true,
       compact: true,
       maxWidth: 90,
-    ));
+    ),
+  ]);
 
   // Services
   getIt.registerSingleton<AuthService>(AuthService(dio));
@@ -65,6 +67,14 @@ Future<void> setupDependencies() async {
 }
 
 class AuthInterceptor extends Interceptor {
+  AuthInterceptor(this._dio);
+
+  final Dio _dio;
+
+  /// Coalesces concurrent 401s into a single refresh call instead of firing
+  /// one refresh request per failed request.
+  Future<String?>? _refreshFuture;
+
   @override
   Future<void> onRequest(
     RequestOptions options,
@@ -83,12 +93,51 @@ class AuthInterceptor extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    final options = err.requestOptions;
+    final alreadyRetried = options.extra['retriedAfterRefresh'] == true;
+
     if (err.response?.statusCode == 401 &&
-        !_isHandledByAuthScreen(err.requestOptions)) {
+        !_isHandledByAuthScreen(options) &&
+        !alreadyRetried) {
+      final newAccessToken = await _refreshAccessToken();
+      if (newAccessToken != null) {
+        try {
+          final retryOptions = options
+            ..extra['retriedAfterRefresh'] = true
+            ..headers['Authorization'] = 'Bearer $newAccessToken';
+          final response = await _dio.fetch(retryOptions);
+          return handler.resolve(response);
+        } catch (_) {
+          // Retry failed too — fall through to the unauthorized handling
+          // below instead of surfacing this secondary error.
+        }
+      }
+
       await SessionManager.handleUnauthorized();
     }
 
     super.onError(err, handler);
+  }
+
+  /// Refreshes the access token using the stored refresh token, previously
+  /// only ever done once at app startup — any 401 mid-session immediately
+  /// logged the user out even with a perfectly valid refresh token.
+  Future<String?> _refreshAccessToken() {
+    return _refreshFuture ??= _performRefresh().whenComplete(() {
+      _refreshFuture = null;
+    });
+  }
+
+  Future<String?> _performRefresh() async {
+    try {
+      final refreshToken = await SecureStorage.getRefreshToken();
+      if (refreshToken == null || refreshToken.isEmpty) return null;
+
+      await getIt<AuthRepository>().refreshToken(refreshToken: refreshToken);
+      return await SecureStorage.getAccessToken();
+    } catch (_) {
+      return null;
+    }
   }
 
   bool _isHandledByAuthScreen(RequestOptions options) {
@@ -101,6 +150,7 @@ class AuthInterceptor extends Interceptor {
       '/forgot-password',
       '/verify-reset-code',
       '/reset-password',
+      '/refresh-token',
     ];
 
     return authPaths.any(path.endsWith);

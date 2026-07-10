@@ -28,7 +28,7 @@ class _MyVideoListState extends State<MyVideoList> {
       child: BlocBuilder<MyVideosCubit, MyVideosState>(
         builder: (context, state) {
           if (state is MyVideosSuccess) {
-            final List<VideoModel> videos = []; //state.videos;
+            final List<VideoModel> videos = state.videos;
             return GridView.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 childAspectRatio: 3 / 4,

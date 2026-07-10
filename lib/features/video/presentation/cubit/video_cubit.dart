@@ -14,10 +14,37 @@ class VideoCubit extends Cubit<VideoState> {
 
   VideoCubit(this._repository) : super(VideoInitial());
 
-  Future<void> loadVideos() async {
+  /// Last-viewed page index in the feed. Not part of [VideoState] (it isn't
+  /// something the UI reacts to) — it just lets the feed screen restore the
+  /// user's scroll position after they switch tabs and come back, instead of
+  /// rebuilding the PageView back at index 0 every time.
+  int currentPageIndex = 0;
+
+  void updateCurrentPage(int index) {
+    currentPageIndex = index;
+  }
+
+  /// Loads the feed. When [focusVideoId] is set (e.g. opened from a shared
+  /// deep link) and that video isn't already in the feed, it is fetched
+  /// individually and prepended so the deep link actually lands on the
+  /// requested video instead of the general feed.
+  Future<void> loadVideos({int? focusVideoId}) async {
     emit(VideoLoading());
     try {
-      final videos = await _repository.getAllVideos();
+      var videos = await _repository.getAllVideos();
+      // Videos missing an id can't be liked, streamed, cached, or keyed
+      // uniquely (they'd all collide on Key('video_null')) — drop them.
+      videos = videos.where((v) => v.id != null).toList();
+
+      if (focusVideoId != null && !videos.any((v) => v.id == focusVideoId)) {
+        try {
+          final focused = await _repository.getOneVideo(focusVideoId);
+          videos = [focused, ...videos];
+        } catch (e, st) {
+          log('Failed to load focused video $focusVideoId: $e', stackTrace: st);
+        }
+      }
+
       emit(VideoLoaded(videos));
     } catch (e) {
       log(e.toString());
@@ -25,13 +52,17 @@ class VideoCubit extends Cubit<VideoState> {
     }
   }
 
+  /// videoIds with a like request currently in flight — guards against
+  /// rapid double-taps firing overlapping toggle-like requests, which
+  /// previously could flip the like state twice and desync the counter.
+  final Set<int> _likesInFlight = {};
+
   Future<void> likeVideo(int videoId) async {
     if (state is! VideoLoaded) return;
+    if (_likesInFlight.contains(videoId)) return;
 
     final loaded = state as VideoLoaded;
-    final snapshot = List<Video>.from(loaded.videos);
-
-    final matches = snapshot.where((v) => v.id == videoId);
+    final matches = loaded.videos.where((v) => v.id == videoId);
     if (matches.isEmpty) return;
     final target = matches.first;
     if (target.engagementOverview == null) return;
@@ -39,36 +70,50 @@ class VideoCubit extends Cubit<VideoState> {
     final wasLiked = target.isLikedByViewer == true;
     final baseLikes = target.engagementOverview!.likes;
 
-    final optimistic = snapshot
-        .map((v) => v.id == videoId
-            ? v.copyWith(
-                likes: wasLiked ? math.max(0, baseLikes - 1) : baseLikes + 1,
-                isLikedByViewer: !wasLiked,
-              )
-            : v)
-        .toList();
-
-    emit(VideoLoaded(optimistic));
+    _likesInFlight.add(videoId);
+    _updateVideo(
+      videoId,
+      (v) => v.copyWith(
+        likes: wasLiked ? math.max(0, baseLikes - 1) : baseLikes + 1,
+        isLikedByViewer: !wasLiked,
+      ),
+    );
 
     try {
       final response = await _repository.likeVideo(videoId);
-      if (state is! VideoLoaded) return;
-      final current = (state as VideoLoaded).videos;
-      final synced = current.map((v) {
-        if (v.id != videoId) return v;
-        final newLikes = response.liked == wasLiked
-            ? baseLikes
-            : math.max(0, baseLikes + (response.liked ? 1 : -1));
-        return v.copyWith(
-          likes: newLikes,
-          isLikedByViewer: response.liked,
-        );
-      }).toList();
-      emit(VideoLoaded(synced));
+      final newLikes = response.liked == wasLiked
+          ? baseLikes
+          : math.max(0, baseLikes + (response.liked ? 1 : -1));
+      _updateVideo(
+        videoId,
+        (v) => v.copyWith(likes: newLikes, isLikedByViewer: response.liked),
+      );
     } catch (e, st) {
       log(e.toString(), stackTrace: st);
-      emit(VideoLoaded(snapshot));
+      // Roll back only this video's like state, not the whole feed, so any
+      // other likes/comments that landed while this request was in flight
+      // are preserved.
+      _updateVideo(
+        videoId,
+        (v) => v.copyWith(likes: baseLikes, isLikedByViewer: wasLiked),
+      );
+    } finally {
+      _likesInFlight.remove(videoId);
     }
+  }
+
+  /// Applies [update] to the video matching [videoId] in the current state,
+  /// leaving every other video untouched. No-ops if the feed isn't loaded or
+  /// the video is no longer present.
+  void _updateVideo(int videoId, Video Function(Video) update) {
+    if (state is! VideoLoaded) return;
+    final current = (state as VideoLoaded).videos;
+    if (!current.any((v) => v.id == videoId)) return;
+
+    final updated = current
+        .map((v) => v.id == videoId ? update(v) : v)
+        .toList();
+    emit(VideoLoaded(updated));
   }
 
   Future<List<Comment>> getComments(int videoId) async {
@@ -82,18 +127,9 @@ class VideoCubit extends Cubit<VideoState> {
 
   /// Optimistically bumps comment count for [videoId], rolls back on error.
   Future<Comment> addComment(int videoId, String content) async {
-    final loaded = state is VideoLoaded ? state as VideoLoaded : null;
-    final snapshot = loaded == null ? null : List<Video>.from(loaded.videos);
-
-    if (snapshot != null) {
-      final updated = snapshot
-          .map((v) => v.id == videoId
-              ? v.copyWith(
-                  comments: (v.engagementOverview?.comments ?? 0) + 1,
-                )
-              : v)
-          .toList();
-      emit(VideoLoaded(updated));
+    final previousCount = _commentCountOf(videoId);
+    if (previousCount != null) {
+      _updateVideo(videoId, (v) => v.copyWith(comments: previousCount + 1));
     }
 
     try {
@@ -103,10 +139,25 @@ class VideoCubit extends Cubit<VideoState> {
       );
     } catch (e, st) {
       log(e.toString(), stackTrace: st);
-      if (snapshot != null) {
-        emit(VideoLoaded(snapshot));
+      if (previousCount != null) {
+        _updateVideo(videoId, (v) => v.copyWith(comments: previousCount));
       }
       rethrow;
     }
+  }
+
+  /// Keeps the feed's comment badge in sync with the real total once the
+  /// comments sheet has actually fetched it from the server (the optimistic
+  /// bump in [addComment] only ever accounts for the viewer's own comment).
+  void setCommentCount(int videoId, int count) {
+    _updateVideo(videoId, (v) => v.copyWith(comments: count));
+  }
+
+  int? _commentCountOf(int videoId) {
+    if (state is! VideoLoaded) return null;
+    final matches =
+        (state as VideoLoaded).videos.where((v) => v.id == videoId);
+    if (matches.isEmpty) return null;
+    return matches.first.engagementOverview?.comments ?? 0;
   }
 }
