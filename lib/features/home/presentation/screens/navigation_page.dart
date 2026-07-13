@@ -3,7 +3,6 @@ import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/theme/app_themes.dart';
-import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/core/utilities/cache_manager.dart';
@@ -13,6 +12,7 @@ import 'package:egtanem_application/features/video/presentation/widgets/video_ca
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shimmer/shimmer.dart';
 
 class AppNavigationBar extends StatelessWidget {
   const AppNavigationBar({super.key, this.initialVideoId});
@@ -236,18 +236,16 @@ class ShortsScreen extends StatelessWidget {
         color: AppThemes.darkTheme.scaffoldBackgroundColor,
         child: BlocBuilder<VideoCubit, VideoState>(
           builder: (context, state) {
-            if (state is VideoInitial) {
-              return const CustomLoadingIndicator();
-            }
             return switch (state) {
-              VideoLoading() => const CustomLoadingIndicator(),
+              VideoInitial() => const _FeedSkeleton(),
+              VideoLoading() => const _FeedSkeleton(),
               VideoError(message: final message) =>
                 _ErrorDisplay(message: message),
               VideoLoaded(videos: final videos) => _VideoContent(
                   videos: videos,
                   initialVideoId: initialVideoId,
                 ),
-              _ => const SizedBox.shrink(),
+              _ => const _FeedSkeleton(),
             };
           },
         ),
@@ -286,6 +284,73 @@ class _ErrorDisplay extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Shimmering placeholder shown while the feed's first page loads, echoing
+/// the real card's layout (video area, caption lines, action buttons)
+/// instead of a bare spinner on a black screen.
+class _FeedSkeleton extends StatelessWidget {
+  const _FeedSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: Colors.white.withValues(alpha: 0.08),
+      highlightColor: Colors.white.withValues(alpha: 0.18),
+      child: Stack(
+        children: [
+          Container(color: Colors.white.withValues(alpha: 0.08)),
+          Positioned(
+            left: 16,
+            right: 90,
+            bottom: 110,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _skeletonBar(width: 160, height: 14),
+                const SizedBox(height: 10),
+                _skeletonBar(width: double.infinity, height: 12),
+                const SizedBox(height: 6),
+                _skeletonBar(width: 220, height: 12),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 16,
+            bottom: 110,
+            child: Column(
+              children: [
+                _skeletonCircle(48),
+                const SizedBox(height: 24),
+                _skeletonCircle(48),
+                const SizedBox(height: 24),
+                _skeletonCircle(48),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _skeletonBar({required double width, required double height}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    );
+  }
+
+  Widget _skeletonCircle(double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
     );
   }
 }
@@ -336,15 +401,24 @@ class _VideoContentState extends State<_VideoContent> {
     final videos = widget.videos;
     if (videos.isEmpty) return const _EmptyContent();
 
-    return PageView.builder(
-      controller: _controller,
-      scrollDirection: Axis.vertical,
-      itemCount: videos.length,
-      onPageChanged: (index) {
-        context.read<VideoCubit>().updateCurrentPage(index);
-        _preloadNextVideo(videos, index);
-      },
-      itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
+    // Only reachable by overscrolling past the very first video, which is
+    // exactly when a vertical PageView naturally allows it — pulling down
+    // mid-feed just pages back instead, so this never fights normal
+    // swiping.
+    return RefreshIndicator(
+      color: Theme.of(context).colorScheme.primary,
+      backgroundColor: Colors.white,
+      onRefresh: () => context.read<VideoCubit>().refreshVideos(),
+      child: PageView.builder(
+        controller: _controller,
+        scrollDirection: Axis.vertical,
+        itemCount: videos.length,
+        onPageChanged: (index) {
+          context.read<VideoCubit>().updateCurrentPage(index);
+          _preloadNextVideo(videos, index);
+        },
+        itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
+      ),
     );
   }
 

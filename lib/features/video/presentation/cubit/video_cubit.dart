@@ -5,6 +5,7 @@ import 'package:egtanem_application/features/home/data/models/comment_model.dart
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'video_state.dart';
@@ -13,6 +14,10 @@ class VideoCubit extends Cubit<VideoState> {
   final VideoRepository _repository;
 
   VideoCubit(this._repository) : super(VideoInitial());
+
+  void _logError(String message, [StackTrace? stackTrace]) {
+    if (kDebugMode) log(message, stackTrace: stackTrace);
+  }
 
   /// Last-viewed page index in the feed. Not part of [VideoState] (it isn't
   /// something the UI reacts to) — it just lets the feed screen restore the
@@ -41,14 +46,29 @@ class VideoCubit extends Cubit<VideoState> {
           final focused = await _repository.getOneVideo(focusVideoId);
           videos = [focused, ...videos];
         } catch (e, st) {
-          log('Failed to load focused video $focusVideoId: $e', stackTrace: st);
+          _logError('Failed to load focused video $focusVideoId: $e', st);
         }
       }
 
       emit(VideoLoaded(videos));
     } catch (e) {
-      log(e.toString());
+      _logError(e.toString());
       emit(VideoError(e.toString()));
+    }
+  }
+
+  /// Re-fetches the feed for a pull-to-refresh gesture without going
+  /// through [VideoLoading] — that would tear down and rebuild the whole
+  /// PageView (losing scroll position and every card's controller) just to
+  /// show a full-screen skeleton for what should feel like a quick, local
+  /// refresh. On failure, the current feed is left untouched.
+  Future<void> refreshVideos() async {
+    try {
+      var videos = await _repository.getAllVideos();
+      videos = videos.where((v) => v.id != null).toList();
+      emit(VideoLoaded(videos));
+    } catch (e, st) {
+      _logError('Failed to refresh feed: $e', st);
     }
   }
 
@@ -89,7 +109,7 @@ class VideoCubit extends Cubit<VideoState> {
         (v) => v.copyWith(likes: newLikes, isLikedByViewer: response.liked),
       );
     } catch (e, st) {
-      log(e.toString(), stackTrace: st);
+      _logError(e.toString(), st);
       // Roll back only this video's like state, not the whole feed, so any
       // other likes/comments that landed while this request was in flight
       // are preserved.
@@ -120,7 +140,7 @@ class VideoCubit extends Cubit<VideoState> {
     try {
       return await _repository.getComments(videoId);
     } catch (e, st) {
-      log(e.toString(), stackTrace: st);
+      _logError(e.toString(), st);
       rethrow;
     }
   }
@@ -138,7 +158,7 @@ class VideoCubit extends Cubit<VideoState> {
         comment: content,
       );
     } catch (e, st) {
-      log(e.toString(), stackTrace: st);
+      _logError(e.toString(), st);
       if (previousCount != null) {
         _updateVideo(videoId, (v) => v.copyWith(comments: previousCount));
       }

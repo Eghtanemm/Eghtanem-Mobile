@@ -8,8 +8,11 @@ import 'package:egtanem_application/features/video/data/models/video_model.dart'
 import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/widgets/icon_text_button.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/comment_screen.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
@@ -44,6 +47,11 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// Whether playback was active right before the app went to the
   /// background, so we know whether to resume it in [didChangeAppLifecycleState].
   bool _wasPlayingBeforeBackground = false;
+
+  /// Drives the brief heart-burst overlay shown on double-tap.
+  bool _showHeartBurst = false;
+
+  bool get _isMuted => VideoPlaybackPrefs.isMuted;
 
   @override
   void initState() {
@@ -106,10 +114,11 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
       setState(() => _isInitialized = true);
       controller
         ..setPlaybackSpeed(1.0)
+        ..setVolume(_isMuted ? 0 : 1)
         ..play()
         ..setLooping(true);
     } catch (e) {
-      log('Failed to initialize video ${widget.video.id}: $e');
+      if (kDebugMode) log('Failed to initialize video ${widget.video.id}: $e');
       if (mounted) {
         setState(() {
           _isInitialized = false;
@@ -134,6 +143,30 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
       _userPaused = !_isPlaying;
     });
     _isPlaying ? _videoController?.play() : _videoController?.pause();
+  }
+
+  /// Double-tap always shows the heart-burst feedback (standard short-video
+  /// UX), but only actually calls the like endpoint when the video isn't
+  /// already liked — double-tap-to-unlike isn't a pattern users expect.
+  void _onDoubleTap() {
+    HapticFeedback.mediumImpact();
+    setState(() => _showHeartBurst = true);
+    Future.delayed(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _showHeartBurst = false);
+    });
+
+    final id = widget.video.id;
+    if (id != null && widget.video.isLikedByViewer != true) {
+      context.read<VideoCubit>().likeVideo(id);
+    }
+  }
+
+  void _toggleMute() {
+    final controller = _videoController;
+    setState(() {
+      VideoPlaybackPrefs.isMuted = !VideoPlaybackPrefs.isMuted;
+    });
+    controller?.setVolume(VideoPlaybackPrefs.isMuted ? 0 : 1);
   }
 
   /// Driven by [VisibilityDetector]: pauses once the card is mostly
@@ -174,6 +207,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
       onVisibilityChanged: (info) => _onVisibilityChanged(info.visibleFraction),
       child: GestureDetector(
         onTap: _togglePlayback,
+        onDoubleTap: _onDoubleTap,
         child: Stack(
           children: [
             _buildVideoContent(),
@@ -198,19 +232,44 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
               ),
             ),
             _PlayButton(isPlaying: _isPlaying),
+            _HeartBurst(visible: _showHeartBurst),
+            if (_isInitialized)
+              Positioned(
+                left: 16.w,
+                right: 16.w,
+                bottom: _clearFloatingNavBar(context, 12.h),
+                child: IgnorePointer(
+                  ignoring: false,
+                  child: VideoProgressIndicator(
+                    _videoController!,
+                    allowScrubbing: true,
+                    padding: EdgeInsets.zero,
+                    colors: VideoProgressColors(
+                      playedColor: Theme.of(context).colorScheme.primary,
+                      bufferedColor: Colors.white.withValues(alpha: 0.4),
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    ),
+                  ),
+                ),
+              ),
             Positioned(
               left: 16.w,
               bottom: _clearFloatingNavBar(context, 80.h),
               child: _InteractionPanel(
                 video: widget.video,
+                isMuted: _isMuted,
                 onSettingsPressed: _showSettings,
+                onMuteToggled: _toggleMute,
               ),
             ),
             Positioned(
               left: 16.w,
               right: 16.w,
-              bottom: _clearFloatingNavBar(context, 30.h),
-              child: _VideoCaption(caption: widget.video.description ?? ''),
+              bottom: _clearFloatingNavBar(context, 34.h),
+              child: _VideoCaption(
+                title: widget.video.title,
+                caption: widget.video.description ?? '',
+              ),
             ),
           ],
         ),
@@ -335,11 +394,52 @@ class _PlayButton extends StatelessWidget {
   }
 }
 
+/// Big heart shown briefly in the center of the card on double-tap, the
+/// standard "you just liked this" feedback in short-video apps.
+class _HeartBurst extends StatelessWidget {
+  final bool visible;
+  const _HeartBurst({required this.visible});
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Center(
+          child: AnimatedScale(
+            scale: visible ? 1.0 : 0.5,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.elasticOut,
+            child: AnimatedOpacity(
+              opacity: visible ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                Icons.favorite,
+                color: Colors.white,
+                size: 110.sp,
+                shadows: [
+                  Shadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _InteractionPanel extends StatelessWidget {
   final Video video;
+  final bool isMuted;
   final VoidCallback onSettingsPressed;
+  final VoidCallback onMuteToggled;
 
-  const _InteractionPanel({required this.video, required this.onSettingsPressed});
+  const _InteractionPanel({
+    required this.video,
+    required this.isMuted,
+    required this.onSettingsPressed,
+    required this.onMuteToggled,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +452,10 @@ class _InteractionPanel extends StatelessWidget {
             icon: liked ? AppImages.likeOnIcon : AppImages.likeOffIcon,
             count: video.engagementOverview?.likes ?? 0,
             onPressed: canToggle
-                ? () => context.read<VideoCubit>().likeVideo(video.id!)
+                ? () {
+                    HapticFeedback.mediumImpact();
+                    context.read<VideoCubit>().likeVideo(video.id!);
+                  }
                 : null,
             iconColor: liked ? Theme.of(context).colorScheme.primary : null,
             labelColor: liked ? Theme.of(context).colorScheme.primary : null,
@@ -370,6 +473,20 @@ class _InteractionPanel extends StatelessWidget {
             onPressed: () => _shareVideo(),
           ),
           SizedBox(height: 16.h),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Icon(
+                  isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                  color: Colors.white,
+                  size: 28.sp,
+                ),
+                onPressed: onMuteToggled,
+              ),
+            ],
+          ),
+          SizedBox(height: 4.h),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -491,30 +608,52 @@ class _InteractionButton extends StatelessWidget {
 }
 
 class _VideoCaption extends StatelessWidget {
+  final String? title;
   final String caption;
 
-  const _VideoCaption({required this.caption});
+  const _VideoCaption({this.title, required this.caption});
 
   @override
   Widget build(BuildContext context) {
+    final trimmedTitle = title?.trim();
+    final shadow = Shadow(
+      color: Colors.black.withValues(alpha: 0.8),
+      blurRadius: 4,
+      offset: const Offset(0, 1),
+    );
+
     return Directionality(
-        textDirection: TextDirection.rtl,
-        child: Text(
-          caption,
-          style: AppTextStyles.white12s400w(context).copyWith(
-            color: Colors.white,
-            height: 1.4,
-            shadows: [
-              Shadow(
-                color: Colors.black.withValues(alpha: 0.8),
-                blurRadius: 4,
-                offset: const Offset(0, 1),
+      textDirection: TextDirection.rtl,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (trimmedTitle != null && trimmedTitle.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(bottom: 4.h),
+              child: Text(
+                trimmedTitle,
+                style: AppTextStyles.white14s400w(context).copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  shadows: [shadow],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ],
+            ),
+          Text(
+            caption,
+            style: AppTextStyles.white12s400w(context).copyWith(
+              color: Colors.white,
+              height: 1.4,
+              shadows: [shadow],
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
           ),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
+        ],
+      ),
     );
   }
 }

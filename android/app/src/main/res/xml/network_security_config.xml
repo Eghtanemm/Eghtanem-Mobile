@@ -8,7 +8,7 @@
 
   TODO: remove this file and the usesCleartextTraffic/networkSecurityConfig
   references in AndroidManifest.xml once the backend serves HTTPS and
-  API_BASE_URL is switched to an https:// URL (via --dart-define).
+  API_BASE_URL is switched to an https URL (via a dart-define flag).
 -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">

@@ -19,12 +19,14 @@ class ApiService {
     dynamic data,
     Map<String, dynamic>? queryParameters,
     Map<String, dynamic>? headers,
+    ProgressCallback? onSendProgress,
   }) async {
     var response = await _dio.post(
       endPoint,
       data: data,
       queryParameters: queryParameters,
       options: Options(headers: headers),
+      onSendProgress: onSendProgress,
     );
     return response;
   }

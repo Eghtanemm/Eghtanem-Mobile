@@ -20,11 +20,13 @@ class ProfileRepoImpl extends ProfileRepo {
   }
 
   @override
-  Future<Either<AppException, String>> addVideo(
-      {required String title,
-      required String description,
-      required String video,
-      String? image}) async {
+  Future<Either<AppException, String>> addVideo({
+    required String title,
+    required String description,
+    required String video,
+    String? image,
+    void Function(double progress)? onProgress,
+  }) async {
     try {
       FormData formData = FormData.fromMap({
         "title": title,
@@ -38,6 +40,10 @@ class ProfileRepoImpl extends ProfileRepo {
       var response = await _apiService.post(
         endPoint: ApiEndpoints.addVideo,
         data: formData,
+        onSendProgress: (sent, total) {
+          if (total <= 0 || onProgress == null) return;
+          onProgress(sent / total);
+        },
       );
 
       return right(response.data['message']);

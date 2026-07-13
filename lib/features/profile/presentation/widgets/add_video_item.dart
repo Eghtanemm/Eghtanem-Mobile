@@ -1,5 +1,6 @@
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/profile/presentation/manager/add_video_cubit/add_video_cubit.dart';
+import 'package:egtanem_application/features/profile/presentation/manager/my_videos_cubit/my_videos_cubit.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/video_preview_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,13 +17,17 @@ class AddVideoItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: () async {
           final cubit = context.read<AddVideoCubit>();
+          final myVideosCubit = context.read<MyVideosCubit>();
           await cubit.pickVideo();
           if (cubit.videoPath == null || !context.mounted) return;
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => BlocProvider.value(
-                value: cubit,
+              builder: (_) => MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: cubit),
+                  BlocProvider.value(value: myVideosCubit),
+                ],
                 child: VideoPreviewPage(),
               ),
             ),

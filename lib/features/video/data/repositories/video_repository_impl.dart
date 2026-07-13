@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/errors/dio_error_handler.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../../home/data/models/comment_model.dart';
 import '../../../home/data/models/like_response.dart';
 import '../models/video_model.dart';
@@ -26,7 +27,7 @@ class VideoRepositoryImpl implements VideoRepository {
   @override
   Future<Video> getOneVideo(int id) async {
     try {
-      log('getOneVideo called with id: $id');
+      if (kDebugMode) log('getOneVideo called with id: $id');
       return await _videoService.getOneVideo(id);
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
