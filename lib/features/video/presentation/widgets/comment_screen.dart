@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:egtanem_application/core/theme/app_fonts.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
@@ -5,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 /// Temporary id for optimistic comments before the server responds.
@@ -47,7 +47,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
   late final FocusNode _focusNode;
   late final ScrollController _scrollController;
   late List<Comment> _comments;
-  bool _isLoadingComments = true;
+  // If we already have a comment to show (e.g. the feed's last_comment),
+  // show it immediately instead of hiding it behind a spinner while the
+  // full list loads in the background.
+  late bool _isLoadingComments;
   bool _isSubmitting = false;
   String? _loadError;
 
@@ -57,11 +60,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
   void initState() {
     super.initState();
     _comments = List<Comment>.from(widget.initialComments);
+    _isLoadingComments = _comments.isEmpty;
     _controller = TextEditingController();
     _focusNode = FocusNode();
     _scrollController = ScrollController();
     _controller.addListener(() => setState(() {}));
-    _loadComments();
+    _loadComments(showLoading: _comments.isEmpty);
   }
 
   @override
@@ -92,15 +96,17 @@ class _CommentsScreenState extends State<CommentsScreen> {
     }
 
     try {
-      final comments = await context.read<VideoCubit>().getComments(
-            widget.videoId,
-          );
+      final cubit = context.read<VideoCubit>();
+      final comments = await cubit.getComments(widget.videoId);
       if (!mounted) return;
       setState(() {
         _comments = comments;
         _isLoadingComments = false;
         _loadError = null;
       });
+      // Keep the feed's comment badge in sync with the real total instead
+      // of just the +1 from the viewer's own optimistic comment.
+      cubit.setCommentCount(widget.videoId, comments.length);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -172,7 +178,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           textDirection: TextDirection.rtl,
           child: Text(
             'تعذّر إرسال التعليق. تحقق من الاتصال وحاول مرة أخرى.',
-            style: AppTextStyles.white14s400w,
+            style: AppTextStyles.white14s400w(context),
           ),
         ),
         backgroundColor: Colors.red.shade800,
@@ -202,57 +208,80 @@ class _CommentsScreenState extends State<CommentsScreen> {
         ),
         duration: const Duration(milliseconds: 100),
         child: FractionallySizedBox(
-          heightFactor: 0.6,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-            decoration: const BoxDecoration(
-              color: AppColors.primary1,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 36.w,
-                  height: 4.h,
-                  margin: EdgeInsets.only(bottom: 8.h),
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2),
+          heightFactor: 0.65,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .surface
+                      .withValues(alpha: 0.75),
+                  border: Border(
+                    top: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.1),
+                      width: 1,
+                    ),
                   ),
                 ),
-                Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: Row(
-                    children: [
-                      Text('تعليقات', style: AppTextStyles.white16s4w),
-                      SizedBox(width: 8.w),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 2.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${_comments.length}',
-                          style: AppTextStyles.white12s400w,
-                        ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 48.w,
+                      height: 5.h,
+                      margin: EdgeInsets.only(bottom: 16.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(3),
                       ),
-                    ],
-                  ),
+                    ),
+                    Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: Row(
+                        children: [
+                          Text('التعليقات',
+                              style: AppTextStyles.white16s4w(context)
+                                  .copyWith(fontWeight: FontWeight.bold)),
+                          SizedBox(width: 8.w),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 2.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .primary
+                                  .withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${_comments.length}',
+                              style: AppTextStyles.white12s400w(context)
+                                  .copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Expanded(
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: _buildCommentsContent(),
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    _buildCommentInputField(),
+                  ],
                 ),
-                SizedBox(height: 8.h),
-                Expanded(
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: _buildCommentsContent(),
-                  ),
-                ),
-                SizedBox(height: 8.h),
-                _buildCommentInputField(),
-              ],
+              ),
             ),
           ),
         ),
@@ -280,7 +309,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               Text(
                 'تعذّر تحميل التعليقات',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.white14s400w.copyWith(
+                style: AppTextStyles.white14s400w(context).copyWith(
                   color: Colors.white70,
                 ),
               ),
@@ -289,7 +318,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 onPressed: _loadComments,
                 child: Text(
                   'إعادة المحاولة',
-                  style: AppTextStyles.white14s400w,
+                  style: AppTextStyles.white14s400w(context),
                 ),
               ),
             ],
@@ -305,7 +334,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           child: Text(
             'لا توجد تعليقات بعد.\nكن أول من يعلّق',
             textAlign: TextAlign.center,
-            style: AppTextStyles.white14s400w.copyWith(
+            style: AppTextStyles.white14s400w(context).copyWith(
               color: Colors.white70,
             ),
           ),
@@ -322,42 +351,43 @@ class _CommentsScreenState extends State<CommentsScreen> {
         return ListTile(
           contentPadding: EdgeInsets.symmetric(
             horizontal: 4.w,
-            vertical: 2.h,
+            vertical: 6.h,
           ),
           leading: CircleAvatar(
-            radius: 18.r,
-            backgroundColor: AppColors.primary0.withValues(alpha: 0.35),
+            radius: 20.r,
+            backgroundColor:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
             child: Text(
               _avatarInitial(c.user?.name),
-              style: AppTextStyles.white12s400w,
+              style: AppTextStyles.white14s400w(context).copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.bold),
             ),
           ),
-          title: Text(
-            c.user?.name ?? 'مستخدم',
-            style: AppTextStyles.white12s400w.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                c.user?.name ?? 'مستخدم',
+                style: AppTextStyles.white12s400w(context).copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white70,
+                ),
+              ),
+              if (timeLabel != null)
+                Text(
+                  timeLabel,
+                  style: AppTextStyles.white10s400w(context).copyWith(
+                    color: Colors.white54,
+                  ),
+                ),
+            ],
           ),
           subtitle: Padding(
-            padding: EdgeInsets.only(top: 4.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (timeLabel != null)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 4.h),
-                    child: Text(
-                      timeLabel,
-                      style: AppTextStyles.white10s400w.copyWith(
-                        color: Colors.white54,
-                      ),
-                    ),
-                  ),
-                Text(
-                  c.content ?? '',
-                  style: AppTextStyles.white14s400w,
-                ),
-              ],
+            padding: EdgeInsets.only(top: 6.h),
+            child: Text(
+              c.content ?? '',
+              style: AppTextStyles.white14s400w(context).copyWith(height: 1.4),
             ),
           ),
         );
@@ -368,62 +398,80 @@ class _CommentsScreenState extends State<CommentsScreen> {
   Widget _buildCommentInputField() {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: TextFormField(
-        controller: _controller,
-        focusNode: _focusNode,
-        enabled: !_isSubmitting,
-        textDirection: TextDirection.rtl,
-        minLines: 1,
-        maxLines: 4,
-        textInputAction: TextInputAction.send,
-        style: AppTextStyles.white14s400w.copyWith(
-          fontFamily: AppFonts.almarai,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.3),
+          borderRadius: BorderRadius.circular(24.r),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         ),
-        onFieldSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          hintText: 'أضف تعليق ... ',
-          hintStyle: TextStyle(
-            color: Colors.white70,
+        child: TextFormField(
+          controller: _controller,
+          focusNode: _focusNode,
+          // Keep the field enabled while submitting — disabling it here
+          // used to close the keyboard and drop focus mid-send. The send
+          // button (below) is what actually guards against double-submits.
+          textDirection: TextDirection.rtl,
+          minLines: 1,
+          maxLines: 4,
+          textInputAction: TextInputAction.send,
+          style: AppTextStyles.white14s400w(context).copyWith(
             fontFamily: AppFonts.almarai,
-            fontSize: 14.sp,
           ),
-          filled: true,
-          fillColor: const Color.fromARGB(255, 74, 74, 74),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10.0),
-            borderSide: BorderSide.none,
-          ),
-          contentPadding: EdgeInsets.symmetric(
-            vertical: 10.h,
-            horizontal: 10.w,
-          ),
-          suffixIcon: Padding(
-            padding: EdgeInsetsDirectional.only(end: 4.w),
-            child: _isSubmitting
-                ? Center(
-                    child: SizedBox(
-                      width: 22.w,
-                      height: 22.h,
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+          onFieldSubmitted: (_) => _submit(),
+          decoration: InputDecoration(
+            hintText: 'أضف تعليق ... ',
+            hintStyle: TextStyle(
+              color: Colors.white54,
+              fontFamily: AppFonts.almarai,
+              fontSize: 14.sp,
+            ),
+            filled: false,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(24.r),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: EdgeInsets.symmetric(
+              vertical: 12.h,
+              horizontal: 16.w,
+            ),
+            suffixIcon: Padding(
+              padding: EdgeInsetsDirectional.only(end: 6.w),
+              child: _isSubmitting
+                  ? Center(
+                      child: SizedBox(
+                        width: 22.w,
+                        height: 22.h,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      ),
+                    )
+                  : AnimatedScale(
+                      scale: _canSend ? 1.0 : 0.8,
+                      duration: const Duration(milliseconds: 200),
+                      child: AnimatedOpacity(
+                        opacity: _canSend ? 1.0 : 0.5,
+                        duration: const Duration(milliseconds: 200),
+                        child: IconButton(
+                          onPressed: _canSend ? _submit : null,
+                          style: IconButton.styleFrom(
+                            backgroundColor: _canSend
+                                ? Theme.of(context).colorScheme.primary
+                                : Colors.transparent,
+                            foregroundColor:
+                                _canSend ? Colors.white : Colors.white54,
+                            padding: EdgeInsets.all(8.r),
+                          ),
+                          icon: Icon(Icons.send_rounded, size: 20.sp),
+                        ),
                       ),
                     ),
-                  )
-                : IconButton(
-                    onPressed: _canSend ? _submit : null,
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.primary0,
-                      disabledBackgroundColor: Colors.white24,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.all(8.r),
-                    ),
-                    icon: Icon(Icons.send_rounded, size: 20.sp),
-                  ),
-          ),
-          suffixIconConstraints: BoxConstraints(
-            minWidth: 44.w,
-            minHeight: 44.h,
+            ),
+            suffixIconConstraints: BoxConstraints(
+              minWidth: 44.w,
+              minHeight: 44.h,
+            ),
           ),
         ),
       ),

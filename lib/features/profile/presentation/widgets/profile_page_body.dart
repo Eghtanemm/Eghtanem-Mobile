@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/my_videos_list.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/profile_details.dart';
@@ -18,19 +17,19 @@ class ProfilePageBody extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: AppColors.primary0,
+            color: Theme.of(context).colorScheme.primary,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 Icons.video_collection,
-                color: AppColors.primary1,
+                color: Theme.of(context).colorScheme.surface,
               ),
               SizedBox(width: 10),
               Text(
                 'محتوياتي',
-                style: AppTextStyles.white16s4w,
+                style: AppTextStyles.white16s4w(context),
               ),
             ],
           ),

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stop-gap only: the production API (ApiEndpoints.baseUrl) is still served
+  over plain HTTP. Android 9+ blocks cleartext traffic by default, which
+  would otherwise silently break every API call and all video streaming in
+  release builds. This scopes the cleartext exception to that one known
+  host instead of allowing it app-wide.
+
+  TODO: remove this file and the usesCleartextTraffic/networkSecurityConfig
+  references in AndroidManifest.xml once the backend serves HTTPS and
+  API_BASE_URL is switched to an https URL (via a dart-define flag).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">185.177.73.30</domain>
+    </domain-config>
+</network-security-config>

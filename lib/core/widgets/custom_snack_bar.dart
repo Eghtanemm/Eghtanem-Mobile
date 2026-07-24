@@ -11,7 +11,7 @@ void customSnackBar(
       duration: Duration(seconds: 3),
       content: Text(
         message,
-        style: AppTextStyles.white14s400w,
+        style: AppTextStyles.white14s400w(context),
         textDirection: TextDirection.rtl,
       ),
     ),

@@ -4,35 +4,23 @@ import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
-import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:egtanem_application/core/utilities/session_manager.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:just_audio_background/just_audio_background.dart';
+import 'package:egtanem_application/core/theme/app_themes.dart';
+import 'package:egtanem_application/core/theme/theme_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/utilities/injection.dart';
 
-bool isLoggedIn = false;
-bool isOnBoardingCompleted = false;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await JustAudioBackground.init(
-      androidNotificationChannelId: 'audio_playback',
-      androidNotificationChannelName: 'القـرآن الكريم',
-      androidNotificationOngoing: false,
-      androidShowNotificationBadge: true,
-      androidNotificationClickStartsActivity: true,
-      androidNotificationIcon: 'drawable/ic_stat_music_note',
-    );
-    log('✓ JustAudioBackground initialized successfully');
-  } catch (e) {
-    log('✗ JustAudioBackground initialization failed: $e');
-  }
   await setupDependencies();
-  getTokens();
-  isOnBoardingCompleted =
-      await SharedPrefHelper.getBool(Constants.onboarding) ?? false;
+  final isLoggedIn = await restoreSession();
+  final isOnBoardingCompleted =
+      await SharedPrefHelper.getBool(Constants.onboarding);
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -42,11 +30,35 @@ Future<void> main() async {
   );
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(const MyApp());
+  runApp(
+    BlocProvider(
+      create: (_) => ThemeCubit(),
+      child: MyApp(
+        initialLocation: _initialLocation(
+          isLoggedIn: isLoggedIn,
+          isOnBoardingCompleted: isOnBoardingCompleted,
+        ),
+      ),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  const MyApp({
+    super.key,
+    required this.initialLocation,
+  });
+
+  final String initialLocation;
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final _router = AppRouter.createRouter(
+    initialLocation: widget.initialLocation,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -55,47 +67,97 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MaterialApp(
-          themeMode: ThemeMode.dark,
-          debugShowCheckedModeBanner: false,
-          initialRoute: isLoggedIn
-              ? Routes.navigationBarView
-              : isOnBoardingCompleted
-                  ? Routes.signIn
-                  : Routes.onBoarding1,
-          onGenerateRoute: AppRouter().generateRoute,
+        return BlocBuilder<ThemeCubit, ThemeMode>(
+          builder: (context, themeMode) {
+            return MaterialApp.router(
+              themeMode: themeMode,
+              theme: AppThemes.lightTheme,
+              darkTheme: AppThemes.darkTheme,
+              debugShowCheckedModeBanner: false,
+              scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
+              routerConfig: _router,
+              builder: (context, child) {
+                return child ?? const SizedBox.shrink();
+              },
+            );
+          },
         );
       },
     );
   }
 }
 
-getTokens() async {
-  String? access_token =
-      await SharedPrefHelper.getString(Constants.accessToken);
-  String? refresh_token =
-      await SharedPrefHelper.getString(Constants.shardRefreshToken);
-  if (access_token == null || refresh_token == null || access_token.isEmpty || refresh_token.isEmpty) {
-    isLoggedIn = false;
-    return;
-  }
-  DateTime now = DateTime.now();
-  DateTime accessTokenExpireAt = DateTime.parse(access_token);
-  DateTime refreshTokenExpireAt = DateTime.parse(refresh_token);
+String _initialLocation({
+  required bool isLoggedIn,
+  required bool isOnBoardingCompleted,
+}) {
+  if (isLoggedIn) return Routes.navigationBarView;
+  if (isOnBoardingCompleted) return Routes.signIn;
+  return Routes.onBoarding1;
+}
 
-  if (now.isAfter(refreshTokenExpireAt) ||
-      refreshTokenExpireAt.difference(now).inDays < 1) {
-    log('logout');
-    log('${refreshTokenExpireAt.difference(now).inDays}');
+Future<bool> restoreSession() async {
+  final accessToken = await SecureStorage.getAccessToken();
+  final refreshToken = await SecureStorage.getRefreshToken();
+  final accessTokenExpiresAt = await _readPreferenceFallback(
+    Constants.accessTokenExpiresAt,
+    Constants.legacyAccessTokenExpiresAt,
+  );
+  final refreshTokenExpiresAt = await _readPreferenceFallback(
+    Constants.refreshTokenExpiresAt,
+    Constants.legacyRefreshTokenExpiresAt,
+  );
+
+  if (refreshToken == null ||
+      refreshToken.isEmpty ||
+      refreshTokenExpiresAt.isEmpty) {
     await SecureStorage.clear();
-    isLoggedIn = false;
-    return;
+    SessionManager.isAuthenticated = false;
+    return false;
   }
-  if (now.isAfter(accessTokenExpireAt) ||
-      accessTokenExpireAt.difference(now).inDays < 1) {
-    log('refresh token');
 
-    await AuthRepositoryImpl().refreshToken(refreshToken: refresh_token);
+  final now = DateTime.now();
+  final refreshTokenExpireAt = DateTime.tryParse(refreshTokenExpiresAt);
+  if (refreshTokenExpireAt == null) {
+    await SecureStorage.clear();
+    SessionManager.isAuthenticated = false;
+    return false;
   }
-  isLoggedIn = true;
+
+  if (_expiresWithin(refreshTokenExpireAt, now, const Duration(minutes: 5))) {
+    await SecureStorage.clear();
+    SessionManager.isAuthenticated = false;
+    return false;
+  }
+
+  final accessTokenExpireAt = DateTime.tryParse(accessTokenExpiresAt);
+  final shouldRefreshAccessToken = accessToken == null ||
+      accessToken.isEmpty ||
+      accessTokenExpireAt == null ||
+      _expiresWithin(accessTokenExpireAt, now, const Duration(minutes: 30));
+
+  if (shouldRefreshAccessToken) {
+    try {
+      await getIt<AuthRepository>().refreshToken(refreshToken: refreshToken);
+    } catch (e) {
+      log('Failed to refresh access token: $e');
+      await SecureStorage.clear();
+      SessionManager.isAuthenticated = false;
+      return false;
+    }
+  }
+
+  SessionManager.isAuthenticated = true;
+  return true;
+}
+
+Future<String> _readPreferenceFallback(
+    String primaryKey, String legacyKey) async {
+  final primary = await SharedPrefHelper.getString(primaryKey);
+  if (primary.isNotEmpty) return primary;
+  return SharedPrefHelper.getString(legacyKey);
+}
+
+bool _expiresWithin(DateTime expiry, DateTime now, Duration threshold) {
+  return !expiry.isAfter(now.add(threshold));
 }

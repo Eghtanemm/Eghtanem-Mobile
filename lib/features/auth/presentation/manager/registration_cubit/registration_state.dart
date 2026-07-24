@@ -1,4 +1,11 @@
-abstract class RegistrationState {}
+import 'package:equatable/equatable.dart';
+
+abstract class RegistrationState extends Equatable {
+  const RegistrationState();
+
+  @override
+  List<Object?> get props => [];
+}
 
 class RegistrationInitial extends RegistrationState {}
 
@@ -8,5 +15,8 @@ class RegistrationSuccess extends RegistrationState {}
 
 class RegistrationError extends RegistrationState {
   final String message;
-  RegistrationError(this.message);
+  const RegistrationError(this.message);
+
+  @override
+  List<Object?> get props => [message];
 }

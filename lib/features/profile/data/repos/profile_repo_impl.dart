@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
+import 'package:egtanem_application/core/errors/dio_error_handler.dart';
 import 'package:egtanem_application/core/errors/exceptions.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
 import 'package:egtanem_application/features/profile/data/models/video_model.dart';
@@ -19,15 +20,14 @@ class ProfileRepoImpl extends ProfileRepo {
   }
 
   @override
-  Future<Either<AppException, String>> addVideo(
-      {required String token,
-      required String title,
-      required String description,
-      required String video,
-      String? image}) async {
+  Future<Either<AppException, String>> addVideo({
+    required String title,
+    required String description,
+    required String video,
+    String? image,
+    void Function(double progress)? onProgress,
+  }) async {
     try {
-      final header = {'Accept': 'application/json', 'Authorization': token};
-
       FormData formData = FormData.fromMap({
         "title": title,
         "description": description,
@@ -38,22 +38,27 @@ class ProfileRepoImpl extends ProfileRepo {
       });
 
       var response = await _apiService.post(
-          endPoint: ApiEndpoints.addVideo, data: formData, headers: header);
+        endPoint: ApiEndpoints.addVideo,
+        data: formData,
+        onSendProgress: (sent, total) {
+          if (total <= 0 || onProgress == null) return;
+          onProgress(sent / total);
+        },
+      );
 
       return right(response.data['message']);
     } catch (e) {
-     // if (e is DioException) return left(AppException(e.message ?? 'there was an error ${e.toString()}' ));
+      if (e is DioException) {
+        return left(DioErrorHandler.fromDioException(e));
+      }
       return left(AppException(e.toString()));
     }
   }
 
   @override
-  Future<Either<AppException, List<VideoModel>>> getMyVideos(
-      {required String token}) async {
+  Future<Either<AppException, List<VideoModel>>> getMyVideos() async {
     try {
-      final header = {'Accept': 'application/json', 'Authorization': token};
-      var response = await _apiService.get(
-          endPoint: ApiEndpoints.myVideos, headers: header);
+      var response = await _apiService.get(endPoint: ApiEndpoints.myVideos);
 
       final List<VideoModel> videos = [];
       for (var item in response['data']) {
@@ -61,7 +66,9 @@ class ProfileRepoImpl extends ProfileRepo {
       }
       return right(videos);
     } catch (e) {
-      if (e is DioException) return left(AppException(e.message!));
+      if (e is DioException) {
+        return left(DioErrorHandler.fromDioException(e));
+      }
       return left(AppException(e.toString()));
     }
   }

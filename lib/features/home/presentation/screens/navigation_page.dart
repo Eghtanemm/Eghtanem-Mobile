@@ -1,126 +1,255 @@
-import 'dart:developer';
-
+import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
-import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
+import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
-import 'package:egtanem_application/core/utilities/cache_manger.dart';
+import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
-import 'package:egtanem_application/features/home/presentation/screens/categories.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shimmer/shimmer.dart';
 
 class AppNavigationBar extends StatelessWidget {
-  const AppNavigationBar({super.key});
+  const AppNavigationBar({super.key, this.initialVideoId});
+
+  /// Video to jump to when opened from a shared deep link
+  /// (e.g. `/watch/42`). Only consumed once, on the initial build.
+  final int? initialVideoId;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.primary1,
-        body: BlocBuilder<NavigationCubit, AppTab>(
-          builder: (context, activeTab) {
-            return _getActiveScreen(activeTab);
-          },
-        ),
-        bottomNavigationBar: Theme(
-          data: Theme.of(context).copyWith(
-            highlightColor: Colors.transparent,
-            splashFactory: NoSplash.splashFactory,
-          ),
-          child: _buildBottomNavBar(context),
-        ));
+      extendBody: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      body: BlocBuilder<NavigationCubit, AppTab>(
+        builder: (context, activeTab) {
+          return _getActiveScreen(activeTab);
+        },
+      ),
+      bottomNavigationBar: _buildBottomNavBar(context),
+    );
   }
 
   Widget _getActiveScreen(AppTab tab) {
     return switch (tab) {
       AppTab.profile => const ProfilePage(),
-      AppTab.categories => const CategoriesPage(),
-      AppTab.shorts => const ShortsScreen(),
+      // AppTab.categories => const CategoriesPage(),
+      AppTab.shorts => ShortsScreen(initialVideoId: initialVideoId),
     };
   }
 
   Widget _buildBottomNavBar(BuildContext context) {
     return BlocBuilder<NavigationCubit, AppTab>(
       builder: (context, activeTab) {
-        return BottomNavigationBar(
-          currentIndex: activeTab.index,
-          onTap: (index) => context.read<NavigationCubit>().navigateTo(
-                AppTab.values[index],
-              ),
-          selectedItemColor: AppColors.primary0,
-          unselectedItemColor: Colors.grey,
-          backgroundColor: AppColors.primary1,
-          items: [
-            _buildProfileItem(activeTab),
-            _buildCategoryItem(activeTab),
-            _buildHomeItem(activeTab),
-          ],
+        final isHomeTab = activeTab == AppTab.shorts;
+        // Make the nav bar distinct: very dark if home, pure white with strong shadow if light mode, dark if dark mode.
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final bgColor = isHomeTab
+            ? AppColors.primary1
+            : (isDark ? AppColors.primary2 : Colors.white);
+
+        return Padding(
+          padding: const EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: AppDimensions.navBarBottomMargin,
+          ),
+          child: Container(
+            height: AppDimensions.navBarHeight,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(35),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 8),
+                )
+              ],
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final tabWidth = constraints.maxWidth / 2;
+
+                return Stack(
+                  children: [
+                    // Sliding Pill Background
+                    AnimatedPositionedDirectional(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.fastOutSlowIn,
+                      top: 10,
+                      bottom: 10,
+                      start: activeTab.index * tabWidth,
+                      width: tabWidth,
+                      child: Center(
+                        child: Container(
+                          width: tabWidth *
+                              0.8, // Slightly smaller than the full slot
+                          decoration: BoxDecoration(
+                            color: isHomeTab
+                                ? AppColors.primary0.withValues(alpha: 0.2)
+                                : Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Icons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _NavBarIcon(
+                          label: 'الملف الشخصي',
+                          selectedIcon: AppImages.profileSelectedIcon,
+                          unselectedIcon: AppImages.profileIcon,
+                          isSelected: activeTab == AppTab.profile,
+                          onTap: () => context
+                              .read<NavigationCubit>()
+                              .navigateTo(AppTab.profile),
+                          isHomeTab: isHomeTab,
+                        ),
+                        // Categories tab is disabled temporarily.
+                        // _NavBarIcon(
+                        //   label: 'اغتنم وقتك',
+                        //   selectedIcon: AppImages.categorySelectedIcon,
+                        //   unselectedIcon: AppImages.categoryIcon,
+                        //   isSelected: activeTab == AppTab.categories,
+                        //   onTap: () => context
+                        //       .read<NavigationCubit>()
+                        //       .navigateTo(AppTab.categories),
+                        //   isHomeTab: isHomeTab,
+                        // ),
+                        _NavBarIcon(
+                          label: 'الرئيسية',
+                          selectedIcon: AppImages.homeSelectedIcon,
+                          unselectedIcon: AppImages.homeIcon,
+                          isSelected: activeTab == AppTab.shorts,
+                          onTap: () => context
+                              .read<NavigationCubit>()
+                              .navigateTo(AppTab.shorts),
+                          isHomeTab: isHomeTab,
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         );
       },
     );
   }
+}
 
-  BottomNavigationBarItem _buildProfileItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.profile;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.profileSelectedIcon : AppImages.profileIcon,
-        width: 24,
-        height: 24,
-      ),
-      label: 'الملف الشخصي',
-    );
-  }
+class _NavBarIcon extends StatelessWidget {
+  final String label;
+  final String selectedIcon;
+  final String unselectedIcon;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final bool isHomeTab;
 
-  BottomNavigationBarItem _buildCategoryItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.categories;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.categorySelectedIcon : AppImages.categoryIcon,
-        width: 24,
-        height: 24,
-      ),
-      label: 'اغتنم وقتك',
-    );
-  }
+  const _NavBarIcon({
+    required this.label,
+    required this.selectedIcon,
+    required this.unselectedIcon,
+    required this.isSelected,
+    required this.onTap,
+    required this.isHomeTab,
+  });
 
-  BottomNavigationBarItem _buildHomeItem(AppTab activeTab) {
-    final isSelected = activeTab == AppTab.shorts;
-    return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        isSelected ? AppImages.homeSelectedIcon : AppImages.homeIcon,
-        width: 24,
-        height: 24,
+  @override
+  Widget build(BuildContext context) {
+    final selectedColor =
+        isHomeTab ? AppColors.primary0 : Theme.of(context).colorScheme.primary;
+    final unselectedColor = Colors.grey.shade500;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return ScaleTransition(
+                  scale: Tween<double>(begin: 0.8, end: 1.0)
+                      .animate(CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutBack,
+                  )),
+                  child: child,
+                );
+              },
+              child: SvgPicture.asset(
+                isSelected ? selectedIcon : unselectedIcon,
+                key: ValueKey<bool>(isSelected),
+                width: 24,
+                height: 24,
+                colorFilter: isSelected
+                    ? null
+                    : ColorFilter.mode(unselectedColor, BlendMode.srcIn),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              height: isSelected ? 4 : 0,
+            ),
+            if (isSelected)
+              Text(
+                label,
+                style: AppTextStyles.white10s400w(context).copyWith(
+                  color: selectedColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ],
+        ),
       ),
-      label: 'الرئيسية',
     );
   }
 }
 
 class ShortsScreen extends StatelessWidget {
-  const ShortsScreen({super.key});
+  const ShortsScreen({super.key, this.initialVideoId});
+
+  final int? initialVideoId;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VideoCubit, VideoState>(
-      builder: (context, state) {
-        log('state: $state');
-        if (state is VideoInitial) {
-          context.read<VideoCubit>().loadVideos();
-          return const CustomLoadingIndicator();
-        }
-        return switch (state) {
-        
-          VideoLoading() => const CustomLoadingIndicator(),
-          VideoError(message: final message) => _ErrorDisplay(message: message),
-          VideoLoaded(videos: final videos) => _VideoContent(videos: videos),
-          _ => const SizedBox.shrink(),
-        };
-      },
+    return Theme(
+      data: AppThemes.darkTheme,
+      child: Container(
+        color: AppThemes.darkTheme.scaffoldBackgroundColor,
+        child: BlocBuilder<VideoCubit, VideoState>(
+          builder: (context, state) {
+            return switch (state) {
+              VideoInitial() => const _FeedSkeleton(),
+              VideoLoading() => const _FeedSkeleton(),
+              VideoError(message: final message) =>
+                _ErrorDisplay(message: message),
+              VideoLoaded(videos: final videos) => _VideoContent(
+                  videos: videos,
+                  initialVideoId: initialVideoId,
+                ),
+              _ => const _FeedSkeleton(),
+            };
+          },
+        ),
+      ),
     );
   }
 }
@@ -131,39 +260,179 @@ class _ErrorDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text('خطأ في تحميل الفيديوهات: $message'));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, color: Colors.white70, size: 44),
+            const SizedBox(height: 12),
+            Text(
+              'خطأ في تحميل الفيديوهات: $message',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => context.read<VideoCubit>().loadVideos(),
+              child: const Text(
+                'إعادة المحاولة',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
-class _VideoContent extends StatelessWidget {
-  final List<Video> videos;
-  const _VideoContent({required this.videos});
+/// Shimmering placeholder shown while the feed's first page loads, echoing
+/// the real card's layout (video area, caption lines, action buttons)
+/// instead of a bare spinner on a black screen.
+class _FeedSkeleton extends StatelessWidget {
+  const _FeedSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    if (videos.isEmpty) return const _EmptyContent();
-
-    return PageView.builder(
-      scrollDirection: Axis.vertical,
-      itemCount: videos.length,
-      onPageChanged: (index) {
-        if (index < videos.length - 2) {
-          _preloadNextVideos(videos, index);
-        }
-      },
-      itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
+    return Shimmer.fromColors(
+      baseColor: Colors.white.withValues(alpha: 0.08),
+      highlightColor: Colors.white.withValues(alpha: 0.18),
+      child: Stack(
+        children: [
+          Container(color: Colors.white.withValues(alpha: 0.08)),
+          Positioned(
+            left: 16,
+            right: 90,
+            bottom: 110,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _skeletonBar(width: 160, height: 14),
+                const SizedBox(height: 10),
+                _skeletonBar(width: double.infinity, height: 12),
+                const SizedBox(height: 6),
+                _skeletonBar(width: 220, height: 12),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 16,
+            bottom: 110,
+            child: Column(
+              children: [
+                _skeletonCircle(48),
+                const SizedBox(height: 24),
+                _skeletonCircle(48),
+                const SizedBox(height: 24),
+                _skeletonCircle(48),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  void _preloadNextVideos(List<Video> videos, int currentIndex) {
-    for (var i = 1; i <= 2; i++) {
-      final nextIndex = currentIndex + i;
-      if (nextIndex < videos.length) {
-        final videoUrl = videos[nextIndex].id.toString();
-        if (videoUrl.isNotEmpty) {
-          customVideoCacheManager.downloadFile(videoUrl);
-        }
-      }
+  Widget _skeletonBar({required double width, required double height}) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(6),
+      ),
+    );
+  }
+
+  Widget _skeletonCircle(double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+    );
+  }
+}
+
+class _VideoContent extends StatefulWidget {
+  final List<Video> videos;
+  final int? initialVideoId;
+  const _VideoContent({required this.videos, this.initialVideoId});
+
+  @override
+  State<_VideoContent> createState() => _VideoContentState();
+}
+
+class _VideoContentState extends State<_VideoContent> {
+  late final PageController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController(initialPage: _resolveInitialPage());
+  }
+
+  /// A deep-linked [initialVideoId] wins. Otherwise resume from wherever the
+  /// user last was in the feed (e.g. before switching to the profile tab)
+  /// instead of always restarting at the top.
+  int _resolveInitialPage() {
+    if (widget.initialVideoId != null) {
+      final index =
+          widget.videos.indexWhere((v) => v.id == widget.initialVideoId);
+      if (index >= 0) return index;
+    }
+
+    final remembered = context.read<VideoCubit>().currentPageIndex;
+    if (remembered >= 0 && remembered < widget.videos.length) {
+      return remembered;
+    }
+    return 0;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final videos = widget.videos;
+    if (videos.isEmpty) return const _EmptyContent();
+
+    // Only reachable by overscrolling past the very first video, which is
+    // exactly when a vertical PageView naturally allows it — pulling down
+    // mid-feed just pages back instead, so this never fights normal
+    // swiping.
+    return RefreshIndicator(
+      color: Theme.of(context).colorScheme.primary,
+      backgroundColor: Colors.white,
+      onRefresh: () => context.read<VideoCubit>().refreshVideos(),
+      child: PageView.builder(
+        controller: _controller,
+        scrollDirection: Axis.vertical,
+        itemCount: videos.length,
+        onPageChanged: (index) {
+          context.read<VideoCubit>().updateCurrentPage(index);
+          _preloadNextVideo(videos, index);
+        },
+        itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
+      ),
+    );
+  }
+
+  /// Preloads only the single next video, not the next two. Preloading
+  /// further ahead meant every page change kicked off downloads that then
+  /// competed on bandwidth with whichever video the user actually landed on
+  /// next, especially when skipping through the feed quickly.
+  void _preloadNextVideo(List<Video> videos, int currentIndex) {
+    final nextIndex = currentIndex + 1;
+    if (nextIndex >= videos.length) return;
+
+    final id = videos[nextIndex].id;
+    if (id != null) {
+      customVideoCacheManager.downloadFile(id.toString());
     }
   }
 }

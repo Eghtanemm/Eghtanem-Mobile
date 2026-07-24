@@ -1,20 +1,12 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
-import 'package:egtanem_application/core/utilities/injection.dart';
-import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
-import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
-import 'package:egtanem_application/features/auth/presentation/screens/register_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
 import 'package:logger/logger.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/custom_page_transition.dart';
-import '../../../home/presentation/screens/navigation_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -37,41 +29,13 @@ class LoginPageState extends State<LoginPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _logger.i('LoginPage dependencies changed');
-    _precacheImages(context);
-  }
-
-  void _precacheImages(BuildContext context) {
-    _logger.d('Starting image precaching');
-    final images = [
-      'assets/cards_photos/احاديث.webp',
-      'assets/cards_photos/المصحف.webp',
-      'assets/cards_photos/السيره النبويه.webp',
-      'assets/cards_photos/عقيده.webp',
-      'assets/cards_photos/الأخلاق الإسلامية.webp',
-      'assets/cards_photos/الأدعية والأذكار.webp',
-    ];
-
-    for (final imagePath in images) {
-      _logger.t('Precaching image: $imagePath');
-      precacheImage(AssetImage(imagePath), context);
-    }
-    _logger.d('Image precaching completed');
   }
 
   void _navigateToMainScreen() {
     _logger.i('Navigating to main screen');
-    Navigator.pushAndRemoveUntil(
-      context,
-      createRoute(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (context) => getIt<NavigationCubit>()),
-            BlocProvider(create: (context) => getIt<VideoCubit>()),
-          ],
-          child: const AppNavigationBar(),
-        ),
-      ),
-      (route) => false,
+    context.pushNamedAndRemoveUntil(
+      Routes.navigationBarView,
+      predicate: (route) => false,
     );
   }
 
@@ -87,7 +51,7 @@ class LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     _logger.d('Building LoginPage UI');
     return Scaffold(
-      backgroundColor: AppColors.primary1,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: BlocConsumer<LoginCubit, LoginState>(
           listener: (context, state) {
@@ -146,7 +110,7 @@ class LoginPageState extends State<LoginPage> {
                             ),
                             Text(
                               "إغتنم",
-                              style: AppTextStyles.white24sbold,
+                              style: AppTextStyles.white24sbold(context),
                             ),
                             SizedBox(height: 30.h),
                             _buildEmailField(),
@@ -161,7 +125,8 @@ class LoginPageState extends State<LoginPage> {
                                     },
                                     child: Text(
                                       "نسيت كلمة المرور؟",
-                                      style: AppTextStyles.white12s400w,
+                                      style:
+                                          AppTextStyles.white12s400w(context),
                                     )),
                                 SizedBox(width: 16.w),
                               ],
@@ -203,14 +168,17 @@ class LoginPageState extends State<LoginPage> {
         keyboardType: TextInputType.emailAddress,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+        style:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل بريدك الإلكتروني',
           hintTextDirection: TextDirection.rtl,
-          hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+          hintStyle: AppTextStyles.white14s400w(context)
+              .copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
-            borderSide: const BorderSide(color: AppColors.primary0),
+            borderSide:
+                BorderSide(color: Theme.of(context).colorScheme.primary),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
@@ -238,14 +206,17 @@ class LoginPageState extends State<LoginPage> {
         obscureText: _obscurePassword,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
-        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+        style:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
         decoration: InputDecoration(
           hintText: 'أدخل كلمة المرور',
           hintTextDirection: TextDirection.rtl,
-          hintStyle: AppTextStyles.white14s400w.copyWith(color: Colors.white54),
+          hintStyle: AppTextStyles.white14s400w(context)
+              .copyWith(color: Colors.white54),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
-            borderSide: const BorderSide(color: AppColors.primary0),
+            borderSide:
+                BorderSide(color: Theme.of(context).colorScheme.primary),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
@@ -279,7 +250,7 @@ class LoginPageState extends State<LoginPage> {
                 child: CircularProgressIndicator(color: Colors.white))
             : ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary0,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8.r),
                   ),
@@ -294,7 +265,7 @@ class LoginPageState extends State<LoginPage> {
                 },
                 child: Text(
                   "تسجيل الدخول",
-                  style: AppTextStyles.white18sbold,
+                  style: AppTextStyles.white18sbold(context),
                 ),
               ),
       ),
@@ -303,18 +274,11 @@ class LoginPageState extends State<LoginPage> {
 
   Widget _buildRegisterButton() {
     return TextButton(
-      onPressed: () => Navigator.push(
-        context,
-        createRoute(
-          BlocProvider(
-            create: (context) => getIt<RegistrationCubit>(),
-            child: const RegistrationPage(),
-          ),
-        ),
-      ),
+      onPressed: () => context.pushNamed(Routes.signUp),
       child: Text(
         "ليس لديك حساب؟ إنشاء حساب جديد",
-        style: AppTextStyles.white14s400w.copyWith(color: Colors.white),
+        style:
+            AppTextStyles.white14s400w(context).copyWith(color: Colors.white),
       ),
     );
   }

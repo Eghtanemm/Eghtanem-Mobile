@@ -1,15 +1,10 @@
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
-
-import '../auth/presentation/manager/login_cubit/login_cubit.dart';
-import '../auth/presentation/screens/login_page.dart';
-import '../../core/utilities/injection.dart';
-import '../../core/widgets/custom_page_transition.dart';
+import 'package:egtanem_application/core/routing/extension.dart';
+import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 
 class SecondPage extends StatelessWidget {
@@ -52,12 +47,12 @@ class SecondPage extends StatelessWidget {
                 children: [
                   Text('زكاة الوقت تأديته في مرضاة الله',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.white24sbold),
+                      style: AppTextStyles.white24sbold(context)),
                   SizedBox(height: 25.h),
                   Text(
                     'استمتع بمشاهدة و سماع ما ينفعك في دنياك و اخرتك',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.white22sbold,
+                    style: AppTextStyles.white22sbold(context),
                   ),
                   SizedBox(height: 120.h),
                   // Button
@@ -67,22 +62,17 @@ class SecondPage extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         SharedPrefHelper.setData(Constants.onboarding, true);
-                        Navigator.push(
-                          context,
-                          createRoute(
-                            BlocProvider(
-                              create: (context) => getIt<LoginCubit>(),
-                              child: const LoginPage(),
-                            ),
-                          ),
+                        context.pushNamedAndRemoveUntil(
+                          Routes.signIn,
+                          predicate: (route) => false,
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary0,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
                       ),
                       child: Text(
                         'ابدأ المشاهدة',
-                        style: AppTextStyles.white22sbold,
+                        style: AppTextStyles.white22sbold(context),
                       ),
                     ),
                   ),

@@ -1,4 +1,5 @@
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
+import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
 
 abstract class AuthRepository {
   Future<void> register({
@@ -20,7 +21,10 @@ abstract class AuthRepository {
   });
   Future<void> logout();
   Future<void> forgotPassword({required String email});
-  Future<void> verifyResetCode({required String email, required String code});
+  Future<ForgotOtpResponse> verifyResetCode({
+    required String email,
+    required String code,
+  });
   Future<void> resetPassword({
     required String email,
     required String password,

@@ -3,4 +3,6 @@ class AppFonts {
 
   static const almarai = "Almarai";
   static const hafs = "hafs";
+  static const uthmanic = "Uthmanic";
+  static const thuluth = "thuluth";
 }

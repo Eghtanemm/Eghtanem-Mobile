@@ -1,13 +1,13 @@
 // lib/services/secure_storage.dart
 import 'package:egtanem_application/core/constants/constant.dart';
-import 'package:egtanem_application/core/utilities/shred_pref.dart';
+import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStorage {
   static const _storage = FlutterSecureStorage();
   static const _keyToken = 'auth_token';
   static const _keyRefreshToken = 'refresh_token';
-  static Future<void>storeRefreshToken(String token) async {
+  static Future<void> storeRefreshToken(String token) async {
     await _storage.write(key: _keyRefreshToken, value: token);
   }
 
@@ -16,8 +16,12 @@ class SecureStorage {
   }
 
   static Future<void> clear() async {
-    await SharedPrefHelper.removeData( Constants.accessToken);
-    await SharedPrefHelper.removeData( Constants.shardRefreshToken);
+    await SharedPrefHelper.removeData(Constants.accessTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.refreshTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.legacyAccessTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.legacyRefreshTokenExpiresAt);
+    await SharedPrefHelper.removeData(Constants.shardName);
+    await SharedPrefHelper.removeData(Constants.shardEmail);
     await _storage.deleteAll();
   }
 

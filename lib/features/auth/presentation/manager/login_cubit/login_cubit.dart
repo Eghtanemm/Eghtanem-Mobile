@@ -1,20 +1,25 @@
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:egtanem_application/core/errors/exceptions.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginCubit extends Cubit<LoginState> {
-  LoginCubit() : super(LoginInitial());
+  LoginCubit(this._authRepository) : super(LoginInitial());
+
+  final AuthRepository _authRepository;
 
   void loginUser({required String email, required String password}) async {
     emit(LoginLoading());
     try {
-      await AuthRepositoryImpl().login(email: email, password: password);
+      await _authRepository.login(email: email, password: password);
       emit(LoginSuccess());
     } catch (error) {
       String errorMessage = "هذه البيانات غير صحيحه";
 
-      if (error is DioException && error.response != null) {
+      if (error is AppException) {
+        errorMessage = error.message;
+      } else if (error is DioException && error.response != null) {
         final responseData = error.response?.data;
 
         if (responseData is Map<String, dynamic> &&

@@ -6,7 +6,10 @@ import 'package:flutter_svg/svg.dart';
 class CustomBackButton extends StatelessWidget {
   const CustomBackButton({
     super.key,
+    this.onPressed,
   });
+
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +20,12 @@ class CustomBackButton extends StatelessWidget {
           IconButton(
             icon: SvgPicture.asset(
               AppImages.backIcon,
+              colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.primary,
+                BlendMode.srcIn,
+              ),
             ),
-            onPressed: () => Navigator.pop(context),
+            onPressed: onPressed ?? () => Navigator.pop(context),
           ),
         ],
       ),

@@ -1,11 +1,11 @@
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
-import 'package:egtanem_application/core/widgets/custom_loading_indicator.dart';
 import 'package:egtanem_application/features/profile/data/models/video_model.dart';
 import 'package:egtanem_application/features/profile/presentation/manager/my_videos_cubit/my_videos_cubit.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/add_video_item.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/my_videos_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shimmer/shimmer.dart';
 
 class MyVideoList extends StatefulWidget {
   const MyVideoList({super.key});
@@ -28,7 +28,7 @@ class _MyVideoListState extends State<MyVideoList> {
       child: BlocBuilder<MyVideosCubit, MyVideosState>(
         builder: (context, state) {
           if (state is MyVideosSuccess) {
-            final List<VideoModel> videos = []; //state.videos;
+            final List<VideoModel> videos = state.videos;
             return GridView.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 childAspectRatio: 3 / 4,
@@ -51,14 +51,51 @@ class _MyVideoListState extends State<MyVideoList> {
             return Center(
               child: Text(
                 state.errMess,
-                style: AppTextStyles.white14s400w,
+                style: AppTextStyles.white14s400w(context),
               ),
             );
           } else {
-            return CustomLoadingIndicator();
+            return const _MyVideosSkeleton();
           }
         },
       ),
+    );
+  }
+}
+
+/// Shimmering 3-column grid shown while "my videos" loads, matching the
+/// real grid's layout instead of a single centered spinner.
+class _MyVideosSkeleton extends StatelessWidget {
+  const _MyVideosSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final baseColor = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.06);
+    final highlightColor = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white.withValues(alpha: 0.18)
+        : Colors.black.withValues(alpha: 0.12);
+
+    return GridView.builder(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        childAspectRatio: 3 / 4,
+        crossAxisCount: 3,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+      ),
+      itemCount: 9,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      itemBuilder: (context, index) {
+        return Shimmer.fromColors(
+          baseColor: baseColor,
+          highlightColor: highlightColor,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Container(color: baseColor),
+          ),
+        );
+      },
     );
   }
 }

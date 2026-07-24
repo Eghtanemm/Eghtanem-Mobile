@@ -49,46 +49,41 @@ class _VideoViewState extends State<VideoView> {
   Widget build(BuildContext context) {
     return Positioned.fill(
       child: _videoController.value.isInitialized
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 300),
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController.value.size.width,
-                  height: _videoController.value.size.height,
-                  child: Stack(
-                    children: [
-                      VideoPlayer(_videoController),
-                      Center(
-                        child: IconButton(
-                          highlightColor: Colors.white10,
-                          onPressed: () async {
-                            final pos = _videoController.value.position;
-                            final dur = _videoController.value.duration;
-                            if (isPlay) {
-                              _videoController.pause();
-                              setState(() {
-                                isPlay = false;
-                              });
-                              return;
-                            }
-                            if (pos >= dur) {
-                              await _videoController.seekTo(Duration.zero);
-                            }
-                            await _videoController.play();
+          ? Center(
+              child: AspectRatio(
+                aspectRatio: _videoController.value.aspectRatio,
+                child: Stack(
+                  children: [
+                    VideoPlayer(_videoController),
+                    Center(
+                      child: IconButton(
+                        highlightColor: Colors.white10,
+                        onPressed: () async {
+                          final pos = _videoController.value.position;
+                          final dur = _videoController.value.duration;
+                          if (isPlay) {
+                            _videoController.pause();
                             setState(() {
-                              isPlay = true;
+                              isPlay = false;
                             });
-                          },
-                          icon: Icon(
-                            isPlay ? Icons.pause : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 150,
-                          ),
+                            return;
+                          }
+                          if (pos >= dur) {
+                            await _videoController.seekTo(Duration.zero);
+                          }
+                          await _videoController.play();
+                          setState(() {
+                            isPlay = true;
+                          });
+                        },
+                        icon: Icon(
+                          isPlay ? Icons.pause : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 80,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             )

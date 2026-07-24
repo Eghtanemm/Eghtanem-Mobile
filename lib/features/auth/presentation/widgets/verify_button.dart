@@ -1,6 +1,5 @@
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_otp_cubit/verify_otp_cubit.dart';
 import 'package:flutter/material.dart';
@@ -52,14 +51,14 @@ class _VerifyButtonState extends State<VerifyButton> {
             context.read<VerifyOtpCubit>().verifyOtp(email: widget.email);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary0,
+            backgroundColor: Theme.of(context).colorScheme.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
           ),
           child: isLoading
               ? const CircularProgressIndicator(color: Colors.white)
-              : Text('تأكيد الرمز', style: AppTextStyles.white16s4w),
+              : Text('تأكيد الرمز', style: AppTextStyles.white16s4w(context)),
         ),
       ),
     );

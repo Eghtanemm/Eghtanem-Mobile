@@ -1,4 +1,3 @@
-import 'package:egtanem_application/core/theme/app_colors.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/widgets/custom_text_field.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +15,7 @@ editTextSheet(
             height: 220.h,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
             decoration: BoxDecoration(
-              color: AppColors.primary1,
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
@@ -24,20 +23,20 @@ editTextSheet(
               children: [
                 Text(
                   text,
-                  style: AppTextStyles.white20sbold,
+                  style: AppTextStyles.white20sbold(context),
                 ),
                 SizedBox(height: 30),
                 CustomTextField(hintText: hint),
                 SizedBox(height: 30),
                 ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor:
-                          WidgetStateProperty.all(AppColors.primary0),
+                      backgroundColor: WidgetStateProperty.all(
+                          Theme.of(context).colorScheme.primary),
                     ),
                     onPressed: () {},
                     child: Text(
                       'تاكيد',
-                      style: AppTextStyles.white16s4w,
+                      style: AppTextStyles.white16s4w(context),
                     ))
               ],
             )),

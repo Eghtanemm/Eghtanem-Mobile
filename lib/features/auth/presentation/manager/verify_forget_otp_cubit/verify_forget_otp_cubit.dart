@@ -1,23 +1,29 @@
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
+import 'package:equatable/equatable.dart';
 
 part 'verify_forget_otp_state.dart';
 
 class VerifyForgetOtpCubit extends Cubit<VerifyForgetOtpState> {
-  VerifyForgetOtpCubit() : super(VerifyOtpInitial());
+  VerifyForgetOtpCubit(this._authRepository) : super(VerifyOtpInitial());
 
-String? otpCode;
-  Future<void> verifyOtp(
-      {required String email,}) async {
-        if (otpCode == null || otpCode!.length < 6) {
-          emit(VerifyOtpError("يرجى إدخال رمز التحقق"));
-          return;
-        }
+  final AuthRepository _authRepository;
+
+  String? otpCode;
+
+  Future<void> verifyOtp({
+    required String email,
+  }) async {
+    if (otpCode == null || otpCode!.length < 6) {
+      emit(VerifyOtpError("يرجى إدخال رمز التحقق"));
+      return;
+    }
     emit(VerifyOtpLoading());
     try {
-     ForgotOtpResponse response = await AuthRepositoryImpl().verifyResetCode(email: email, code: otpCode!);
+      ForgotOtpResponse response =
+          await _authRepository.verifyResetCode(email: email, code: otpCode!);
       emit(VerifyOtpSuccess(response.resetToken));
     } catch (error) {
       String errorMessage = "رمز التحقق غير صحيح";
@@ -39,5 +45,4 @@ String? otpCode;
       emit(VerifyOtpError(errorMessage));
     }
   }
-
 }
