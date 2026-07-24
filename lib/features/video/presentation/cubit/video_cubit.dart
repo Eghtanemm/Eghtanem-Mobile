@@ -136,6 +136,27 @@ class VideoCubit extends Cubit<VideoState> {
     emit(VideoLoaded(updated));
   }
 
+  /// videoIds already reported as viewed during this session. Scrolling back
+  /// to a video, or the card being rebuilt when the PageView recycles it,
+  /// must not report the same view twice. This is intentionally *not*
+  /// persisted — it only dedupes within a session, so the server still needs
+  /// its own per-user dedupe window to be the source of truth.
+  final Set<int> _viewsReported = {};
+
+  /// Fire-and-forget: a failed view report is not worth surfacing to the
+  /// user or retrying, and must never interrupt playback. On failure the id
+  /// is released so a later genuine view of the same video can try again.
+  Future<void> recordView(int videoId) async {
+    if (!_viewsReported.add(videoId)) return;
+
+    try {
+      await _repository.recordView(videoId);
+    } catch (e, st) {
+      _viewsReported.remove(videoId);
+      _logError('Failed to record view for $videoId: $e', st);
+    }
+  }
+
   Future<List<Comment>> getComments(int videoId) async {
     try {
       return await _repository.getComments(videoId);

@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
@@ -35,4 +36,11 @@ abstract class VideoService {
 
   @POST("/videos/{id}/toggle-like")
   Future<LikeResponse> likeVideo(@Path("id") int videoId);
+
+  /// Records that the viewer actually watched this video. Deliberately typed
+  /// `void` rather than a response model: the client never reads the result
+  /// (the feed's view counter comes from the next `/videos` fetch), so this
+  /// stays valid whatever shape the endpoint ends up returning.
+  @POST("/videos/{id}/view")
+  Future<void> recordView(@Path("id") int videoId);
 }

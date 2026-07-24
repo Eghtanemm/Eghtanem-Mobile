@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/constants/deep_links.dart';
@@ -51,6 +52,22 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// Drives the brief heart-burst overlay shown on double-tap.
   bool _showHeartBurst = false;
 
+  /// How long the video must play on screen before it counts as a view.
+  /// Without this, swiping quickly through the feed would report a view for
+  /// every card the PageView happened to build along the way.
+  static const Duration _viewThreshold = Duration(seconds: 3);
+
+  Timer? _viewTimer;
+
+  /// Set once this card has reported its view, so the countdown is never
+  /// started again for the same card.
+  bool _viewReported = false;
+
+  /// Whether the card is mostly on screen. Kept separate from [_isPlaying]
+  /// because a card can be "playing" while scrolled away for the instant
+  /// before [VisibilityDetector] fires.
+  bool _isVisible = false;
+
   bool get _isMuted => VideoPlaybackPrefs.isMuted;
 
   @override
@@ -74,12 +91,14 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
           controller.pause();
           setState(() => _isPlaying = false);
         }
+        _syncViewTimer();
         break;
       case AppLifecycleState.resumed:
         if (_wasPlayingBeforeBackground && !_userPaused) {
           controller.play();
           setState(() => _isPlaying = true);
         }
+        _syncViewTimer();
         break;
       case AppLifecycleState.detached:
         break;
@@ -117,6 +136,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         ..setVolume(_isMuted ? 0 : 1)
         ..play()
         ..setLooping(true);
+      _syncViewTimer();
     } catch (e) {
       if (kDebugMode) log('Failed to initialize video ${widget.video.id}: $e');
       if (mounted) {
@@ -128,9 +148,35 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
     }
   }
 
+  /// Runs the countdown to reporting a view only while the video is actually
+  /// playing on screen, and cancels it the moment it isn't — so pausing or
+  /// scrolling away before [_viewThreshold] elapses doesn't count. Pausing
+  /// and resuming restarts the countdown rather than resuming it; the
+  /// threshold is deliberately "3 continuous seconds", which is simpler to
+  /// reason about and errs towards under-counting.
+  void _syncViewTimer() {
+    if (_viewReported) return;
+
+    if (!(_isInitialized && _isPlaying && _isVisible)) {
+      _viewTimer?.cancel();
+      _viewTimer = null;
+      return;
+    }
+
+    if (_viewTimer != null) return;
+    _viewTimer = Timer(_viewThreshold, () {
+      _viewTimer = null;
+      final id = widget.video.id;
+      if (!mounted || id == null) return;
+      _viewReported = true;
+      context.read<VideoCubit>().recordView(id);
+    });
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _viewTimer?.cancel();
     _videoController?.pause();
     _videoController?.dispose();
     super.dispose();
@@ -143,6 +189,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
       _userPaused = !_isPlaying;
     });
     _isPlaying ? _videoController?.play() : _videoController?.pause();
+    _syncViewTimer();
   }
 
   /// Double-tap always shows the heart-burst feedback (standard short-video
@@ -173,7 +220,18 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// scrolled off screen and resumes once it's mostly back in view — unless
   /// the user explicitly paused it themselves.
   void _onVisibilityChanged(double visibleFraction) {
-    if (!mounted || _videoController == null) return;
+    if (!mounted) return;
+
+    // Tracked before the controller guard below, so that a card which
+    // becomes visible while still downloading starts its view countdown as
+    // soon as playback begins rather than waiting for the next scroll.
+    if (visibleFraction >= 0.7) {
+      _isVisible = true;
+    } else if (visibleFraction <= 0.3) {
+      _isVisible = false;
+    }
+
+    if (_videoController == null) return;
 
     if (visibleFraction <= 0.3) {
       if (_isPlaying) {
@@ -186,6 +244,8 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         _videoController?.play();
       }
     }
+
+    _syncViewTimer();
   }
 
   void _showSettings() {

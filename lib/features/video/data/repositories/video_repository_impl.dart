@@ -62,4 +62,13 @@ class VideoRepositoryImpl implements VideoRepository {
       throw DioErrorHandler.fromDioException(e);
     }
   }
+
+  @override
+  Future<void> recordView(int videoId) async {
+    try {
+      await _videoService.recordView(videoId);
+    } on DioException catch (e) {
+      throw DioErrorHandler.fromDioException(e);
+    }
+  }
 }
