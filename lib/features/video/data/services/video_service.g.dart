@@ -89,10 +89,10 @@ class _VideoService implements VideoService {
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    final _result = await _dio.fetch<dynamic>(_options);
     late CommentsResponse _value;
     try {
-      _value = CommentsResponse.fromJson(_result.data!);
+      _value = CommentsResponse.fromJson(_result.data);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
