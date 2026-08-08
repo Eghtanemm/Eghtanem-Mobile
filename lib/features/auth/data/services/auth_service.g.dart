@@ -10,7 +10,7 @@ part of 'auth_service.dart';
 
 class _AuthService implements AuthService {
   _AuthService(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'http://185.177.73.30/api';
+    baseUrl ??= 'http://185.177.73.30';
   }
 
   final Dio _dio;
@@ -34,7 +34,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/refresh-token',
+            '/api/refresh-token',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -66,7 +66,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/register',
+            '/api/register',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -90,7 +90,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/login',
+            '/api/login',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -122,7 +122,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/verify-otp',
+            '/api/verify-otp',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -154,7 +154,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/refresh-otp',
+            '/api/refresh-otp',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -178,7 +178,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/forgot-password',
+            '/api/forgot-password',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -212,7 +212,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/reset-password',
+            '/api/reset-password',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -236,7 +236,7 @@ class _AuthService implements AuthService {
       )
           .compose(
             _dio.options,
-            '/verify-reset-code',
+            '/api/verify-reset-code',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -264,7 +264,7 @@ class _AuthService implements AuthService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/logout',
+            '/api/logout',
             queryParameters: queryParameters,
             data: _data,
           )

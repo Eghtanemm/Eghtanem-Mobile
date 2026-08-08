@@ -241,8 +241,15 @@ class ShortsScreen extends StatelessWidget {
               VideoLoading() => const _FeedSkeleton(),
               VideoError(message: final message) =>
                 _ErrorDisplay(message: message),
-              VideoLoaded(videos: final videos) => _VideoContent(
+              VideoLoaded(
+                videos: final videos,
+                isLoadingMore: final isLoadingMore,
+                feedRevision: final feedRevision,
+              ) =>
+                _VideoContent(
                   videos: videos,
+                  isLoadingMore: isLoadingMore,
+                  feedRevision: feedRevision,
                   initialVideoId: initialVideoId,
                 ),
               _ => const _FeedSkeleton(),
@@ -357,8 +364,16 @@ class _FeedSkeleton extends StatelessWidget {
 
 class _VideoContent extends StatefulWidget {
   final List<Video> videos;
+  final bool isLoadingMore;
+  final int feedRevision;
   final int? initialVideoId;
-  const _VideoContent({required this.videos, this.initialVideoId});
+
+  const _VideoContent({
+    required this.videos,
+    required this.isLoadingMore,
+    required this.feedRevision,
+    this.initialVideoId,
+  });
 
   @override
   State<_VideoContent> createState() => _VideoContentState();
@@ -371,6 +386,10 @@ class _VideoContentState extends State<_VideoContent> {
   void initState() {
     super.initState();
     _controller = PageController(initialPage: _resolveInitialPage());
+    // onPageChanged only fires on a swipe — if the first page is short
+    // enough that the user never reaches the "near end" threshold, still
+    // kick off prefetch once we're on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadMore());
   }
 
   /// A deep-linked [initialVideoId] wins. Otherwise resume from wherever the
@@ -388,6 +407,31 @@ class _VideoContentState extends State<_VideoContent> {
       return remembered;
     }
     return 0;
+  }
+
+  @override
+  void didUpdateWidget(covariant _VideoContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.feedRevision != oldWidget.feedRevision) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller.hasClients) _controller.jumpToPage(0);
+        _maybeLoadMore();
+      });
+    } else if (widget.videos.length != oldWidget.videos.length) {
+      // After an append (or a short first page), re-check whether we're
+      // still within the prefetch window without waiting for another swipe.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadMore());
+    }
+  }
+
+  void _maybeLoadMore() {
+    if (!mounted) return;
+    final index = _controller.hasClients
+        ? (_controller.page?.round() ?? _controller.initialPage)
+        : _controller.initialPage;
+    if (index >= widget.videos.length - 3) {
+      context.read<VideoCubit>().loadMoreVideos();
+    }
   }
 
   @override
@@ -409,15 +453,39 @@ class _VideoContentState extends State<_VideoContent> {
       color: Theme.of(context).colorScheme.primary,
       backgroundColor: Colors.white,
       onRefresh: () => context.read<VideoCubit>().refreshVideos(),
-      child: PageView.builder(
-        controller: _controller,
-        scrollDirection: Axis.vertical,
-        itemCount: videos.length,
-        onPageChanged: (index) {
-          context.read<VideoCubit>().updateCurrentPage(index);
-          _preloadNextVideo(videos, index);
-        },
-        itemBuilder: (context, index) => VideoPlayerCard(video: videos[index]),
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: _controller,
+            scrollDirection: Axis.vertical,
+            itemCount: videos.length,
+            onPageChanged: (index) {
+              context.read<VideoCubit>().updateCurrentPage(index);
+              _preloadNextVideo(videos, index);
+              if (index >= videos.length - 3) {
+                context.read<VideoCubit>().loadMoreVideos();
+              }
+            },
+            itemBuilder: (context, index) =>
+                VideoPlayerCard(video: videos[index]),
+          ),
+          if (widget.isLoadingMore)
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 100,
+              child: Center(
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: Colors.white70,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

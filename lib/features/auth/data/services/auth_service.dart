@@ -11,13 +11,13 @@ part 'auth_service.g.dart';
 @RestApi(baseUrl: ApiEndpoints.baseUrl)
 abstract class AuthService {
   factory AuthService(Dio dio) = _AuthService;
-  @POST("/refresh-token")
+  @POST("/api/refresh-token")
   @FormUrlEncoded()
   Future<RefreshTokenModel> refreshToken(
     @Field('refresh_token') String refreshToken,
   );
 
-  @POST("/register")
+  @POST("/api/register")
   @FormUrlEncoded()
   Future<void> register(
     @Field('name') String name,
@@ -25,33 +25,33 @@ abstract class AuthService {
     @Field('password') String password,
   );
 
-  @POST("/login")
+  @POST("/api/login")
   @FormUrlEncoded()
   Future<AuthResponse> login(
     @Field('email') String email,
     @Field('password') String password,
   );
 
-  @POST("/verify-otp")
+  @POST("/api/verify-otp")
   @FormUrlEncoded()
   Future<AuthResponse> verifyOtp(
     @Field('email') String email,
     @Field('otp_code') String otpCode,
   );
 
-  @POST("/refresh-otp")
+  @POST("/api/refresh-otp")
   @FormUrlEncoded()
   Future<void> refreshOTP(
     @Field('email') String email,
   );
 
-  @POST("/forgot-password")
+  @POST("/api/forgot-password")
   @FormUrlEncoded()
   Future<void> forgotPassword(
     @Field('email') String email,
   );
 
-  @POST("/reset-password")
+  @POST("/api/reset-password")
   @FormUrlEncoded()
   Future<void> resetPassword(
     @Field('email') String email,
@@ -60,14 +60,14 @@ abstract class AuthService {
     @Field('password_confirmation') String passwordConfirmation,
   );
 
-  @POST("/verify-reset-code")
+  @POST("/api/verify-reset-code")
   @FormUrlEncoded()
   Future<ForgotOtpResponse> verifyResetCode(
     @Field('email') String email,
     @Field('code') String code,
   );
 
-  @POST("/logout")
+  @POST("/api/logout")
   Future<void> logout(
     @Header('Authorization') String token,
   );

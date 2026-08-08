@@ -15,6 +15,15 @@ class VideoCubit extends Cubit<VideoState> {
 
   VideoCubit(this._repository) : super(VideoInitial());
 
+  static const int _perPage = 10;
+
+  /// Highest page successfully loaded.
+  int _page = 1;
+  bool _hasMore = true;
+  bool _isFetchingPage = false;
+  int _feedRevision = 0;
+  final Set<int> _loadedVideoIds = {};
+
   void _logError(String message, [StackTrace? stackTrace]) {
     if (kDebugMode) log(message, stackTrace: stackTrace);
   }
@@ -36,10 +45,10 @@ class VideoCubit extends Cubit<VideoState> {
   Future<void> loadVideos({int? focusVideoId}) async {
     emit(VideoLoading());
     try {
-      var videos = await _repository.getAllVideos();
-      // Videos missing an id can't be liked, streamed, cached, or keyed
-      // uniquely (they'd all collide on Key('video_null')) — drop them.
-      videos = videos.where((v) => v.id != null).toList();
+      _page = 1;
+      final response =
+          await _repository.getAllVideos(page: 1, perPage: _perPage);
+      var videos = response.data.where((v) => v.id != null).toList();
 
       if (focusVideoId != null && !videos.any((v) => v.id == focusVideoId)) {
         try {
@@ -50,10 +59,70 @@ class VideoCubit extends Cubit<VideoState> {
         }
       }
 
-      emit(VideoLoaded(videos));
+      _hasMore = response.hasMore;
+      _loadedVideoIds
+        ..clear()
+        ..addAll(videos.map((v) => v.id!));
+      _feedRevision++;
+      emit(VideoLoaded(
+        videos,
+        hasMore: _hasMore,
+        feedRevision: _feedRevision,
+      ));
     } catch (e) {
       _logError(e.toString());
       emit(VideoError(e.toString()));
+    }
+  }
+
+  /// Fetches the next page and appends unique videos. Failures leave the
+  /// current feed on screen (no [VideoError]) so a mid-scroll network blip
+  /// doesn't replace the PageView with an error screen.
+  Future<void> loadMoreVideos() async {
+    if (state is! VideoLoaded) return;
+    if (_isFetchingPage || !_hasMore) return;
+
+    final loaded = state as VideoLoaded;
+    // Discard this fetch if refresh/loadVideos replaces the feed while we're
+    // in flight — otherwise we'd append an old page onto the new list.
+    final revisionAtStart = loaded.feedRevision;
+    _isFetchingPage = true;
+    emit(loaded.copyWith(isLoadingMore: true));
+
+    try {
+      final response = await _repository.getAllVideos(
+        page: _page + 1,
+        perPage: _perPage,
+      );
+
+      if (state is! VideoLoaded) return;
+      final current = state as VideoLoaded;
+      if (current.feedRevision != revisionAtStart) return;
+
+      final fresh = response.data
+          .where((v) => v.id != null && !_loadedVideoIds.contains(v.id))
+          .toList();
+
+      _page++;
+      _hasMore = response.hasMore;
+      _loadedVideoIds.addAll(fresh.map((v) => v.id!));
+
+      emit(current.copyWith(
+        videos: [...current.videos, ...fresh],
+        hasMore: _hasMore,
+        isLoadingMore: false,
+      ));
+    } catch (e, st) {
+      _logError('Failed to load more videos: $e', st);
+      if (state is VideoLoaded) {
+        final current = state as VideoLoaded;
+        // Don't clear a spinner that belongs to a newer feed revision.
+        if (current.feedRevision == revisionAtStart) {
+          emit(current.copyWith(isLoadingMore: false));
+        }
+      }
+    } finally {
+      _isFetchingPage = false;
     }
   }
 
@@ -64,9 +133,23 @@ class VideoCubit extends Cubit<VideoState> {
   /// refresh. On failure, the current feed is left untouched.
   Future<void> refreshVideos() async {
     try {
-      var videos = await _repository.getAllVideos();
-      videos = videos.where((v) => v.id != null).toList();
-      emit(VideoLoaded(videos));
+      final response =
+          await _repository.getAllVideos(page: 1, perPage: _perPage);
+      final videos = response.data.where((v) => v.id != null).toList();
+
+      _page = 1;
+      _hasMore = response.hasMore;
+      _loadedVideoIds
+        ..clear()
+        ..addAll(videos.map((v) => v.id!));
+      currentPageIndex = 0;
+      _feedRevision++;
+
+      emit(VideoLoaded(
+        videos,
+        hasMore: _hasMore,
+        feedRevision: _feedRevision,
+      ));
     } catch (e, st) {
       _logError('Failed to refresh feed: $e', st);
     }
@@ -127,13 +210,14 @@ class VideoCubit extends Cubit<VideoState> {
   /// the video is no longer present.
   void _updateVideo(int videoId, Video Function(Video) update) {
     if (state is! VideoLoaded) return;
-    final current = (state as VideoLoaded).videos;
+    final loaded = state as VideoLoaded;
+    final current = loaded.videos;
     if (!current.any((v) => v.id == videoId)) return;
 
     final updated = current
         .map((v) => v.id == videoId ? update(v) : v)
         .toList();
-    emit(VideoLoaded(updated));
+    emit(loaded.copyWith(videos: updated));
   }
 
   /// videoIds already reported as viewed during this session. Scrolling back

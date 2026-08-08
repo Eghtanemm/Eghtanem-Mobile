@@ -55,7 +55,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// How long the video must play on screen before it counts as a view.
   /// Without this, swiping quickly through the feed would report a view for
   /// every card the PageView happened to build along the way.
-  static const Duration _viewThreshold = Duration(seconds: 1);
+  static const Duration _viewThreshold = Duration(milliseconds: 100);
 
   Timer? _viewTimer;
 

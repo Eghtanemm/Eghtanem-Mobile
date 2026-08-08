@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../../home/data/models/comment_model.dart';
 import '../../../home/data/models/like_response.dart';
 import '../models/video_model.dart';
+import '../models/videos_response.dart';
 import 'video_repository.dart';
 
 class VideoRepositoryImpl implements VideoRepository {
@@ -15,10 +16,9 @@ class VideoRepositoryImpl implements VideoRepository {
   VideoRepositoryImpl(this._videoService);
 
   @override
-  Future<List<Video>> getAllVideos() async {
+  Future<VideosResponse> getAllVideos({int page = 1, int perPage = 10}) async {
     try {
-      final response = await _videoService.getAllVideos();
-      return response.data;
+      return await _videoService.getAllVideos(page: page, perPage: perPage);
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
     }

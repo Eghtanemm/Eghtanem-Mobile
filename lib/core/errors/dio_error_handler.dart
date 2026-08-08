@@ -23,6 +23,19 @@ class DioErrorHandler {
       return NetworkException('لا يوجد اتصال بالإنترنت أو الخادم لا يستجيب');
     }
 
+    if (statusCode == 307 || statusCode == 308) {
+      final location = exception.response?.headers.value('location');
+      final uri = exception.requestOptions.uri;
+      final detail = location == null || location.isEmpty
+          ? 'HTTP $statusCode redirect from $uri (no Location header)'
+          : 'HTTP $statusCode redirect from $uri → Location: $location';
+      return ServerException(
+        message: detail,
+        statusCode: statusCode,
+        dioException: exception,
+      );
+    }
+
     final message = _message(errorData, exception);
 
     return switch (statusCode) {

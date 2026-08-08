@@ -1,9 +1,10 @@
 import '../../../home/data/models/comment_model.dart';
 import '../../../home/data/models/like_response.dart';
 import '../models/video_model.dart';
+import '../models/videos_response.dart';
 
 abstract class VideoRepository {
-  Future<List<Video>> getAllVideos();
+  Future<VideosResponse> getAllVideos({int page = 1, int perPage = 10});
 
   Future<Video> getOneVideo(int id);
 

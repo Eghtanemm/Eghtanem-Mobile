@@ -10,7 +10,7 @@ part of 'video_service.dart';
 
 class _VideoService implements VideoService {
   _VideoService(this._dio, {this.baseUrl, this.errorLogger}) {
-    baseUrl ??= 'http://185.177.73.30/api';
+    baseUrl ??= 'http://185.177.73.30';
   }
 
   final Dio _dio;
@@ -20,16 +20,19 @@ class _VideoService implements VideoService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<VideosResponse> getAllVideos() async {
+  Future<VideosResponse> getAllVideos({int page = 1, int perPage = 10}) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'page': page,
+      r'per_page': perPage,
+    };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<VideosResponse>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos',
+            '/api/videos',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -56,7 +59,7 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos/${id}',
+            '/api/videos/${id}',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -83,16 +86,16 @@ class _VideoService implements VideoService {
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos/${videoId}/comments',
+            '/api/videos/${videoId}/comments',
             queryParameters: queryParameters,
             data: _data,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<dynamic>(_options);
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
     late CommentsResponse _value;
     try {
-      _value = CommentsResponse.fromJson(_result.data);
+      _value = CommentsResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
@@ -115,7 +118,7 @@ class _VideoService implements VideoService {
       )
           .compose(
             _dio.options,
-            '/videos/${videoId}/comments',
+            '/api/videos/${videoId}/comments',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -142,7 +145,7 @@ class _VideoService implements VideoService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos/${videoId}/toggle-like',
+            '/api/videos/${videoId}/toggle-like',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -169,7 +172,7 @@ class _VideoService implements VideoService {
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/videos/${videoId}/view',
+            '/api/videos/${videoId}/view',
             queryParameters: queryParameters,
             data: _data,
           )

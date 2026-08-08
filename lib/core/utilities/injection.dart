@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
@@ -15,6 +16,7 @@ import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository_impl.dart';
@@ -23,16 +25,30 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 final GetIt getIt = GetIt.instance;
 
-// Update injection.dart
 Future<void> setupDependencies() async {
-  // Dio with interceptors
-  final dio = Dio();
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: ApiEndpoints.baseUrl,
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      followRedirects: true,
+      maxRedirects: 5,
+      validateStatus: (status) => status != null && status >= 200 && status < 300,
+    ),
+  );
+
   dio.interceptors.addAll([
-    AuthInterceptor(dio), // Add auth interceptor FIRST
+    NetworkLogInterceptor(),
+    PostRedirectInterceptor(dio),
+    AuthInterceptor(dio),
     PrettyDioLogger(
       request: true,
-      requestHeader: false,
-      requestBody: false,
+      requestHeader: kDebugMode,
+      requestBody: kDebugMode,
       responseBody: false,
       responseHeader: false,
       error: true,
@@ -64,6 +80,101 @@ Future<void> setupDependencies() async {
   getIt.registerFactory(() => ResetPasswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VideoCubit(getIt<VideoRepository>()));
   getIt.registerFactory(() => NavigationCubit());
+}
+
+/// Logs full request details so wrong hosts / double `/api` / redirects are
+/// obvious in the console before any auth call leaves the device.
+class NetworkLogInterceptor extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (kDebugMode) {
+      final status = options.validateStatus(307);
+      debugPrint(
+        '[Dio] ${options.method} ${options.uri}\n'
+        '  headers: ${options.headers}\n'
+        '  body: ${options.data}\n'
+        '  followRedirects: ${options.followRedirects}\n'
+        '  maxRedirects: ${options.maxRedirects}\n'
+        '  validateStatus(307)=$status',
+      );
+    }
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    final code = response.statusCode;
+    if (kDebugMode && code != null && code >= 300 && code < 400) {
+      debugPrint(
+        '[Dio] redirect ${response.statusCode} '
+        'realUri=${response.realUri} '
+        'Location=${response.headers.value('location')}',
+      );
+    }
+    handler.next(response);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final code = err.response?.statusCode;
+    if (kDebugMode && code != null && code >= 300 && code < 400) {
+      debugPrint(
+        '[Dio] ERROR redirect ${err.response?.statusCode} '
+        'uri=${err.requestOptions.uri} '
+        'realUri=${err.response?.realUri} '
+        'Location=${err.response?.headers.value('location')}',
+      );
+    }
+    handler.next(err);
+  }
+}
+
+/// Dart's HttpClient does not follow 307/308 for POST. Re-issue once to
+/// Location so temporary redirects still complete.
+class PostRedirectInterceptor extends Interceptor {
+  PostRedirectInterceptor(this._dio);
+
+  final Dio _dio;
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final response = err.response;
+    final status = response?.statusCode;
+    final alreadyRetried = err.requestOptions.extra['redirectRetried'] == true;
+
+    if (!alreadyRetried &&
+        response != null &&
+        (status == 307 || status == 308)) {
+      final location = response.headers.value('location');
+      if (location != null && location.isNotEmpty) {
+        final redirectUri = err.requestOptions.uri.resolve(location);
+        if (kDebugMode) {
+          debugPrint(
+            '[Dio] POST redirect retry $status → $redirectUri '
+            '(from ${err.requestOptions.uri})',
+          );
+        }
+        try {
+          final retryOptions = err.requestOptions.copyWith(
+            path: redirectUri.toString(),
+            baseUrl: '',
+          )..extra['redirectRetried'] = true;
+          final retryResponse = await _dio.fetch(retryOptions);
+          return handler.resolve(retryResponse);
+        } catch (e) {
+          if (e is DioException) {
+            return handler.next(e);
+          }
+          return handler.next(err);
+        }
+      }
+    }
+
+    handler.next(err);
+  }
 }
 
 class AuthInterceptor extends Interceptor {
