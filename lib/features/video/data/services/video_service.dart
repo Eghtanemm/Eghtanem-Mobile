@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/home/data/models/comments_response.dart';
 import 'package:egtanem_application/features/home/data/models/like_response.dart';
@@ -9,9 +8,9 @@ import 'package:retrofit/retrofit.dart';
 
 part 'video_service.g.dart';
 
-@RestApi(baseUrl: ApiEndpoints.baseUrl)
+@RestApi()
 abstract class VideoService {
-  factory VideoService(Dio dio) = _VideoService;
+  factory VideoService(Dio dio, {String? baseUrl}) = _VideoService;
 
   @GET("/api/videos")
   Future<VideosResponse> getAllVideos({

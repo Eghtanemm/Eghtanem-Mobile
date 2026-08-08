@@ -4,17 +4,33 @@ class ApiEndpoints {
   /// `--dart-define=API_BASE_URL=https://your-domain` and drop the
   /// cleartext stop-gaps in AndroidManifest/network_security_config.xml and
   /// ios/Runner/Info.plist (NSAppTransportSecurity).
-  static const String baseUrl = String.fromEnvironment(
+  ///
+  /// A trailing `/api` from older dart-defines is stripped so URLs never become
+  /// `/api/api/...`.
+  static const String _envBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://185.177.73.30',
   );
 
-  static const String register = '$baseUrl/api/register';
-  static const String login = '$baseUrl/api/login';
-  static const String logout = '$baseUrl/api/logout';
-  static const String videos = '$baseUrl/api/videos';
-  static const String addVideo = '$baseUrl/api/videos/upload';
-  static const String myVideos = '$baseUrl/api/videos/mine';
+  static final String baseUrl = _normalizeOrigin(_envBaseUrl);
+
+  static String get register => '$baseUrl/api/register';
+  static String get login => '$baseUrl/api/login';
+  static String get logout => '$baseUrl/api/logout';
+  static String get videos => '$baseUrl/api/videos';
+  static String get addVideo => '$baseUrl/api/videos/upload';
+  static String get myVideos => '$baseUrl/api/videos/mine';
 
   static String videoStream(int id) => '$baseUrl/api/videos/$id/stream';
+
+  static String _normalizeOrigin(String url) {
+    var normalized = url.trim();
+    while (normalized.endsWith('/')) {
+      normalized = normalized.substring(0, normalized.length - 1);
+    }
+    if (normalized.toLowerCase().endsWith('/api')) {
+      normalized = normalized.substring(0, normalized.length - 4);
+    }
+    return normalized;
+  }
 }

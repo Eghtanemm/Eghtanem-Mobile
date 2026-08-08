@@ -58,8 +58,12 @@ Future<void> setupDependencies() async {
   ]);
 
   // Services
-  getIt.registerSingleton<AuthService>(AuthService(dio));
-  getIt.registerSingleton<VideoService>(VideoService(dio));
+  getIt.registerSingleton<AuthService>(
+    AuthService(dio, baseUrl: ApiEndpoints.baseUrl),
+  );
+  getIt.registerSingleton<VideoService>(
+    VideoService(dio, baseUrl: ApiEndpoints.baseUrl),
+  );
   getIt.registerSingleton<ApiService>(ApiService(dio));
 
   getIt.registerSingleton<AuthRepository>(
@@ -158,9 +162,20 @@ class PostRedirectInterceptor extends Interceptor {
           );
         }
         try {
+          // Put query on queryParameters only — if the absolute path already
+          // contains `?…` and the map is left as-is, Dio appends duplicates.
+          final pathOnly = Uri(
+            scheme: redirectUri.scheme,
+            userInfo: redirectUri.userInfo,
+            host: redirectUri.host,
+            port: redirectUri.hasPort ? redirectUri.port : null,
+            path: redirectUri.path,
+          ).toString();
           final retryOptions = err.requestOptions.copyWith(
-            path: redirectUri.toString(),
+            path: pathOnly,
             baseUrl: '',
+            queryParameters:
+                Map<String, dynamic>.from(redirectUri.queryParameters),
           )..extra['redirectRetried'] = true;
           final retryResponse = await _dio.fetch(retryOptions);
           return handler.resolve(retryResponse);

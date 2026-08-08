@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/features/auth/data/models/refresh_token_model.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
 import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
@@ -8,9 +7,9 @@ import 'package:retrofit/http.dart';
 
 part 'auth_service.g.dart';
 
-@RestApi(baseUrl: ApiEndpoints.baseUrl)
+@RestApi()
 abstract class AuthService {
-  factory AuthService(Dio dio) = _AuthService;
+  factory AuthService(Dio dio, {String? baseUrl}) = _AuthService;
   @POST("/api/refresh-token")
   @FormUrlEncoded()
   Future<RefreshTokenModel> refreshToken(
