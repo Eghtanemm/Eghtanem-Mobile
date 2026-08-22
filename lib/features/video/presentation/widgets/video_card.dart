@@ -322,15 +322,15 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
                 onMuteToggled: _toggleMute,
               ),
             ),
-            Positioned(
-              left: 16.w,
-              right: 16.w,
-              bottom: _clearFloatingNavBar(context, 34.h),
-              child: _VideoCaption(
-                title: widget.video.title,
-                caption: widget.video.description ?? '',
-              ),
-            ),
+            // Positioned(
+            //   left: 16.w,
+            //   right: 16.w,
+            //   bottom: _clearFloatingNavBar(context, 34.h),
+            //   child: _VideoCaption(
+            //     title: widget.video.title,
+            //     caption: widget.video.description ?? '',
+            //   ),
+            // ),
           ],
         ),
       ),

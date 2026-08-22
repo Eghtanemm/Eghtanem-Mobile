@@ -53,8 +53,9 @@ class AppNavigationBar extends StatelessWidget {
             ? AppColors.primary1
             : (isDark ? AppColors.primary2 : Colors.white);
 
-        return Padding(
-          padding: const EdgeInsets.only(
+        return SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(
             left: 20,
             right: 20,
             bottom: AppDimensions.navBarBottomMargin,

@@ -1,3 +1,4 @@
+import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/features/profile/data/models/video_model.dart';
 import 'package:egtanem_application/features/profile/presentation/manager/my_videos_cubit/my_videos_cubit.dart';
@@ -21,6 +22,16 @@ class _MyVideoListState extends State<MyVideoList> {
     super.initState();
   }
 
+  EdgeInsets _gridPadding(BuildContext context) {
+    final safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
+    return EdgeInsets.fromLTRB(
+      12,
+      0,
+      12,
+      AppDimensions.navBarTotalHeight + safeAreaBottom,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -37,7 +48,7 @@ class _MyVideoListState extends State<MyVideoList> {
                 mainAxisSpacing: 8,
               ),
               itemCount: videos.length + 1,
-              padding: EdgeInsets.symmetric(horizontal: 12),
+              padding: _gridPadding(context),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return AddVideoItem();
@@ -55,7 +66,7 @@ class _MyVideoListState extends State<MyVideoList> {
               ),
             );
           } else {
-            return const _MyVideosSkeleton();
+            return _MyVideosSkeleton(padding: _gridPadding(context));
           }
         },
       ),
@@ -66,7 +77,9 @@ class _MyVideoListState extends State<MyVideoList> {
 /// Shimmering 3-column grid shown while "my videos" loads, matching the
 /// real grid's layout instead of a single centered spinner.
 class _MyVideosSkeleton extends StatelessWidget {
-  const _MyVideosSkeleton();
+  const _MyVideosSkeleton({required this.padding});
+
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +98,7 @@ class _MyVideosSkeleton extends StatelessWidget {
         mainAxisSpacing: 8,
       ),
       itemCount: 9,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: padding,
       itemBuilder: (context, index) {
         return Shimmer.fromColors(
           baseColor: baseColor,
