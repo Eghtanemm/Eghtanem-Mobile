@@ -61,6 +61,10 @@ class DioErrorHandler {
   ) {
     final message = errorData?['message'];
     if (message is String && message.isNotEmpty) return message;
+    final inner = exception.error?.toString();
+    if (inner != null && inner.isNotEmpty) {
+      return '${exception.type}: $inner';
+    }
     return exception.message ?? 'حدث خطأ أثناء الاتصال بالخادم';
   }
 

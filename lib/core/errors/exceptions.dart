@@ -26,7 +26,16 @@ class ServerException extends AppException {
     buffer.write("ServerException: $message");
     if (statusCode != null) buffer.write(", Status Code: $statusCode");
     if (dioException != null) {
-      buffer.write(", Dio Error: ${dioException!.message}");
+      final dioMessage = dioException!.message;
+      if (dioMessage != null && dioMessage.isNotEmpty) {
+        buffer.write(", Dio Error: $dioMessage");
+      } else {
+        buffer.write(", Dio Type: ${dioException!.type}");
+        final inner = dioException!.error?.toString();
+        if (inner != null && inner.isNotEmpty) {
+          buffer.write(", Dio Error: $inner");
+        }
+      }
       if (dioException!.response != null) {
         final data = dioException!.response!.data;
         buffer.write(", Response Data: ${_convertDataToString(data)}");

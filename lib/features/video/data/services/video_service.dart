@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
-import 'package:egtanem_application/features/home/data/models/comments_response.dart';
 import 'package:egtanem_application/features/home/data/models/like_response.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
 import 'package:egtanem_application/features/video/data/models/videos_response.dart';
@@ -26,7 +25,7 @@ abstract class VideoService {
   Future<Video> getOneVideo(@Path("id") int id);
 
   @GET("/api/videos/{id}/comments")
-  Future<CommentsResponse> getComments(@Path("id") int videoId);
+  Future<dynamic> getComments(@Path("id") int videoId);
 
   @POST("/api/videos/{id}/comments")
   @FormUrlEncoded()

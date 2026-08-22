@@ -5,6 +5,7 @@ import 'package:egtanem_application/core/errors/dio_error_handler.dart';
 import 'package:egtanem_application/features/video/data/services/video_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import '../../../home/data/models/comment_model.dart';
+import '../../../home/data/models/comments_response.dart';
 import '../../../home/data/models/like_response.dart';
 import '../models/video_model.dart';
 import '../models/videos_response.dart';
@@ -37,8 +38,8 @@ class VideoRepositoryImpl implements VideoRepository {
   @override
   Future<List<Comment>> getComments(int videoId) async {
     try {
-      final response = await _videoService.getComments(videoId);
-      return response.data;
+      final raw = await _videoService.getComments(videoId);
+      return CommentsResponse.fromJson(raw).data;
     } on DioException catch (e) {
       throw DioErrorHandler.fromDioException(e);
     }
