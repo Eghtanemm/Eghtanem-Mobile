@@ -10,8 +10,16 @@ class AppDimensions {
   static const double navBarBottomMargin = 24;
 
   /// Total space the floating nav bar occupies from the bottom of the
-  /// screen, excluding the device's own safe-area inset (home indicator /
-  /// gesture bar), which callers should add on top via
-  /// `MediaQuery.viewPaddingOf(context).bottom`.
+  /// content area (capsule height + visual margin under it).
+  ///
+  /// System navigation inset is handled once in [MaterialApp.builder]
+  /// (`main.dart`), so callers must not add [MediaQuery.viewPadding]
+  /// again here.
   static const double navBarTotalHeight = navBarHeight + navBarBottomMargin;
+
+  /// [base] plus the floating nav footprint, so bottom-anchored overlays
+  /// (progress bar, action buttons, feed skeleton) sit above the capsule.
+  ///
+  /// System inset is applied once in `MaterialApp.builder` (`main.dart`).
+  static double contentAboveNavBar(double base) => base + navBarTotalHeight;
 }

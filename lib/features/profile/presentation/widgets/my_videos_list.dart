@@ -22,13 +22,12 @@ class _MyVideoListState extends State<MyVideoList> {
     super.initState();
   }
 
-  EdgeInsets _gridPadding(BuildContext context) {
-    final safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
+  EdgeInsets _gridPadding() {
     return EdgeInsets.fromLTRB(
       12,
       0,
       12,
-      AppDimensions.navBarTotalHeight + safeAreaBottom,
+      AppDimensions.contentAboveNavBar(0),
     );
   }
 
@@ -48,7 +47,7 @@ class _MyVideoListState extends State<MyVideoList> {
                 mainAxisSpacing: 8,
               ),
               itemCount: videos.length + 1,
-              padding: _gridPadding(context),
+              padding: _gridPadding(),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return AddVideoItem();
@@ -66,7 +65,7 @@ class _MyVideoListState extends State<MyVideoList> {
               ),
             );
           } else {
-            return _MyVideosSkeleton(padding: _gridPadding(context));
+            return _MyVideosSkeleton(padding: _gridPadding());
           }
         },
       ),

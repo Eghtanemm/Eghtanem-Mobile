@@ -70,6 +70,7 @@ class _MyAppState extends State<MyApp> {
         return BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeMode) {
             return MaterialApp.router(
+              title: 'اغتنم',
               themeMode: themeMode,
               theme: AppThemes.lightTheme,
               darkTheme: AppThemes.darkTheme,
@@ -77,7 +78,16 @@ class _MyAppState extends State<MyApp> {
               scaffoldMessengerKey: SessionManager.scaffoldMessengerKey,
               routerConfig: _router,
               builder: (context, child) {
-                return child ?? const SizedBox.shrink();
+                // Single place for Android/iOS system navigation inset so
+                // every route clears Back/Home/Overview without per-screen
+                // SafeArea. Keep top edge-to-edge for immersive video.
+                return SafeArea(
+                  top: false,
+                  left: false,
+                  right: false,
+                  bottom: true,
+                  child: child ?? const SizedBox.shrink(),
+                );
               },
             );
           },

@@ -50,7 +50,7 @@ class SecondPage extends StatelessWidget {
                       style: AppTextStyles.white24sbold(context)),
                   SizedBox(height: 25.h),
                   Text(
-                    'استمتع بمشاهدة و سماع ما ينفعك في دنياك و اخرتك',
+                    'استمتع بمشاهدة و سماع ما ينفعك في دنياك وآخرتك',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.white22sbold(context),
                   ),

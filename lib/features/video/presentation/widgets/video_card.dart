@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/constants/deep_links.dart';
-import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
@@ -55,7 +54,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// How long the video must play on screen before it counts as a view.
   /// Without this, swiping quickly through the feed would report a view for
   /// every card the PageView happened to build along the way.
-  static const Duration _viewThreshold = Duration(milliseconds: 100);
+  static const Duration _viewThreshold = Duration(milliseconds: 50);
 
   Timer? _viewTimer;
 
@@ -297,7 +296,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
               Positioned(
                 left: 16.w,
                 right: 16.w,
-                bottom: _clearFloatingNavBar(context, 12.h),
+                bottom: AppDimensions.contentAboveNavBar(16.h),
                 child: IgnorePointer(
                   ignoring: false,
                   child: VideoProgressIndicator(
@@ -314,7 +313,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
               ),
             Positioned(
               left: 16.w,
-              bottom: _clearFloatingNavBar(context, 80.h),
+              bottom: AppDimensions.contentAboveNavBar(80.h),
               child: _InteractionPanel(
                 video: widget.video,
                 isMuted: _isMuted,
@@ -325,7 +324,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
             // Positioned(
             //   left: 16.w,
             //   right: 16.w,
-            //   bottom: _clearFloatingNavBar(context, 34.h),
+            //   bottom: AppDimensions.contentAboveNavBar(context, 34.h),
             //   child: _VideoCaption(
             //     title: widget.video.title,
             //     caption: widget.video.description ?? '',
@@ -335,16 +334,6 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         ),
       ),
     );
-  }
-
-  /// [base] plus enough clearance to sit above the floating bottom nav bar
-  /// (and the device's own gesture-bar/home-indicator inset) — those
-  /// bottom-anchored offsets previously ignored both, so the caption and
-  /// action buttons ended up partially covered by the nav bar on most
-  /// devices.
-  double _clearFloatingNavBar(BuildContext context, double base) {
-    final safeAreaBottom = MediaQuery.viewPaddingOf(context).bottom;
-    return base + AppDimensions.navBarTotalHeight + safeAreaBottom;
   }
 
   Widget _buildVideoContent() {
@@ -569,45 +558,16 @@ class _InteractionPanel extends StatelessWidget {
   }
 
   Future<void> _shareVideo() async {
-    final title = _clean(video.title) ?? 'فيديو من إغتنم';
-    final description = _clean(video.description);
-    final deepLink = _buildDeepLink();
-
     final text = [
-      'أرشح لك هذا المقطع من تطبيق إغتنم',
+      'أرشّح لك هذا المقطع من تطبيق (اغتنم )🌿',
       '',
-      'العنوان: $title',
-      if (description != null && description != title) description,
+      'تطبيق يجمع لك جميع المقاطع القصيرة النافعة في مكان واحد، لتستفيد من وقتك وتسمع كلمة طيبة، حديثًا، آية أو موعظة قد تكون سببًا في هدايتك أو هداية غيرك.',
       '',
-      'افتح المقطع من هنا:',
-      deepLink,
+      '🔃 يمكنك تحميل التطبيق من خلال الرابط التالي :',
+      DeepLinks.playStoreUrl,
     ].join('\n');
 
-    await SharePlus.instance.share(
-      ShareParams(
-        text: text,
-        subject: title,
-      ),
-    );
-  }
-
-  /// Uses the verified https App Link (not the custom `egtanem://` scheme)
-  /// so the shared link is actually clickable inside WhatsApp, Telegram,
-  /// and other apps that strip or ignore custom URI schemes.
-  Uri _buildDeepLink() {
-    return Uri(
-      scheme: DeepLinks.scheme,
-      host: DeepLinks.host,
-      path: video.id == null
-          ? Routes.navigationBarView
-          : '${Routes.watchVideo}/${video.id}',
-    );
-  }
-
-  String? _clean(String? value) {
-    final trimmed = value?.trim();
-    if (trimmed == null || trimmed.isEmpty) return null;
-    return trimmed;
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   void _showComments(BuildContext context) {

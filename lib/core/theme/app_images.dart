@@ -17,4 +17,5 @@ class AppImages {
   static const String share = 'assets/icons/Share.svg';
 
   static const String islamicBg = 'assets/images/islamic_bg.jpeg';
+  static const String logo = 'assets/logo/logo.webp';
 }

@@ -65,7 +65,7 @@
 //     projectId: 'eghtanem-app',
 //     storageBucket: 'eghtanem-app.appspot.com',
 //     iosClientId: '642493579594-k67a5crrmpqi09tojojtmu902n8dief5.apps.googleusercontent.com',
-//     iosBundleId: 'com.example.egtanemApplication',
+//     iosBundleId: 'com.eghtanem.app',
 //   );
 
 //   static const FirebaseOptions macos = FirebaseOptions(
@@ -75,7 +75,7 @@
 //     projectId: 'eghtanem-app',
 //     storageBucket: 'eghtanem-app.appspot.com',
 //     iosClientId: '642493579594-k67a5crrmpqi09tojojtmu902n8dief5.apps.googleusercontent.com',
-//     iosBundleId: 'com.example.egtanemApplication',
+//     iosBundleId: 'com.eghtanem.app',
 //   );
 
 //   static const FirebaseOptions windows = FirebaseOptions(

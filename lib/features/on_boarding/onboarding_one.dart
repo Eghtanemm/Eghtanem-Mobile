@@ -109,7 +109,7 @@ class FirstPageState extends State<FirstPage> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     Text(
-                      '!مرحباً بك في إغتنم',
+                      '!مرحباً بك في اغتنم',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.white24sbold(context),
                     ),
@@ -137,7 +137,7 @@ class FirstPageState extends State<FirstPage> {
                           backgroundColor:
                               Theme.of(context).colorScheme.primary,
                         ),
-                        child: Text('إستمرار',
+                        child: Text('استمرار',
                             style: AppTextStyles.white20sbold(context)),
                       ),
                     ),

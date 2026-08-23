@@ -11,6 +11,7 @@ import 'package:egtanem_application/features/video/presentation/cubit/video_cubi
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -53,9 +54,10 @@ class AppNavigationBar extends StatelessWidget {
             ? AppColors.primary1
             : (isDark ? AppColors.primary2 : Colors.white);
 
-        return SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(
+        // System inset is applied once in MaterialApp.builder; only the
+        // visual margin under the floating capsule is needed here.
+        return Padding(
+          padding: const EdgeInsets.only(
             left: 20,
             right: 20,
             bottom: AppDimensions.navBarBottomMargin,
@@ -297,8 +299,8 @@ class _ErrorDisplay extends StatelessWidget {
 }
 
 /// Shimmering placeholder shown while the feed's first page loads, echoing
-/// the real card's layout (video area, caption lines, action buttons)
-/// instead of a bare spinner on a black screen.
+/// the real card's layout (left action column + progress bar above the
+/// floating nav) instead of a bare spinner on a black screen.
 class _FeedSkeleton extends StatelessWidget {
   const _FeedSkeleton();
 
@@ -311,35 +313,44 @@ class _FeedSkeleton extends StatelessWidget {
         children: [
           Container(color: Colors.white.withValues(alpha: 0.08)),
           Positioned(
-            left: 16,
-            right: 90,
-            bottom: 110,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _skeletonBar(width: 160, height: 14),
-                const SizedBox(height: 10),
-                _skeletonBar(width: double.infinity, height: 12),
-                const SizedBox(height: 6),
-                _skeletonBar(width: 220, height: 12),
-              ],
-            ),
+            left: 16.w,
+            right: 16.w,
+            bottom: AppDimensions.contentAboveNavBar(16.h),
+            child: _skeletonBar(width: double.infinity, height: 4.h),
           ),
           Positioned(
-            right: 16,
-            bottom: 110,
+            left: 16.w,
+            bottom: AppDimensions.contentAboveNavBar(80.h),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _skeletonCircle(48),
-                const SizedBox(height: 24),
-                _skeletonCircle(48),
-                const SizedBox(height: 24),
-                _skeletonCircle(48),
+                _skeletonAction(withLabel: true),
+                SizedBox(height: 16.h),
+                _skeletonAction(withLabel: true),
+                SizedBox(height: 16.h),
+                _skeletonAction(withLabel: true),
+                SizedBox(height: 16.h),
+                _skeletonAction(withLabel: false),
+                SizedBox(height: 4.h),
+                _skeletonAction(withLabel: true),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _skeletonAction({required bool withLabel}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _skeletonCircle(28.w),
+        if (withLabel) ...[
+          SizedBox(height: 6.h),
+          _skeletonBar(width: 32.w, height: 10.h),
+        ],
+      ],
     );
   }
 

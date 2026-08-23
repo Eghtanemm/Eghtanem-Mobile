@@ -19,6 +19,51 @@ import 'package:flutter_svg/svg.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            backgroundColor: Theme.of(dialogContext).colorScheme.surface,
+            title: Text(
+              'تأكيد تسجيل الخروج',
+              style: AppTextStyles.white20sbold(dialogContext),
+            ),
+            content: Text(
+              'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+              style: AppTextStyles.white14s400w(dialogContext),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(
+                  'إلغاء',
+                  style: AppTextStyles.white14s400w(dialogContext),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(
+                  'تسجيل الخروج',
+                  style: AppTextStyles.white14s400w(dialogContext).copyWith(
+                    color: Theme.of(dialogContext).colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (confirmed == true && context.mounted) {
+      await _logout(context);
+    }
+  }
+
   Future<void> _logout(BuildContext context) async {
     await getIt<AuthRepository>().logout();
     if (!context.mounted) return;
@@ -65,7 +110,7 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () => _logout(context),
+              onPressed: () => _confirmLogout(context),
               tooltip: 'تسجيل الخروج',
               icon: Icon(
                 Icons.logout,

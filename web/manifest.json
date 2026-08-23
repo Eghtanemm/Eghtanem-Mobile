@@ -1,11 +1,11 @@
 {
-    "name": "egtanem_application",
-    "short_name": "egtanem_application",
+    "name": "اغتنم",
+    "short_name": "اغتنم",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F6EADA",
+    "theme_color": "#F6EADA",
+    "description": "اغتنم",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

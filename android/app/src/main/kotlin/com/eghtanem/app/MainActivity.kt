@@ -1,4 +1,4 @@
-package com.example.egtanem_application
+package com.eghtanem.app
 
 import io.flutter.embedding.android.FlutterActivity
 
