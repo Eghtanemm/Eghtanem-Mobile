@@ -7,9 +7,12 @@ import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/core/theme/theme_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +20,12 @@ import 'core/utilities/injection.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    final ImagePickerPlatform imagePicker = ImagePickerPlatform.instance;
+    if (imagePicker is ImagePickerAndroid) {
+      imagePicker.useAndroidPhotoPicker = true;
+    }
+  }
   await setupDependencies();
   final isLoggedIn = await restoreSession();
   final isOnBoardingCompleted =
