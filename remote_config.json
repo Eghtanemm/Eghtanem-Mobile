@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "api_base_url": {
+      "defaultValue": {
+        "value": "http://eghtanem.com/"
+      },
+      "description": "API origin without a path. The app strips a trailing slash and a trailing /api.",
+      "valueType": "STRING"
+    }
+  }
+}

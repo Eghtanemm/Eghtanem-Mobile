@@ -33,6 +33,14 @@
 				<string>egtanem</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.522059150818-7ue9r3n08e9lfg6av51d2eptt7dhp2s3</string>
+			</array>
+		</dict>
 	</array>
 
 	<!-- Added for Share Plus plugin support -->
@@ -44,9 +52,9 @@
 	</array>
 
 	<!--
-	  Stop-gap only: the production API is still served over plain HTTP.
+	  Stop-gap only: the production API may still be served over plain HTTP.
 	  ATS blocks insecure loads by default, which would otherwise silently
-	  break API calls and video streaming. Scoped to the one known API host
+	  break API calls and video streaming. Scoped to the known API hosts
 	  instead of NSAllowsArbitraryLoads app-wide.
 	  TODO: remove once the backend serves HTTPS.
 	-->
@@ -54,6 +62,13 @@
 	<dict>
 		<key>NSExceptionDomains</key>
 		<dict>
+			<key>eghtanem.com</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<false/>
+			</dict>
 			<key>185.177.73.30</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>

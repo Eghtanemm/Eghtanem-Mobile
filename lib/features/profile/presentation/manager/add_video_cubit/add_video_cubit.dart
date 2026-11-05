@@ -1,14 +1,16 @@
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/features/profile/data/repos/profile_repo.dart';
 import 'package:equatable/equatable.dart';
 
 part 'add_video_state.dart';
 
 class AddVideoCubit extends Cubit<AddVideoState> {
-  AddVideoCubit(this._profileRepo) : super(AddVideoInitial());
+  AddVideoCubit(this._profileRepo, this._analytics) : super(AddVideoInitial());
   final ProfileRepo _profileRepo;
+  final AnalyticsService _analytics;
 
   /// Uploads larger than this are rejected client-side instead of letting
   /// the user wait through a multi-minute upload only to have the server
@@ -55,8 +57,14 @@ class AddVideoCubit extends Cubit<AddVideoState> {
       onProgress: (progress) => emit(AddVideoUploading(progress: progress)),
     );
     result.fold(
-      (l) => emit(AddVideoFailure(errMess: l.message)),
-      (r) => emit(AddVideoSuccess(succMess: r)),
+      (l) {
+        _analytics.logVideoUploadFailed();
+        emit(AddVideoFailure(errMess: l.message));
+      },
+      (r) {
+        _analytics.logVideoUpload();
+        emit(AddVideoSuccess(succMess: r));
+      },
     );
   }
 
@@ -72,7 +80,11 @@ class AddVideoCubit extends Cubit<AddVideoState> {
     if (trimmedTitle.length > maxTitleLength) {
       return 'العنوان طويل جداً — بحد أقصى $maxTitleLength حرفاً';
     }
-    if (description.trim().length > maxDescriptionLength) {
+    final trimmedDescription = description.trim();
+    if (trimmedDescription.isEmpty) {
+      return 'الوصف مطلوب';
+    }
+    if (trimmedDescription.length > maxDescriptionLength) {
       return 'الوصف طويل جداً — بحد أقصى $maxDescriptionLength حرفاً';
     }
 

@@ -1,4 +1,5 @@
 import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -22,6 +23,7 @@ class SessionManager {
     isAuthenticated = false;
 
     await SecureStorage.clear();
+    await AnalyticsService.instance?.clearUser();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = navigatorKey.currentContext;

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>522059150818-7ue9r3n08e9lfg6av51d2eptt7dhp2s3.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.522059150818-7ue9r3n08e9lfg6av51d2eptt7dhp2s3</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBgnJMBmN1In8s4vJg2tOwWsK9b4FpLzDA</string>
+	<key>GCM_SENDER_ID</key>
+	<string>522059150818</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.eghtanem.app</string>
+	<key>PROJECT_ID</key>
+	<string>eghtanem-mobile</string>
+	<key>STORAGE_BUCKET</key>
+	<string>eghtanem-mobile.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:522059150818:ios:f4f736a54c1e4a1ed035bb</string>
+</dict>
+</plist>

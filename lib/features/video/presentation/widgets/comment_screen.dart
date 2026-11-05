@@ -1,5 +1,7 @@
 import 'dart:ui';
 import 'package:egtanem_application/core/theme/app_fonts.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:flutter/material.dart';
@@ -139,6 +141,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
             widget.videoId,
             text,
           );
+      getIt<AnalyticsService>().logComment(widget.videoId);
       if (!mounted) return;
       setState(() {
         _comments = _comments

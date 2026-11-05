@@ -31,6 +31,14 @@ abstract class AuthService {
     @Field('password') String password,
   );
 
+  @POST("/api/auth/social")
+  @FormUrlEncoded()
+  Future<AuthResponse> socialLogin(
+    @Field('id_token') String idToken,
+    @Field('provider') String provider,
+    @Field('name') String name,
+  );
+
   @POST("/api/verify-otp")
   @FormUrlEncoded()
   Future<AuthResponse> verifyOtp(

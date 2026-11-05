@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:egtanem_application/core/constants/api_endpoints.dart';
+import 'package:egtanem_application/core/services/remote_config_service.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository_impl.dart';
@@ -19,16 +20,21 @@ import 'package:egtanem_application/features/auth/presentation/manager/login_cub
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:egtanem_application/features/auth/data/services/auth_service.dart';
+import 'package:egtanem_application/features/auth/data/services/firebase_social_auth.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/social_login_cubit/social_login_cubit.dart';
 import 'package:egtanem_application/features/video/data/repositories/video_repository_impl.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 final GetIt getIt = GetIt.instance;
 
-Future<void> setupDependencies() async {
+Future<void> setupDependencies(RemoteConfigService remoteConfig) async {
+  getIt.registerSingleton<RemoteConfigService>(remoteConfig);
+  getIt.registerLazySingleton(AnalyticsService.new);
+
   final dio = Dio(
     BaseOptions(
-      baseUrl: ApiEndpoints.baseUrl,
+      baseUrl: RemoteConfigService.apiBaseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       headers: {
@@ -37,7 +43,8 @@ Future<void> setupDependencies() async {
       },
       followRedirects: true,
       maxRedirects: 5,
-      validateStatus: (status) => status != null && status >= 200 && status < 300,
+      validateStatus: (status) =>
+          status != null && status >= 200 && status < 300,
     ),
   );
 
@@ -57,33 +64,46 @@ Future<void> setupDependencies() async {
     ),
   ]);
 
-  // Services
-  getIt.registerSingleton<AuthService>(
-    AuthService(dio, baseUrl: ApiEndpoints.baseUrl),
-  );
-  getIt.registerSingleton<VideoService>(
-    VideoService(dio, baseUrl: ApiEndpoints.baseUrl),
-  );
+  remoteConfig.attachDio(dio);
+
+  // Services. Retrofit paths are relative, so they follow dio.options.baseUrl
+  // when Remote Config updates the origin in the same session.
+  getIt.registerSingleton<AuthService>(AuthService(dio));
+  getIt.registerLazySingleton(FirebaseSocialAuth.new);
+  getIt.registerSingleton<VideoService>(VideoService(dio));
   getIt.registerSingleton<ApiService>(ApiService(dio));
 
   getIt.registerSingleton<AuthRepository>(
-    AuthRepositoryImpl(getIt<AuthService>()),
+    AuthRepositoryImpl(
+      getIt<AuthService>(),
+      getIt<FirebaseSocialAuth>(),
+      getIt<AnalyticsService>(),
+    ),
   );
   getIt.registerSingleton<VideoRepository>(
       VideoRepositoryImpl(getIt<VideoService>()));
 
-  getIt.registerSingleton<ProfileRepo>(
-      ProfileRepoImpl(getIt.get<ApiService>()));
+  getIt
+      .registerSingleton<ProfileRepo>(ProfileRepoImpl(getIt.get<ApiService>()));
 
   // Cubits
-  getIt.registerFactory(() => LoginCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(
+    () => LoginCubit(getIt<AuthRepository>(), getIt<AnalyticsService>()),
+  );
+  getIt.registerFactory(
+    () => SocialLoginCubit(getIt<AuthRepository>(), getIt<AnalyticsService>()),
+  );
   getIt.registerFactory(() => RegistrationCubit(getIt<AuthRepository>()));
-  getIt.registerFactory(() => VerifyOtpCubit(getIt<AuthRepository>()));
+  getIt.registerFactory(
+    () => VerifyOtpCubit(getIt<AuthRepository>(), getIt<AnalyticsService>()),
+  );
   getIt.registerFactory(() => ForgetPasswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VerifyForgetOtpCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => ResetPasswordCubit(getIt<AuthRepository>()));
   getIt.registerFactory(() => VideoCubit(getIt<VideoRepository>()));
-  getIt.registerFactory(() => NavigationCubit());
+  getIt.registerFactory(
+    () => NavigationCubit(getIt<AnalyticsService>()),
+  );
 }
 
 /// Logs full request details so wrong hosts / double `/api` / redirects are

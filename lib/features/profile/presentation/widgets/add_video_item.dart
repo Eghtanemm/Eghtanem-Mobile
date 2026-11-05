@@ -23,6 +23,7 @@ class AddVideoItem extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
+              settings: const RouteSettings(name: 'video_preview'),
               builder: (_) => MultiBlocProvider(
                 providers: [
                   BlocProvider.value(value: cubit),

@@ -8,20 +8,23 @@ class CustomCard extends StatefulWidget {
   final String cardName;
   final Widget Function()? pageBuilder;
   final void Function()? onTap;
-  
+  final String? routeName;
+
   const CustomCard({
     super.key,
     required this.imagePath,
     required this.cardName,
     this.pageBuilder,
     this.onTap,
+    this.routeName,
   });
 
   @override
   State<CustomCard> createState() => _CustomCardState();
 }
 
-class _CustomCardState extends State<CustomCard> with SingleTickerProviderStateMixin {
+class _CustomCardState extends State<CustomCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
 
@@ -60,7 +63,9 @@ class _CustomCardState extends State<CustomCard> with SingleTickerProviderStateM
     if (widget.onTap != null) {
       widget.onTap!();
     } else if (widget.pageBuilder != null) {
-      Navigator.of(context).push(createRoute(widget.pageBuilder!()));
+      Navigator.of(context).push(
+        createRoute(widget.pageBuilder!(), name: widget.routeName),
+      );
     }
   }
 
@@ -101,7 +106,8 @@ class _CustomCardState extends State<CustomCard> with SingleTickerProviderStateM
                       stops: const [0.3, 1.0],
                       colors: [
                         Colors.transparent,
-                        const Color.fromARGB(255, 29, 29, 27).withValues(alpha: 0.9),
+                        const Color.fromARGB(255, 29, 29, 27)
+                            .withValues(alpha: 0.9),
                       ],
                     ),
                   ),

@@ -1,8 +1,10 @@
 import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/forget_password_cubit/forget_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/login_cubit/login_cubit.dart';
+import 'package:egtanem_application/features/auth/presentation/manager/social_login_cubit/social_login_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/registration_cubit/registration_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/reset_password_cubit/reset_password_cubit.dart';
 import 'package:egtanem_application/features/auth/presentation/manager/verify_forget_otp_cubit/verify_forget_otp_cubit.dart';
@@ -29,6 +31,7 @@ class AppRouter {
   static GoRouter createRouter({required String initialLocation}) {
     return GoRouter(
       navigatorKey: SessionManager.navigatorKey,
+      observers: [getIt<AnalyticsService>().observer],
       initialLocation: initialLocation,
       redirect: (context, state) {
         final path = state.uri.path;
@@ -64,15 +67,21 @@ class AppRouter {
         _route(Routes.onBoarding2, (_) => const SecondPage()),
         _route(
           Routes.signIn,
-          (_) => BlocProvider(
-            create: (_) => getIt<LoginCubit>(),
+          (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => getIt<LoginCubit>()),
+              BlocProvider(create: (_) => getIt<SocialLoginCubit>()),
+            ],
             child: const LoginPage(),
           ),
         ),
         _route(
           Routes.signUp,
-          (_) => BlocProvider(
-            create: (_) => getIt<RegistrationCubit>(),
+          (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => getIt<RegistrationCubit>()),
+              BlocProvider(create: (_) => getIt<SocialLoginCubit>()),
+            ],
             child: const RegistrationPage(),
           ),
         ),

@@ -11,6 +11,9 @@ import 'package:egtanem_application/features/auth/presentation/manager/login_cub
 import 'package:logger/logger.dart';
 import '../../../../core/theme/app_images.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../manager/social_login_cubit/social_login_cubit.dart';
+import '../manager/social_login_cubit/social_login_state.dart';
+import '../widgets/social_login_buttons.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -88,88 +91,99 @@ class LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     _logger.d('Building LoginPage UI');
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: SafeArea(
-        child: BlocConsumer<LoginCubit, LoginState>(
-          listener: (context, state) async {
-            _logger.d('Login state changed: ${state.runtimeType}');
-            if (state is LoginLoading) {
-              _logger.i('Login process started');
-              setState(() => _isLoading = true);
-            } else if (state is LoginSuccess) {
-              _logger.i('Login successful');
-              await _persistRememberMePreference();
-              if (!mounted) return;
-              setState(() => _isLoading = false);
-              _navigateToMainScreen();
-            } else if (state is LoginError) {
-              _logger.e('Login failed: ${state.message}');
-              setState(() => _isLoading = false);
-              _showError(state.message);
-            }
-          },
-          builder: (context, state) {
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: Image.asset(
-                    'assets/onboarding/onboarding_login.webp',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.center,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          const Color.fromARGB(160, 0, 0, 0),
-                          Colors.black.withValues(alpha: 1),
-                        ],
-                      ),
+    return BlocListener<SocialLoginCubit, SocialLoginState>(
+      listener: (context, state) {
+        if (state is SocialLoginSuccess) {
+          _navigateToMainScreen();
+        } else if (state is SocialLoginError) {
+          _showError(state.message);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        body: SafeArea(
+          child: BlocConsumer<LoginCubit, LoginState>(
+            listener: (context, state) async {
+              _logger.d('Login state changed: ${state.runtimeType}');
+              if (state is LoginLoading) {
+                _logger.i('Login process started');
+                setState(() => _isLoading = true);
+              } else if (state is LoginSuccess) {
+                _logger.i('Login successful');
+                await _persistRememberMePreference();
+                if (!mounted) return;
+                setState(() => _isLoading = false);
+                _navigateToMainScreen();
+              } else if (state is LoginError) {
+                _logger.e('Login failed: ${state.message}');
+                setState(() => _isLoading = false);
+                _showError(state.message);
+              }
+            },
+            builder: (context, state) {
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/onboarding/onboarding_login.webp',
+                      fit: BoxFit.cover,
                     ),
                   ),
-                ),
-                SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Opacity(
-                              opacity: 0.5,
-                              child: Image.asset(
-                                AppImages.logo,
-                                width: 0.65.sw,
-                                colorBlendMode: BlendMode.plus,
-                              ),
-                            ),
-                            Text(
-                              "اغتنم",
-                              style: AppTextStyles.white24sbold(context),
-                            ),
-                            SizedBox(height: 30.h),
-                            _buildEmailField(),
-                            SizedBox(height: 16.h),
-                            _buildPasswordField(),
-                            _buildRememberMeRow(),
-                            _buildLoginButton(),
-                            SizedBox(height: 16.h),
-                            _buildRegisterButton(),
-                            SizedBox(height: 90.h),
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.center,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color.fromARGB(160, 0, 0, 0),
+                            Colors.black.withValues(alpha: 1),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                  SafeArea(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Opacity(
+                                opacity: 0.5,
+                                child: Image.asset(
+                                  AppImages.logo,
+                                  width: 0.65.sw,
+                                  colorBlendMode: BlendMode.plus,
+                                ),
+                              ),
+                              Text(
+                                "اغتنم",
+                                style: AppTextStyles.white24sbold(context),
+                              ),
+                              SizedBox(height: 30.h),
+                              _buildEmailField(),
+                              SizedBox(height: 16.h),
+                              _buildPasswordField(),
+                              _buildRememberMeRow(),
+                              _buildLoginButton(),
+                              SizedBox(height: 16.h),
+                              const SocialLoginButtons(),
+                              SizedBox(height: 16.h),
+                              _buildRegisterButton(),
+                              SizedBox(height: 90.h),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

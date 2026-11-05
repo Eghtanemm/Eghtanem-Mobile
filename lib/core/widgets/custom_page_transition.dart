@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-Route createRoute(Widget page) {
+Route createRoute(Widget page, {String? name}) {
   return PageRouteBuilder(
+    settings: name == null ? null : RouteSettings(name: name),
     transitionDuration:
         const Duration(milliseconds: 500), // Adjust the duration as needed
     pageBuilder: (context, animation, secondaryAnimation) => page,
