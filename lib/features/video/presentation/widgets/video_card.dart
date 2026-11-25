@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:developer';
+import 'package:egtanem_application/core/constants/api_endpoints.dart';
 import 'package:egtanem_application/core/constants/app_dimensions.dart';
 import 'package:egtanem_application/core/constants/deep_links.dart';
 import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/injection.dart';
+import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/home/data/models/comment_model.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
@@ -27,7 +29,16 @@ import '../../../../core/theme/app_text_styles.dart';
 class VideoPlayerCard extends StatefulWidget {
   final Video video;
 
-  const VideoPlayerCard({super.key, required this.video});
+  /// Called once after this card's controller has started. The feed uses it
+  /// to prefetch the following video, including the opening page, where
+  /// [PageView.onPageChanged] never fires.
+  final VoidCallback? onPlaybackReady;
+
+  const VideoPlayerCard({
+    super.key,
+    required this.video,
+    this.onPlaybackReady,
+  });
 
   @override
   State<VideoPlayerCard> createState() => _VideoPlayerCardState();
@@ -75,6 +86,10 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
   /// before [VisibilityDetector] fires.
   bool _isVisible = false;
 
+  /// [VideoPlayerCard.onPlaybackReady] must fire once per successful start,
+  /// not on every visibility or lifecycle resume.
+  bool _playbackReadyNotified = false;
+
   bool get _isMuted => VideoPlaybackPrefs.isMuted;
 
   @override
@@ -113,24 +128,54 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
     }
   }
 
-  /// Downloads (or reads from cache) and initializes the video, then starts
-  /// playback. Every `await` is followed by a `mounted` check: if the widget
-  /// was disposed while we were waiting (e.g. the user swiped past this card
+  /// Plays from disk when this video is already cached. Otherwise streams
+  /// [ApiEndpoints.videoStream] so playback starts after the first buffer
+  /// instead of waiting for [CacheManager.getSingleFile] to finish the whole
+  /// file. The visible video is not also downloaded here — that would compete
+  /// with the stream. The feed prefetches the *next* video once this one starts.
+  ///
+  /// Every `await` is followed by a `mounted` check: if the widget was
+  /// disposed while we were waiting (e.g. the user swiped past this card
   /// quickly), we discard/dispose whatever we just created instead of
   /// assigning it to `_videoController`, which previously leaked a decoder
   /// per fast swipe.
   Future<void> _initializeVideo() async {
+    _playbackReadyNotified = false;
     setState(() {
       _hasError = false;
       _isInitialized = false;
     });
 
+    final id = widget.video.id;
+    if (id == null) {
+      if (mounted) {
+        setState(() {
+          _isInitialized = false;
+          _hasError = true;
+        });
+      }
+      return;
+    }
+
+    VideoPlayerController? controller;
     try {
-      final videoFile = await customVideoCacheManager
-          .getSingleFile(widget.video.id.toString());
+      final cached =
+          await customVideoCacheManager.getFileFromCache(id.toString());
       if (!mounted) return;
 
-      final controller = VideoPlayerController.file(videoFile);
+      if (cached != null) {
+        controller = VideoPlayerController.file(cached.file);
+      } else {
+        final token = await SecureStorage.getAccessToken();
+        if (!mounted) return;
+        controller = VideoPlayerController.networkUrl(
+          Uri.parse(ApiEndpoints.videoStream(id)),
+          httpHeaders: {
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
+        );
+      }
+
       await controller.initialize();
       if (!mounted) {
         controller.dispose();
@@ -147,8 +192,12 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         ..setLooping(true);
       _maybeLogVideoStart();
       _syncViewTimer();
+      _notifyPlaybackReady();
     } catch (e) {
-      if (kDebugMode) log('Failed to initialize video ${widget.video.id}: $e');
+      if (kDebugMode) log('Failed to initialize video $id: $e');
+      if (controller != null && !identical(controller, _videoController)) {
+        controller.dispose();
+      }
       if (mounted) {
         setState(() {
           _isInitialized = false;
@@ -156,6 +205,12 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         });
       }
     }
+  }
+
+  void _notifyPlaybackReady() {
+    if (_playbackReadyNotified) return;
+    _playbackReadyNotified = true;
+    widget.onPlaybackReady?.call();
   }
 
   /// Runs the countdown to reporting a view only while the video is actually

@@ -478,8 +478,10 @@ class _VideoContentState extends State<_VideoContent> {
                 context.read<VideoCubit>().loadMoreVideos();
               }
             },
-            itemBuilder: (context, index) =>
-                VideoPlayerCard(video: videos[index]),
+            itemBuilder: (context, index) => VideoPlayerCard(
+              video: videos[index],
+              onPlaybackReady: () => _preloadNextVideo(widget.videos, index),
+            ),
           ),
           if (widget.isLoadingMore)
             const Positioned(
@@ -506,6 +508,10 @@ class _VideoContentState extends State<_VideoContent> {
   /// further ahead meant every page change kicked off downloads that then
   /// competed on bandwidth with whichever video the user actually landed on
   /// next, especially when skipping through the feed quickly.
+  ///
+  /// Also invoked when the visible card starts playing. [PageView.onPageChanged]
+  /// does not run for the opening page, so without that the second video
+  /// stayed cold until the user swiped onto it.
   void _preloadNextVideo(List<Video> videos, int currentIndex) {
     final nextIndex = currentIndex + 1;
     if (nextIndex >= videos.length) return;

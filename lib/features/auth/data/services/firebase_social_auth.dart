@@ -10,7 +10,15 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-enum SocialProvider { google, apple }
+enum SocialProvider {
+  google(1),
+  apple(2);
+
+  const SocialProvider(this.apiCode);
+
+  /// Value the backend expects in `provider` for `/api/auth/social`.
+  final int apiCode;
+}
 
 class SocialSignInResult {
   const SocialSignInResult({

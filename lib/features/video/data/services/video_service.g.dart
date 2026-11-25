@@ -18,7 +18,7 @@ class _VideoService implements VideoService {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<VideosResponse> getAllVideos({int page = 1, int perPage = 10}) async {
+  Future<VideosResponse> getAllVideos({int page = 1, int perPage = 20}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'page': page,

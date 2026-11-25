@@ -34,7 +34,7 @@ class VideoModel extends Equatable {
         videoUrl: json['video_url'] as String?,
         thumbnailUrl: json['thumbnail_url'] as String?,
         viewsCount: json['views_count'] as int?,
-        likesCount: json['likes_count'] as int?,
+        likesCount: _readLikesCount(json),
         commentsCount: json['comments_count'] as int?,
         status: json['status'] as String?,
         createdAt: json['created_at'] == null
@@ -61,4 +61,20 @@ class VideoModel extends Equatable {
       updatedAt,
     ];
   }
+}
+
+int? _readLikesCount(Map<String, dynamic> json) {
+  final direct = _asInt(json['likes_count']);
+  if (direct != null) return direct;
+
+  final overview = json['engagement_overview'];
+  if (overview is Map) {
+    return _asInt(overview['likes']);
+  }
+  return null;
+}
+
+int? _asInt(Object? value) {
+  if (value is num) return value.toInt();
+  return null;
 }

@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:egtanem_application/core/constants/api_endpoints.dart';
+import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/features/profile/data/models/video_model.dart';
 import 'package:egtanem_application/features/profile/presentation/widgets/my_video_full_screen_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 /// Grid cell for a video in "My videos". Renders a lightweight thumbnail
@@ -48,6 +50,12 @@ class MyVideosItem extends StatelessWidget {
                   size: 32,
                 ),
               ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _LikesBadge(count: video.likesCount ?? 0),
+              ),
             ],
           ),
         ),
@@ -61,7 +69,51 @@ class MyVideosItem extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         settings: const RouteSettings(name: 'my_video'),
-        builder: (_) => MyVideoFullScreenView(videoUrl: videoUrl),
+        builder: (_) => MyVideoFullScreenView(
+          videoUrl: videoUrl,
+          likesCount: video.likesCount ?? 0,
+        ),
+      ),
+    );
+  }
+}
+
+class _LikesBadge extends StatelessWidget {
+  const _LikesBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: 0.6),
+          ],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(6, 16, 6, 6),
+        child: Row(
+          children: [
+            SvgPicture.asset(AppImages.likeOnIcon, width: 14, height: 14),
+            const SizedBox(width: 4),
+            Text(
+              '$count',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                height: 1,
+                shadows: [Shadow(blurRadius: 4, color: Colors.black54)],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

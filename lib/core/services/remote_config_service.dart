@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/config/flavor_config.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 
@@ -27,9 +28,16 @@ class RemoteConfigService {
   StreamSubscription<RemoteConfigUpdate>? _updates;
 
   /// Origin with no trailing slash and no `/api` suffix.
+  ///
+  /// Priority: `--dart-define=API_BASE_URL` > flavor's fixed URL (test) >
+  /// Remote Config / default (prod).
   static String get apiBaseUrl {
     if (_envBaseUrl.trim().isNotEmpty) {
       return _validOrigin(_envBaseUrl) ?? _origin;
+    }
+    final flavorUrl = FlavorConfig.fixedBaseUrl;
+    if (flavorUrl != null) {
+      return _validOrigin(flavorUrl) ?? _origin;
     }
     return _origin;
   }

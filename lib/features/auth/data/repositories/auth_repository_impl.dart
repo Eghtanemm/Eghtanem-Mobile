@@ -58,11 +58,12 @@ class AuthRepositoryImpl implements AuthRepository {
     }
 
     try {
-      final response = await _authService.socialLogin(
-        result.idToken,
-        result.provider,
-        result.name ?? '',
-      );
+      final name = result.name?.trim() ?? '';
+      final response = await _authService.socialLogin({
+        'id_token': result.idToken,
+        'provider': provider.apiCode,
+        if (name.isNotEmpty) 'name': name,
+      });
       await _saveSession(response);
       return response;
     } on DioException catch (e) {

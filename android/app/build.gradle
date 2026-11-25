@@ -46,6 +46,20 @@ android {
         }
     }
 
+    flavorDimensions = ["env"]
+
+    productFlavors {
+        // "test" is reserved by Android Gradle, so the test-server flavor is "staging".
+        staging {
+            dimension "env"
+            resValue "string", "app_name", "اغتنم تست"
+        }
+        prod {
+            dimension "env"
+            resValue "string", "app_name", "اغتنم"
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.release
