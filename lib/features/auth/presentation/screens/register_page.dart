@@ -317,7 +317,7 @@ class Validators {
   static String? validateEmail(String? value) {
     if (value == null || value.isEmpty) return 'البريد الإلكتروني مطلوب';
     final emailRegex = RegExp(
-      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
+      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+$",
     );
     return emailRegex.hasMatch(value) ? null : 'بريد إلكتروني غير صالح';
   }
