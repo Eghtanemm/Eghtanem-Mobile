@@ -3,6 +3,7 @@ import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
 import 'package:egtanem_application/core/theme/app_images.dart';
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
@@ -65,6 +66,7 @@ class ProfilePage extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context) async {
+    await getIt<AnalyticsService>().logLogout();
     await getIt<AuthRepository>().logout();
     if (!context.mounted) return;
     context.pushNamedAndRemoveUntil(
@@ -78,7 +80,10 @@ class ProfilePage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) => AddVideoCubit(getIt<ProfileRepo>()),
+          create: (context) => AddVideoCubit(
+            getIt<ProfileRepo>(),
+            getIt<AnalyticsService>(),
+          ),
         ),
         BlocProvider(
           create: (context) => MyVideosCubit(getIt<ProfileRepo>()),

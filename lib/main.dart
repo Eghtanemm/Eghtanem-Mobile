@@ -3,10 +3,15 @@ import 'dart:developer';
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/services/remote_config_service.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
+import 'package:egtanem_application/features/auth/data/services/firebase_social_auth.dart';
+import 'package:egtanem_application/firebase_options.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,8 +31,22 @@ Future<void> main() async {
       imagePicker.useAndroidPhotoPicker = true;
     }
   }
-  await setupDependencies();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  final remoteConfig = RemoteConfigService();
+  await remoteConfig.initialize();
+  await setupDependencies(remoteConfig);
+  await getIt<FirebaseSocialAuth>().initialize();
+  final analytics = getIt<AnalyticsService>();
+  await analytics.logAppOpen();
   final isLoggedIn = await restoreSession();
+  if (isLoggedIn) {
+    final userId = await SharedPrefHelper.getString(Constants.userId);
+    if (userId.isNotEmpty) await analytics.setUser(userId);
+  } else {
+    await analytics.clearUser();
+  }
   final isOnBoardingCompleted =
       await SharedPrefHelper.getBool(Constants.onboarding);
 

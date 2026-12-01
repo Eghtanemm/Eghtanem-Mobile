@@ -4,11 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ResetPassTextField extends StatefulWidget {
   const ResetPassTextField({
-    super.key, this.controller, required this.hintText, this.validator,
+    super.key,
+    this.controller,
+    required this.hintText,
+    this.validator,
   });
-final  TextEditingController? controller;
-final String hintText;
-final String? Function(String?)? validator;
+  final TextEditingController? controller;
+  final String hintText;
+  final String? Function(String?)? validator;
   @override
   State<ResetPassTextField> createState() => _ResetPassTextFieldState();
 }
@@ -20,8 +23,8 @@ class _ResetPassTextFieldState extends State<ResetPassTextField> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 28.w),
       child: TextFormField(
-        validator:widget.validator,
-        controller:widget.controller ,
+          validator: widget.validator,
+          controller: widget.controller,
           obscureText: isObscure,
           textDirection: TextDirection.ltr,
           decoration: InputDecoration(

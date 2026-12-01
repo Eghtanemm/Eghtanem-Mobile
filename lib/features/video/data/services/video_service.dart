@@ -14,7 +14,7 @@ abstract class VideoService {
   @GET("/api/videos")
   Future<VideosResponse> getAllVideos({
     @Query("page") int page = 1,
-    @Query("per_page") int perPage = 10,
+    @Query("per_page") int perPage = 20,
   });
 
   // Was "/video/{id}/stream" (wrong: singular "video" + returns raw video

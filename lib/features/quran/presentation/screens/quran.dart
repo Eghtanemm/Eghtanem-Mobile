@@ -1,4 +1,6 @@
 import 'package:egtanem_application/core/theme/app_text_styles.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/core/widgets/custom_app_bar.dart';
 import 'package:egtanem_application/core/utilities/search_normalizer.dart';
 import 'package:egtanem_application/core/widgets/custom_back_button.dart';
@@ -41,6 +43,13 @@ class _QuranSubCatState extends State<QuranSubCat> {
   void initState() {
     super.initState();
     _homeFuture = _loadHomeData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final name = ModalRoute.of(context)?.settings.name;
+      if (name == null || name.isEmpty) {
+        getIt<AnalyticsService>().logScreen('quran');
+      }
+    });
   }
 
   @override
@@ -70,9 +79,11 @@ class _QuranSubCatState extends State<QuranSubCat> {
   }
 
   void _openSurah(QuranSurah surah, {int? ayah}) {
+    getIt<AnalyticsService>().logSurahOpen(surah.id);
     Navigator.push(
       context,
       MaterialPageRoute(
+        settings: const RouteSettings(name: 'sura'),
         builder: (context) => SuraPage(
           surahId: surah.id,
           initialAyah: ayah,

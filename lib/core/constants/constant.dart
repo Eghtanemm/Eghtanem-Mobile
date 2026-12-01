@@ -8,6 +8,7 @@ class Constants {
   static const String quranDefaultReciter = "quranDefaultReciter";
   static const String quranReaderLayout = "quranReaderLayout";
   static const String quranFavoriteAyahs = "quranFavoriteAyahs";
+  static const String userId = "userId";
   static const String shardName = "shardName";
   static const String shardEmail = "shardEmail";
   static const String rememberMe = "rememberMe";

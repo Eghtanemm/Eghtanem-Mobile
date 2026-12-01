@@ -2,15 +2,18 @@ import 'dart:developer';
 
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
 import 'package:equatable/equatable.dart';
 
 part 'verify_otp_state.dart';
 
 class VerifyOtpCubit extends Cubit<VerifyOtpState> {
-  VerifyOtpCubit(this._authRepository) : super(VerifyOtpInitial());
+  VerifyOtpCubit(this._authRepository, this._analytics)
+      : super(VerifyOtpInitial());
 
   final AuthRepository _authRepository;
+  final AnalyticsService _analytics;
 
   String? otpCode;
   Future<void> verifyOtp({
@@ -24,6 +27,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpState> {
     emit(VerifyOtpLoading());
     try {
       await _authRepository.verifyOtp(email: email, otpCode: otpCode!);
+      await _analytics.logSignUp('email');
       emit(VerifyOtpSuccess());
     } catch (error) {
       String errorMessage = "رمز التحقق غير صحيح";

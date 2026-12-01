@@ -1,6 +1,8 @@
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/extension.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/utilities/analytics_service.dart';
+import 'package:egtanem_application/core/utilities/injection.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -60,8 +62,11 @@ class SecondPage extends StatelessWidget {
                     width: double.infinity,
                     height: 50.h,
                     child: ElevatedButton(
-                      onPressed: () {
-                        SharedPrefHelper.setData(Constants.onboarding, true);
+                      onPressed: () async {
+                        await getIt<AnalyticsService>().logOnboardingComplete();
+                        await SharedPrefHelper.setData(
+                            Constants.onboarding, true);
+                        if (!context.mounted) return;
                         context.pushNamedAndRemoveUntil(
                           Routes.signIn,
                           predicate: (route) => false,

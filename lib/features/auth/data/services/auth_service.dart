@@ -31,6 +31,11 @@ abstract class AuthService {
     @Field('password') String password,
   );
 
+  /// JSON body: `id_token` (Firebase ID token), `provider` (1 = Google,
+  /// 2 = Apple) and optional `name` (Apple only sends it on first sign-in).
+  @POST("/api/auth/social")
+  Future<AuthResponse> socialLogin(@Body() Map<String, dynamic> body);
+
   @POST("/api/verify-otp")
   @FormUrlEncoded()
   Future<AuthResponse> verifyOtp(

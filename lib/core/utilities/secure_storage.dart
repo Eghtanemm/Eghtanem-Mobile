@@ -37,6 +37,7 @@ class SecureStorage {
     await SharedPrefHelper.removeData(Constants.legacyRefreshTokenExpiresAt);
     await SharedPrefHelper.removeData(Constants.shardName);
     await SharedPrefHelper.removeData(Constants.shardEmail);
+    await SharedPrefHelper.removeData(Constants.userId);
     await _storage.delete(key: _keyToken);
     await _storage.delete(key: _keyRefreshToken);
   }

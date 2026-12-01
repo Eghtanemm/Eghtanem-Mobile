@@ -15,7 +15,7 @@ class AuthResponse {
   final String refreshTokenExpireAt;
   final UserModel user;
 
-  AuthResponse( {
+  AuthResponse({
     required this.tokenExpireAt,
     required this.refreshTokenExpireAt,
     required this.token,

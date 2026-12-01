@@ -21,4 +21,3 @@ final class ForgetPasswordError extends ForgetPasswordState {
   @override
   List<Object?> get props => [message];
 }
-

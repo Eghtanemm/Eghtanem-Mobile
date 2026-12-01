@@ -1,12 +1,12 @@
-
 import 'package:json_annotation/json_annotation.dart';
 part 'forgot_otp_response.g.dart';
+
 @JsonSerializable()
 class ForgotOtpResponse {
   @JsonKey(name: 'message')
   final String message;
   @JsonKey(name: 'reset_token')
-  final String resetToken ;
+  final String resetToken;
 
   ForgotOtpResponse({
     required this.message,

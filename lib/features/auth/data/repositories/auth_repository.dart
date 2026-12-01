@@ -1,4 +1,5 @@
 import 'package:egtanem_application/features/auth/data/services/auth_response.dart';
+import 'package:egtanem_application/features/auth/data/services/firebase_social_auth.dart';
 import 'package:egtanem_application/features/auth/data/services/forgot_otp_response.dart';
 
 abstract class AuthRepository {
@@ -12,6 +13,8 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
+
+  Future<AuthResponse> socialLogin({required SocialProvider provider});
   Future<AuthResponse> verifyOtp({
     required String email,
     required String otpCode,

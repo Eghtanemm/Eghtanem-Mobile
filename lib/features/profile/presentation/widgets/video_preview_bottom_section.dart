@@ -52,7 +52,7 @@ class VideoPreviewBottomSection extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(
                         hint: Text(
-                          'ضع عنوان للمقطع',
+                          'ضع عنوان للمقطع (مطلوب)',
                           textDirection: TextDirection.rtl,
                           style: AppTextStyles.white14s400w(context),
                         ),
@@ -72,7 +72,7 @@ class VideoPreviewBottomSection extends StatelessWidget {
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(
                         hint: Text(
-                          'الوصف',
+                          'الوصف (مطلوب)',
                           textDirection: TextDirection.rtl,
                           style: AppTextStyles.white14s400w(context),
                         ),

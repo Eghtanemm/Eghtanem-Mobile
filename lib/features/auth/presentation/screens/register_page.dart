@@ -7,6 +7,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/theme/app_text_styles.dart';
+import '../manager/social_login_cubit/social_login_cubit.dart';
+import '../manager/social_login_cubit/social_login_state.dart';
+import '../widgets/social_login_buttons.dart';
 
 class RegistrationPage extends StatefulWidget {
   const RegistrationPage({
@@ -56,29 +59,41 @@ class RegistrationPageState extends State<RegistrationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: BlocConsumer<RegistrationCubit, RegistrationState>(
-          listener: (context, state) {
-        if (state is RegistrationSuccess) {
-          _navigateAfterDelay();
-        }
-        if (state is RegistrationError) {
+    return BlocListener<SocialLoginCubit, SocialLoginState>(
+      listener: (context, state) {
+        if (state is SocialLoginSuccess) {
+          context.pushNamedAndRemoveUntil(
+            Routes.navigationBarView,
+            predicate: (route) => false,
+          );
+        } else if (state is SocialLoginError) {
           _showError(state.message);
         }
-      }, builder: (context, state) {
-        _isLoading = state is RegistrationLoading;
-        return Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: _buildAppBar(),
-          body: Stack(
-            children: [
-              _buildBackgroundImage(),
-              _buildGradientOverlay(),
-              _buildRegistrationForm(),
-            ],
-          ),
-        );
-      }),
+      },
+      child: SafeArea(
+        child: BlocConsumer<RegistrationCubit, RegistrationState>(
+            listener: (context, state) {
+          if (state is RegistrationSuccess) {
+            _navigateAfterDelay();
+          }
+          if (state is RegistrationError) {
+            _showError(state.message);
+          }
+        }, builder: (context, state) {
+          _isLoading = state is RegistrationLoading;
+          return Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: _buildAppBar(),
+            body: Stack(
+              children: [
+                _buildBackgroundImage(),
+                _buildGradientOverlay(),
+                _buildRegistrationForm(),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 
@@ -157,6 +172,8 @@ class RegistrationPageState extends State<RegistrationPage> {
                     _buildPasswordField(),
                     SizedBox(height: 32.h),
                     _buildSubmitButton(),
+                    SizedBox(height: 16.h),
+                    const SocialLoginButtons(),
                     SizedBox(height: 16.h),
                   ],
                 ),

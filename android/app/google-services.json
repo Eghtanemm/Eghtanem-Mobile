@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "522059150818",
+    "project_id": "eghtanem-mobile",
+    "storage_bucket": "eghtanem-mobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:522059150818:android:68e7ff618f9f1cffd035bb",
+        "android_client_info": {
+          "package_name": "com.eghtanem.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "522059150818-f81iva9lac4cv62mr2uqrra73esjet8m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.eghtanem.app",
+            "certificate_hash": "6a82c493f461bcecc4c4bded15bb047096da37a1"
+          }
+        },
+        {
+          "client_id": "522059150818-ltegdqsisckc0rodkl7a7v93fh9bqj3g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9O5KunN8w9E9Upv2Rv4vDJdaQhL1sSVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "522059150818-ltegdqsisckc0rodkl7a7v93fh9bqj3g.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "522059150818-7ue9r3n08e9lfg6av51d2eptt7dhp2s3.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.eghtanem.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
