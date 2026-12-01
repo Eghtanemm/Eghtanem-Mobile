@@ -17,7 +17,7 @@ class RemoteConfigService {
       : _remoteConfig = remoteConfig ?? FirebaseRemoteConfig.instance;
 
   static const String apiBaseUrlKey = 'api_base_url';
-  static const String defaultApiBaseUrl = 'http://eghtanem.com/';
+  static const String defaultApiBaseUrl = 'https://eghtanem.com/';
 
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
 
