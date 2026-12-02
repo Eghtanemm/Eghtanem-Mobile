@@ -35,10 +35,14 @@ class VideoPlayerCard extends StatefulWidget {
   /// [PageView.onPageChanged] never fires.
   final VoidCallback? onPlaybackReady;
 
+  /// Called when this video could not be loaded, so the feed can skip it.
+  final VoidCallback? onPlaybackFailed;
+
   const VideoPlayerCard({
     super.key,
     required this.video,
     this.onPlaybackReady,
+    this.onPlaybackFailed,
   });
 
   @override
@@ -189,7 +193,9 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
         }
       }
 
-      if (!preloaded) await controller.initialize();
+      if (!preloaded) {
+        await controller.initialize().timeout(const Duration(seconds: 15));
+      }
       if (!mounted) {
         controller.dispose();
         return;
@@ -216,6 +222,8 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
           _isInitialized = false;
           _hasError = true;
         });
+        VideoPreloader.instance.markBroken(id);
+        widget.onPlaybackFailed?.call();
       }
     }
   }
@@ -462,6 +470,23 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
     );
   }
 
+  /// Soft colored gradient (a different hue per video) shown instead of a
+  /// black screen while the video loads and no thumbnail exists.
+  Widget _buildPlaceholderBackground() {
+    final hue = ((widget.video.id ?? 0) * 47 % 360).toDouble();
+    final top = HSLColor.fromAHSL(1, hue, 0.35, 0.22).toColor();
+    final bottom = HSLColor.fromAHSL(1, (hue + 40) % 360, 0.30, 0.10).toColor();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ),
+      ),
+    );
+  }
+
   Widget _buildVideoContent() {
     return Container(
       color: Colors.black,
@@ -470,6 +495,7 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (!_isInitialized) _buildPlaceholderBackground(),
           if (!_isInitialized && widget.video.thumbnailUrl != null)
             Image.network(
               widget.video.thumbnailUrl!,
