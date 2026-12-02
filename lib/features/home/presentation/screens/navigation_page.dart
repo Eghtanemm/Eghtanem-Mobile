@@ -5,7 +5,7 @@ import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
-import 'package:egtanem_application/core/utilities/cache_manager.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_preloader.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';
@@ -426,6 +426,7 @@ class _VideoContentState extends State<_VideoContent> {
     super.didUpdateWidget(oldWidget);
     if (widget.feedRevision != oldWidget.feedRevision) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        VideoPreloader.instance.clear();
         if (mounted && _controller.hasClients) _controller.jumpToPage(0);
         _maybeLoadMore();
       });
@@ -448,6 +449,7 @@ class _VideoContentState extends State<_VideoContent> {
 
   @override
   void dispose() {
+    VideoPreloader.instance.clear();
     _controller.dispose();
     super.dispose();
   }
@@ -513,13 +515,7 @@ class _VideoContentState extends State<_VideoContent> {
   /// does not run for the opening page, so without that the second video
   /// stayed cold until the user swiped onto it.
   void _preloadNextVideo(List<Video> videos, int currentIndex) {
-    final nextIndex = currentIndex + 1;
-    if (nextIndex >= videos.length) return;
-
-    final id = videos[nextIndex].id;
-    if (id != null) {
-      customVideoCacheManager.downloadFile(id.toString());
-    }
+    VideoPreloader.instance.preload(videos, currentIndex);
   }
 }
 
