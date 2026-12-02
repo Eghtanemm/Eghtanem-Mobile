@@ -13,6 +13,7 @@ import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/widgets/icon_text_button.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_preloader.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/comment_screen.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -159,24 +160,36 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
 
     VideoPlayerController? controller;
     try {
-      final cached =
-          await customVideoCacheManager.getFileFromCache(id.toString());
-      if (!mounted) return;
-
-      if (cached != null) {
-        controller = VideoPlayerController.file(cached.file);
-      } else {
-        final token = await SecureStorage.getAccessToken();
-        if (!mounted) return;
-        controller = VideoPlayerController.networkUrl(
-          Uri.parse(ApiEndpoints.videoStream(id)),
-          httpHeaders: {
-            if (token != null) 'Authorization': 'Bearer $token',
-          },
-        );
+      var preloaded = false;
+      controller = await VideoPreloader.instance.take(id);
+      if (!mounted) {
+        controller?.dispose();
+        return;
       }
 
-      await controller.initialize();
+      if (controller != null) {
+        // Already initialized by the preloader: start immediately.
+        preloaded = true;
+      } else {
+        final cached =
+            await customVideoCacheManager.getFileFromCache(id.toString());
+        if (!mounted) return;
+
+        if (cached != null) {
+          controller = VideoPlayerController.file(cached.file);
+        } else {
+          final token = await SecureStorage.getAccessToken();
+          if (!mounted) return;
+          controller = VideoPlayerController.networkUrl(
+            Uri.parse(ApiEndpoints.videoStream(id)),
+            httpHeaders: {
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+
+      if (!preloaded) await controller.initialize();
       if (!mounted) {
         controller.dispose();
         return;
