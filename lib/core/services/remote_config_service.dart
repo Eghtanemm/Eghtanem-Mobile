@@ -138,8 +138,22 @@ class RemoteConfigService {
     final uri = Uri.tryParse(normalized);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
     if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+    // Public hosts are https-only: plain http gets a 301 that drops the auth
+    // header and costs a round trip. Local/dev hosts keep http.
+    if (uri.scheme == 'http' && !_isLocalHost(uri.host)) {
+      return normalized.replaceFirst(
+          RegExp('^http://', caseSensitive: false), 'https://');
+    }
     return normalized;
   }
+
+  static bool _isLocalHost(String host) =>
+      host == 'localhost' ||
+      host == '10.0.2.2' ||
+      host.startsWith('127.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('10.') ||
+      host.endsWith('.local');
 
   static String normalizeOrigin(String url) {
     var normalized = url.trim();
