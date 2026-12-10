@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:egtanem_application/core/constants/constant.dart';
 import 'package:egtanem_application/core/routing/app_router.dart';
 import 'package:egtanem_application/core/routing/routes.dart';
+import 'package:egtanem_application/core/services/push_notification_service.dart';
 import 'package:egtanem_application/core/services/remote_config_service.dart';
 import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/secure_storage.dart';
@@ -69,6 +70,10 @@ Future<void> main() async {
       ),
     ),
   );
+
+  // After runApp so the permission prompt and network calls never delay the
+  // first frame. Registers the FCM token when a session was restored.
+  unawaited(getIt<PushNotificationService>().init());
 }
 
 class MyApp extends StatefulWidget {
@@ -87,6 +92,12 @@ class _MyAppState extends State<MyApp> {
   late final _router = AppRouter.createRouter(
     initialLocation: widget.initialLocation,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    getIt<PushNotificationService>().attachRouter(_router);
+  }
 
   @override
   Widget build(BuildContext context) {

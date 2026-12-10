@@ -71,8 +71,11 @@ abstract class AuthService {
     @Field('code') String code,
   );
 
+  /// Optional body `fcm_token`: removes this device's push token in the same
+  /// request (must be sent here, the access token is revoked afterwards).
   @POST("/api/logout")
   Future<void> logout(
     @Header('Authorization') String token,
+    @Body() Map<String, dynamic> body,
   );
 }

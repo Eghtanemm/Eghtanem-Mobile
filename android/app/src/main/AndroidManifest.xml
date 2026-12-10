@@ -2,6 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
    <uses-permission android:name="android.permission.INTERNET"/>
    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
@@ -37,6 +38,12 @@
                 <data android:scheme="https" android:host="eghtanem.testworks.top"/>
             </intent-filter>
         </activity>
+
+        <!-- Push notifications without an explicit channel land here; the
+             channel itself is created at startup by PushNotificationService. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="general" />
 
         <meta-data
             android:name="flutter_deeplinking_enabled"

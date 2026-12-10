@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/services/push_notification_service.dart';
 import 'package:egtanem_application/core/services/remote_config_service.dart';
 import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
@@ -72,12 +73,16 @@ Future<void> setupDependencies(RemoteConfigService remoteConfig) async {
   getIt.registerLazySingleton(FirebaseSocialAuth.new);
   getIt.registerSingleton<VideoService>(VideoService(dio));
   getIt.registerSingleton<ApiService>(ApiService(dio));
+  getIt.registerSingleton<PushNotificationService>(
+    PushNotificationService(dio),
+  );
 
   getIt.registerSingleton<AuthRepository>(
     AuthRepositoryImpl(
       getIt<AuthService>(),
       getIt<FirebaseSocialAuth>(),
       getIt<AnalyticsService>(),
+      getIt<PushNotificationService>(),
     ),
   );
   getIt.registerSingleton<VideoRepository>(
