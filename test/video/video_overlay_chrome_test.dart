@@ -99,13 +99,13 @@ void main() {
     );
   }
 
-  testWidgets('shows the caption, the actions and the progress bar',
+  testWidgets('shows the actions and the progress bar, and keeps the caption hidden',
       (tester) async {
     await pumpChrome(tester);
 
-    expect(find.byKey(VideoCaption.captionKey), findsOneWidget);
-    expect(find.text('عنوان المقطع'), findsOneWidget);
-    expect(find.text('وصف قصير للمقطع'), findsOneWidget);
+    // The caption stays off, as it was before the fade work.
+    expect(find.byKey(VideoCaption.captionKey), findsNothing);
+    expect(find.text('عنوان المقطع'), findsNothing);
     expect(find.byKey(VideoInteractionPanel.panelKey), findsOneWidget);
     expect(find.text('1.2k'), findsOneWidget);
     expect(find.text('34'), findsOneWidget);

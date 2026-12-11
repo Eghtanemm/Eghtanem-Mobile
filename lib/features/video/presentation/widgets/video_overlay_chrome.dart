@@ -79,12 +79,15 @@ class VideoOverlayChrome extends StatelessWidget {
                 onScrubEnd: onScrubEnd,
               ),
             ),
-            Positioned(
-              left: 16.w,
-              right: 16.w,
-              bottom: AppDimensions.contentAboveNavBar(40.h),
-              child: VideoCaption(video: video),
-            ),
+            // Caption stays hidden, exactly as it was before this work (the
+            // card had it commented out). Re-enable by adding a VideoCaption
+            // here; it already follows the same fade as the rest of the chrome.
+            // Positioned(
+            //   left: 16.w,
+            //   right: 16.w,
+            //   bottom: AppDimensions.contentAboveNavBar(40.h),
+            //   child: VideoCaption(video: video),
+            // ),
             Positioned(
               left: 16.w,
               bottom: AppDimensions.contentAboveNavBar(90.h),
@@ -251,8 +254,11 @@ class _InteractionButton extends StatelessWidget {
   }
 }
 
-/// Title and description under the action column. Dimmed by the same fade as
-/// the rest of the chrome.
+/// Title and description for the video.
+///
+/// Not rendered by [VideoOverlayChrome] yet: the feed keeps the caption hidden,
+/// as it was before the fade work. Kept here, wired to the same fade, so
+/// turning it back on is a one-line change.
 class VideoCaption extends StatelessWidget {
   const VideoCaption({super.key, required this.video});
 
