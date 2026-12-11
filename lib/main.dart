@@ -9,6 +9,7 @@ import 'package:egtanem_application/core/utilities/secure_storage.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
 import 'package:egtanem_application/core/utilities/shared_pref.dart';
 import 'package:egtanem_application/features/auth/data/repositories/auth_repository.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
 import 'package:egtanem_application/features/auth/data/services/firebase_social_auth.dart';
 import 'package:egtanem_application/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -49,6 +50,9 @@ Future<void> main() async {
   }
   final isOnBoardingCompleted =
       await SharedPrefHelper.getBool(Constants.onboarding);
+  // Mute, playback speed, data saver and the resume state are read
+  // synchronously by the video cards, so load them before the first frame.
+  await VideoPlaybackPrefs.load();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
