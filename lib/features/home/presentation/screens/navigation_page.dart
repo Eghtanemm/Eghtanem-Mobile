@@ -8,6 +8,7 @@ import 'package:egtanem_application/features/video/data/models/video_model.dart'
 import 'package:egtanem_application/core/utilities/cache_manager.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -406,7 +407,8 @@ class _VideoContentState extends State<_VideoContent> {
 
   /// A deep-linked [initialVideoId] wins. Otherwise resume from wherever the
   /// user last was in the feed (e.g. before switching to the profile tab)
-  /// instead of always restarting at the top.
+  /// instead of always restarting at the top, and on a cold start resume the
+  /// video they were watching last.
   int _resolveInitialPage() {
     if (widget.initialVideoId != null) {
       final index =
@@ -415,8 +417,16 @@ class _VideoContentState extends State<_VideoContent> {
     }
 
     final remembered = context.read<VideoCubit>().currentPageIndex;
-    if (remembered >= 0 && remembered < widget.videos.length) {
+    if (remembered > 0 && remembered < widget.videos.length) {
       return remembered;
+    }
+
+    // Fresh launch: the video the viewer was last watching, if this page of
+    // the feed still contains it.
+    final lastVideoId = VideoPlaybackPrefs.lastVideoId;
+    if (lastVideoId != null) {
+      final index = widget.videos.indexWhere((v) => v.id == lastVideoId);
+      if (index > 0) return index;
     }
     return 0;
   }
@@ -513,6 +523,10 @@ class _VideoContentState extends State<_VideoContent> {
   /// does not run for the opening page, so without that the second video
   /// stayed cold until the user swiped onto it.
   void _preloadNextVideo(List<Video> videos, int currentIndex) {
+    // Data saver: the whole point is to stop spending the viewer's data on
+    // videos they may never reach.
+    if (VideoPlaybackPrefs.dataSaver) return;
+
     final nextIndex = currentIndex + 1;
     if (nextIndex >= videos.length) return;
 
