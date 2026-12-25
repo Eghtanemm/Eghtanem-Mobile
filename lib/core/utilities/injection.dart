@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:egtanem_application/core/services/push_notification_service.dart';
 import 'package:egtanem_application/core/services/remote_config_service.dart';
 import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/utilities/api_service.dart';
@@ -72,12 +73,16 @@ Future<void> setupDependencies(RemoteConfigService remoteConfig) async {
   getIt.registerLazySingleton(FirebaseSocialAuth.new);
   getIt.registerSingleton<VideoService>(VideoService(dio));
   getIt.registerSingleton<ApiService>(ApiService(dio));
+  getIt.registerSingleton<PushNotificationService>(
+    PushNotificationService(dio),
+  );
 
   getIt.registerSingleton<AuthRepository>(
     AuthRepositoryImpl(
       getIt<AuthService>(),
       getIt<FirebaseSocialAuth>(),
       getIt<AnalyticsService>(),
+      getIt<PushNotificationService>(),
     ),
   );
   getIt.registerSingleton<VideoRepository>(
@@ -153,8 +158,9 @@ class NetworkLogInterceptor extends Interceptor {
   }
 }
 
-/// Dart's HttpClient does not follow 307/308 for POST. Re-issue once to
-/// Location so temporary redirects still complete.
+/// Dart's HttpClient does not re-send a POST after a redirect. Re-issue once
+/// to Location so the server http-to-https upgrade (301/302) and temporary
+/// redirects (307/308) still complete.
 class PostRedirectInterceptor extends Interceptor {
   PostRedirectInterceptor(this._dio);
 
@@ -171,7 +177,7 @@ class PostRedirectInterceptor extends Interceptor {
 
     if (!alreadyRetried &&
         response != null &&
-        (status == 307 || status == 308)) {
+        (status == 301 || status == 302 || status == 307 || status == 308)) {
       final location = response.headers.value('location');
       if (location != null && location.isNotEmpty) {
         final redirectUri = err.requestOptions.uri.resolve(location);

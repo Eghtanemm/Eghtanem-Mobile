@@ -5,7 +5,7 @@ import 'package:egtanem_application/core/theme/app_text_styles.dart';
 import 'package:egtanem_application/core/theme/app_themes.dart';
 import 'package:egtanem_application/features/profile/presentation/screens/profile_page.dart';
 import 'package:egtanem_application/features/video/data/models/video_model.dart';
-import 'package:egtanem_application/core/utilities/cache_manager.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_preloader.dart';
 import 'package:egtanem_application/features/home/presentation/navigation_cubit/navigation_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/cubit/video_cubit.dart';
 import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
@@ -289,7 +289,8 @@ class _ErrorDisplay extends StatelessWidget {
               onPressed: () => context.read<VideoCubit>().loadVideos(),
               child: const Text(
                 'إعادة المحاولة',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                style:
+                    TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -370,7 +371,8 @@ class _FeedSkeleton extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+      decoration:
+          const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
     );
   }
 }
@@ -436,6 +438,7 @@ class _VideoContentState extends State<_VideoContent> {
     super.didUpdateWidget(oldWidget);
     if (widget.feedRevision != oldWidget.feedRevision) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        VideoPreloader.instance.clear();
         if (mounted && _controller.hasClients) _controller.jumpToPage(0);
         _maybeLoadMore();
       });
@@ -458,6 +461,7 @@ class _VideoContentState extends State<_VideoContent> {
 
   @override
   void dispose() {
+    VideoPreloader.instance.clear();
     _controller.dispose();
     super.dispose();
   }
@@ -491,6 +495,7 @@ class _VideoContentState extends State<_VideoContent> {
             itemBuilder: (context, index) => VideoPlayerCard(
               video: videos[index],
               onPlaybackReady: () => _preloadNextVideo(widget.videos, index),
+              onPlaybackFailed: () => _skipBrokenVideo(index),
             ),
           ),
           if (widget.isLoadingMore)
@@ -522,18 +527,24 @@ class _VideoContentState extends State<_VideoContent> {
   /// Also invoked when the visible card starts playing. [PageView.onPageChanged]
   /// does not run for the opening page, so without that the second video
   /// stayed cold until the user swiped onto it.
+  /// Moves on to the next video when the one on screen cannot be loaded,
+  /// instead of leaving the user on an error screen.
+  void _skipBrokenVideo(int index) {
+    Future<void>.delayed(const Duration(milliseconds: 800), () {
+      if (!mounted || !_controller.hasClients) return;
+      final page = _controller.page?.round() ?? _controller.initialPage;
+      if (page != index || index + 1 >= widget.videos.length) return;
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   void _preloadNextVideo(List<Video> videos, int currentIndex) {
-    // Data saver: the whole point is to stop spending the viewer's data on
-    // videos they may never reach.
+    // Data saver: do not spend the viewer's data on videos they may never reach.
     if (VideoPlaybackPrefs.dataSaver) return;
-
-    final nextIndex = currentIndex + 1;
-    if (nextIndex >= videos.length) return;
-
-    final id = videos[nextIndex].id;
-    if (id != null) {
-      customVideoCacheManager.downloadFile(id.toString());
-    }
+    VideoPreloader.instance.preload(videos, currentIndex);
   }
 }
 

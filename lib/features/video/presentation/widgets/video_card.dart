@@ -16,6 +16,7 @@ import 'package:egtanem_application/features/video/presentation/utils/video_chro
 import 'package:egtanem_application/features/video/presentation/utils/video_playback_prefs.dart';
 import 'package:egtanem_application/features/video/presentation/utils/video_poster_cache.dart';
 import 'package:egtanem_application/features/video/presentation/utils/video_seek_math.dart';
+import 'package:egtanem_application/features/video/presentation/utils/video_preloader.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/comment_screen.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_gesture_layer.dart';
 import 'package:egtanem_application/features/video/presentation/widgets/video_loading_overlay.dart';
@@ -38,10 +39,14 @@ class VideoPlayerCard extends StatefulWidget {
   /// [PageView.onPageChanged] never fires.
   final VoidCallback? onPlaybackReady;
 
+  /// Called when this video could not be loaded, so the feed can skip it.
+  final VoidCallback? onPlaybackFailed;
+
   const VideoPlayerCard({
     super.key,
     required this.video,
     this.onPlaybackReady,
+    this.onPlaybackFailed,
   });
 
   @override
@@ -212,25 +217,39 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
 
     VideoPlayerController? controller;
     try {
-      final cached =
-          await customVideoCacheManager.getFileFromCache(id.toString());
-      if (!mounted) return;
-
-      if (cached != null) {
-        controller = VideoPlayerController.file(cached.file);
-        _loadPoster(cached.file.path);
-      } else {
-        final token = await SecureStorage.getAccessToken();
-        if (!mounted) return;
-        controller = VideoPlayerController.networkUrl(
-          Uri.parse(ApiEndpoints.videoStream(id)),
-          httpHeaders: {
-            if (token != null) 'Authorization': 'Bearer $token',
-          },
-        );
+      var preloaded = false;
+      controller = await VideoPreloader.instance.take(id);
+      if (!mounted) {
+        controller?.dispose();
+        return;
       }
 
-      await controller.initialize();
+      if (controller != null) {
+        // Already initialized by the preloader: start immediately.
+        preloaded = true;
+      } else {
+        final cached =
+            await customVideoCacheManager.getFileFromCache(id.toString());
+        if (!mounted) return;
+
+        if (cached != null) {
+          controller = VideoPlayerController.file(cached.file);
+          _loadPoster(cached.file.path);
+        } else {
+          final token = await SecureStorage.getAccessToken();
+          if (!mounted) return;
+          controller = VideoPlayerController.networkUrl(
+            Uri.parse(ApiEndpoints.videoStream(id)),
+            httpHeaders: {
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+          );
+        }
+      }
+
+      if (!preloaded) {
+        await controller.initialize().timeout(const Duration(seconds: 15));
+      }
       if (!mounted) {
         controller.dispose();
         return;
@@ -263,6 +282,8 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
           _isInitialized = false;
           _hasError = true;
         });
+        VideoPreloader.instance.markBroken(id);
+        widget.onPlaybackFailed?.call();
       }
     }
   }
@@ -732,6 +753,23 @@ class _VideoPlayerCardState extends State<VideoPlayerCard>
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// Soft colored gradient (a different hue per video) shown instead of a
+  /// black screen while the video loads and no thumbnail exists.
+  Widget _buildPlaceholderBackground() {
+    final hue = ((widget.video.id ?? 0) * 47 % 360).toDouble();
+    final top = HSLColor.fromAHSL(1, hue, 0.35, 0.22).toColor();
+    final bottom = HSLColor.fromAHSL(1, (hue + 40) % 360, 0.30, 0.10).toColor();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ),
       ),
     );
   }

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:egtanem_application/core/constants/constant.dart';
+import 'package:egtanem_application/core/services/push_notification_service.dart';
 import 'package:egtanem_application/core/utilities/analytics_service.dart';
 import 'package:egtanem_application/core/errors/dio_error_handler.dart';
 import 'package:egtanem_application/core/utilities/session_manager.dart';
@@ -14,11 +17,17 @@ import 'package:egtanem_application/features/auth/data/services/forgot_otp_respo
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._authService, this._socialAuth, this._analytics);
+  AuthRepositoryImpl(
+    this._authService,
+    this._socialAuth,
+    this._analytics,
+    this._push,
+  );
 
   final AuthService _authService;
   final FirebaseSocialAuth _socialAuth;
   final AnalyticsService _analytics;
+  final PushNotificationService _push;
 
   @override
   Future<void> register({
@@ -113,7 +122,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
     try {
       if (token != null && token.isNotEmpty) {
-        await _authService.logout('Bearer $token');
+        // Send the FCM token with logout: the access token is revoked by
+        // this call, so a separate DELETE afterwards would get a 401.
+        final fcmToken = await _push.currentToken();
+        await _authService.logout('Bearer $token', {
+          if (fcmToken != null) 'fcm_token': fcmToken,
+        });
       }
     } on DioException {
       // Local logout should still complete if the server token is already gone
@@ -175,5 +189,7 @@ class AuthRepositoryImpl implements AuthRepository {
         Constants.accessTokenExpiresAt, response.tokenExpireAt);
     SessionManager.isAuthenticated = true;
     await _analytics.setUser(response.user.id.toString());
+    // Fire and forget: token registration must never block login.
+    unawaited(_push.onLoggedIn());
   }
 }

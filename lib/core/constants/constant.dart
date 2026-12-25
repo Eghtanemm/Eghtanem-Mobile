@@ -16,6 +16,9 @@ class Constants {
   static const String refreshTokenExpiresAt = "refreshTokenExpiresAt";
   static const String legacyAccessTokenExpiresAt = "shardToken";
   static const String legacyRefreshTokenExpiresAt = "shardRefreshToken";
+  // Push notifications. Not cleared on logout: they belong to the install.
+  static const String deviceId = "device_id";
+  static const String subscribedAllUsersTopic = "subscribedAllUsersTopic";
 
   static const List<String> suraNames = [
     "الفاتحة",
